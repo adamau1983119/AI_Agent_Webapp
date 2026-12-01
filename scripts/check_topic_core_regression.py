@@ -249,7 +249,7 @@ def _hkt_import_check() -> tuple[str, bool, str]:
         )
         ok = (
             start < end
-            and expected_topics_today() == 15
+            and expected_topics_today() == 30
             and topic_triple_preload_cap() == 30
             and preload_languages_for("zh-TW") == ("en", "ja")
             and title_script_mismatch("Hello fashion", "zh-TW")
@@ -261,7 +261,7 @@ def _hkt_import_check() -> tuple[str, bool, str]:
             and sample.get("locale_resolved") is True
             and sample.get("title") == "時尚"
         )
-        return ("topic_day_hkt bounds + daily=15", ok, f"{start}..{end}")
+        return ("topic_day_hkt bounds + daily=30", ok, f"{start}..{end}")
     except Exception as exc:  # pragma: no cover
         return ("topic_day_hkt import", False, str(exc))
 

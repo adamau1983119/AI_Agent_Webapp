@@ -39,7 +39,7 @@ function parseDashTab(raw: string | null): DashTab {
 }
 
 /**
- * Dashboard：全部＝三類今日各 5；分類 Tab 直接今日＋歷史，不跳 /topics。
+ * Dashboard：全部＝五頻道今日各 6（Select shop）；分類 Tab 直接今日＋歷史，不跳 /topics。
  */
 export default function Dashboard() {
   usePageTitle()
@@ -57,7 +57,7 @@ export default function Dashboard() {
   } = useQuery({
     queryKey: ['topics', language, todayHkt],
     queryFn: () =>
-      topicsAPI.getTopics({ limit: 30, lang: language, date: todayHkt }),
+      topicsAPI.getTopics({ limit: 60, lang: language, date: todayHkt }),
     retry: false,
     staleTime: 30000,
     gcTime: 5 * 60 * 1000,

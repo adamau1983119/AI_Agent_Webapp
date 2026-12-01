@@ -245,9 +245,14 @@ def main() -> int:
     mobile = (ROOT / "frontend/src/components/topics/MobileTopicList.tsx").read_text(encoding="utf-8")
     if "object-top" not in mobile:
         fails.append("MobileTopicList.tsx missing object-top lock")
+    if "WELCOME_CATEGORIES" not in mobile:
+        fails.append("MobileTopicList.tsx missing WELCOME_CATEGORIES")
     for cat in ("fashion", "food", "trend", "entertainment", "finance"):
         if f"'{cat}'" not in mobile and f'"{cat}"' not in mobile:
             fails.append(f"MobileTopicList.tsx missing welcome category {cat}")
+    day_hkt = (ROOT / "frontend/src/lib/topicDayHkt.ts").read_text(encoding="utf-8")
+    if "EXPECTED_DAILY_TOPICS = 30" not in day_hkt:
+        fails.append("topicDayHkt.ts EXPECTED_DAILY_TOPICS must be 30 (Select shop)")
 
     if fails:
         print(f"FAIL | v8 guest-entry static | {len(fails)}")

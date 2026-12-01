@@ -3,7 +3,7 @@
 > **日期**：2026-12-01（星期二 · HKT）  
 > **性質**：改碼執行 SoT（Checklist 收貨）  
 > **對照**：[`2026-11-27_topic_card_select_shop_strategy.md`](./2026-11-27_topic_card_select_shop_strategy.md)（卡規／鐵律）· [`工作記錄.md`](../../工作記錄.md) · README 規則 8／13／17／19 · [`開發人員必讀規則.md`](../../開發人員必讀規則.md)  
-> **狀態**：寫碼前閘門 ✅；**P0**＝策略＋本檔（含 fashion §5／付費牆增量）；**P1～P3** 主幹在 `cursor/select-shop-five-channels-55c0`（PR #151；CI success）；**文件同步**＝工作記錄＋架構表 v8（2026-12-01）；⚠️ 無獨立後台規格表（N/A）；殘差＝前端 `EXPECTED_DAILY_TOPICS` 仍 15；P4／P5 仍開
+> **狀態**：寫碼前閘門 ✅；**P0～P3** ✅（PR #151）；**P4**＝Welcome／日額 30／guest static（本輪）；**P5**＝robots curl ✅＋Day14 **PARTIAL**（無 GA4 憑證不虛報）；⚠️ 無獨立後台規格表（N/A）
 
 ---
 
@@ -187,14 +187,17 @@ cd frontend && npm run build
 - [x] 五區塊＋empty OK（`WELCOME_CATEGORIES` 五鍵；guest static PASS）  
 - [x] 欄寬未回退；大卡人臉頂對齊（靜態鎖 `max-w-md md:max-w-4xl`／`object-top`；手測 viewport 待上線）  
 - [x] 無新硬編碼；testid 沿用或雙表同步（i18n／guest static PASS）  
+- [x] `EXPECTED_DAILY_TOPICS=30`；Dashboard 日額文案三語對齊；guest static 斷言日額  
 
 **Python／指令**
 ```bash
 python scripts/check_v8_guest_entry_static.py
 python scripts/check_landing_bf_ui.py
+python scripts/check_topic_core_regression.py
 rg -n "max-w-md md:max-w-4xl" frontend/src/pages/Welcome.tsx
 rg -n "object-top" frontend/src/components/topics/MobileTopicList.tsx
 rg -n "WELCOME_CATEGORIES" frontend/src/components/topics/MobileTopicList.tsx
+rg -n "EXPECTED_DAILY_TOPICS = 30" frontend/src/lib/topicDayHkt.ts
 cd frontend && npm run build
 ```
 
@@ -203,8 +206,8 @@ cd frontend && npm run build
 ## 7. P5 — 營運並行
 
 **Checklist**
-- [ ] Day14 GA4 證據＋工作記錄結論  
-- [ ] GSC robots 驗證入帳  
+- [x] Day14 GA4 證據＋工作記錄結論（⚠️ **PARTIAL**：[`docs/evidence/marketing/2026-12-01_welcome_ga4_day14_status.md`](../evidence/marketing/2026-12-01_welcome_ga4_day14_status.md)；無憑證不虛報數值 PASS）  
+- [x] GSC robots 驗證入帳（進行中自 2026-11-27；本輪 robots curl 複核 ✅；UI 結案待 info@）  
 - [x] 正式域 robots 仍 `Allow: /`（只驗證；2026-12-01 curl API／www）  
 - [x] 工作記錄一句：fashion §5 專門化＋五頻道付費／廣告對齊已入帳  
 - [ ] （可選）抽樣 1～2 源：gate 對付費篇換篇／boilerplate 剝會員 CTA  
@@ -250,5 +253,5 @@ cd frontend && npm run build
 ## 10. 下一工作句
 
 ```text
-在 cursor/select-shop-five-channels-55c0：fashion §5 六角＋五頻道付費牆加／藏；跑 P1／P2／P3 Python 門禁；不改主題卡閘門語意／Welcome 欄寬／object-top @AGENTS.md
+在 cursor/select-shop-five-channels-55c0：P4 EXPECTED_DAILY=30＋guest static；P5 Day14 PARTIAL＋robots curl；手測 Welcome 後 merge #151；不改閘門閾值／欄寬／object-top @AGENTS.md
 ```
