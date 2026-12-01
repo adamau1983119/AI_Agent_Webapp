@@ -3,7 +3,7 @@
 > **日期**：2026-12-01（星期二 · HKT）  
 > **性質**：改碼執行 SoT（Checklist 收貨）  
 > **對照**：[`2026-11-27_topic_card_select_shop_strategy.md`](./2026-11-27_topic_card_select_shop_strategy.md)（卡規／鐵律）· [`工作記錄.md`](../../工作記錄.md) · README 規則 8／13／17／19 · [`開發人員必讀規則.md`](../../開發人員必讀規則.md)  
-> **狀態**：寫碼前閘門 ✅；**P0**＝策略＋本檔（含 fashion §5／付費牆增量）；**P1～P3** 主幹在 `cursor/select-shop-five-channels-55c0`（PR #151）；本輪增量＝fashion 專門化＋五頻道付費／廣告對齊
+> **狀態**：寫碼前閘門 ✅；**P0**＝策略＋本檔（含 fashion §5／付費牆增量）；**P1～P3** 主幹在 `cursor/select-shop-five-channels-55c0`（PR #151；CI success）；**文件同步**＝工作記錄＋架構表 v8（2026-12-01）；⚠️ 無獨立後台規格表（N/A）；殘差＝前端 `EXPECTED_DAILY_TOPICS` 仍 15；P4／P5 仍開
 
 ---
 
