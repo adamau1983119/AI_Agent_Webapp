@@ -26,12 +26,19 @@ def build_zh_email(
 ) -> tuple[str, str, str]:
     extra = extra or {}
     raw = str(extra.get("traffic_light", "red")).lower()
-    light = TrafficLight.RED if raw == "red" else TrafficLight.GREEN
+    if raw == "yellow":
+        light = TrafficLight.YELLOW
+        color = "#a16207"
+    elif raw == "green":
+        light = TrafficLight.GREEN
+        color = "#15803d"
+    else:
+        light = TrafficLight.RED
+        color = "#b91c1c"
     lamp = light_zh(light)
     verdict = verdict_zh(light)
     ch = _CHANNEL_ZH[channel]
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    color = "#b91c1c" if light is TrafficLight.RED else "#15803d"
     is_digest = str(extra.get("report_type") or "") == "daily_digest"
     kind = "每日基本檢查" if is_digest else "即時告警"
     lines = [
@@ -48,7 +55,10 @@ def build_zh_email(
             continue
         lines.append(f"  - {k}：{v}")
     if is_digest:
-        lines += ["", "此信為每日基本檢查（綠／紅燈都會寄）。紅燈另有「即時告警」信。請勿回覆。"]
+        lines += [
+            "",
+            "此信為每日基本檢查（綠／黃／紅都會寄）。短額＝黃燈（供應資訊，非故障）；紅燈另有「即時告警」信。請勿回覆。",
+        ]
         subject = f"【{lamp}】[Alter Ego][每日基本檢查] {title}"
     else:
         lines += ["", "此信為即時告警（異常才通知）。每日另有「基本檢查」報告。請勿回覆。"]

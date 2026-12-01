@@ -551,5 +551,57 @@ class TestComposePack(unittest.TestCase):
         self.assertNotIn("threads", ComposeRequest.model_fields["platform"].annotation.__args__)
 
 
+class TestDailyDigestSelectShopCopy(unittest.TestCase):
+    """每日基本檢查電郵：Select shop 五頻道分項＋黃燈主旨"""
+
+    def test_format_topics_digest_line_five_channels(self):
+        from app.services.observability.digest_topics import format_topics_digest_line
+
+        line = format_topics_digest_line(
+            {
+                "v8": 30,
+                "all": 30,
+                "expected": 30,
+                "targets": {
+                    "fashion": 6,
+                    "food": 6,
+                    "trend": 6,
+                    "entertainment": 6,
+                    "finance": 6,
+                },
+                "by_category": {
+                    "fashion": 6,
+                    "food": 6,
+                    "trend": 6,
+                    "entertainment": 6,
+                    "finance": 6,
+                },
+            }
+        )
+        self.assertIn("今日產卡(v8)=30/30", line)
+        self.assertIn("Select shop 五頻道×各6＝30", line)
+        self.assertIn("時尚美妝=6/6", line)
+        self.assertIn("健康飲食=6/6", line)
+        self.assertIn("AI 科技趨勢=6/6", line)
+        self.assertIn("亞洲娛樂=6/6", line)
+        self.assertIn("環球股市=6/6", line)
+
+    def test_alert_mailer_yellow_not_green(self):
+        from app.services.observability.alert_mailer import build_zh_email
+        from app.services.observability.channels import AlertChannel
+
+        sub, html, text = build_zh_email(
+            AlertChannel.COST,
+            "每日基本檢查 2026-12-01",
+            detail="shortfall",
+            extra={"report_type": "daily_digest", "traffic_light": "yellow"},
+        )
+        self.assertIn("【黃燈】", sub)
+        self.assertIn("留意・供應短額", text)
+        self.assertIn("綠／黃／紅", text)
+        self.assertNotIn("【綠燈】", sub)
+        self.assertIn("#a16207", html)
+
+
 if __name__ == "__main__":
     unittest.main()

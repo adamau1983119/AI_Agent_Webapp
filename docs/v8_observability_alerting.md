@@ -1,7 +1,8 @@
 # v8 Observability／告警（紅綠燈 · 24h Watchdog）
 
 > **SaaS**：Incident Alerting + Uptime Watchdog  
-> **正確行為**：正式域 Webapp（Railway）每日 ≥**08:00 HKT** 由 `EmailService` 自動寄「**每日基本檢查**」到 `OBS_OPS_EMAIL`（綠燈也寄）；紅燈另寄主旨含「**即時告警**」的即時信。  
+> **正確行為**：正式域 Webapp（Railway）每日 ≥**08:00 HKT** 由 `EmailService` 自動寄「**每日基本檢查**」到 `OBS_OPS_EMAIL`（綠／黃／紅都會寄）；紅燈另寄主旨含「**即時告警**」的即時信。  
+> **Select shop（2026-12-01）**：日額 **五頻道×各 6＝30**；電郵產卡句含分項（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）；短額＝**黃燈**（供應資訊，非故障；即時告警仍僅紅燈）。  
 > **本機腳本 ≠ 正式自動**：`python scripts/send_obs_daily_digest_now.py` 只證明 Resend／收件設定；**不能**代替 Railway Watchdog。  
 > **稽核（2026-08-12）**：Mongo `ops_digest_ledger`＋`/health.daily_digest.latest`；Railway 預設打本機 `/health`（免對外 hairpin 誤紅）。  
 > **寄信**：Resend HTTPS（`RESEND_API_KEY`）；From 例 `Alter Ego <noreply@ai-alterego.com>`。  
@@ -30,7 +31,8 @@ python scripts/send_obs_daily_digest_now.py   # 本機立刻寄一封（驗設�
 
 | 燈 | 含義 | 電郵 |
 |----|------|------|
-| **綠燈** | 沒事・系統正常 | 紅燈通道：不寄；**每日報告**：會寄（若開 digest） |
+| **綠燈** | 沒事・系統正常 | 即時告警：不寄；**每日報告**：會寄（若開 digest） |
+| **黃燈** | 留意・供應短額（非系統故障） | 即時告警：不寄（`yellow_info`）；**每日報告**：標黃＋五頻道分項 |
 | **紅燈** | 有事・請立即處理 | **立刻寄**＋每日報告也會標紅燈 |
 
 ---
