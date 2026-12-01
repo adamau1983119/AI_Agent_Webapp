@@ -210,6 +210,7 @@ cd frontend && npm run build
 - [x] GSC robots 驗證入帳（進行中自 2026-11-27；本輪 robots curl 複核 ✅；UI 結案待 info@）  
 - [x] 正式域 robots 仍 `Allow: /`（只驗證；2026-12-01 curl API／www）  
 - [x] 工作記錄一句：fashion §5 專門化＋五頻道付費／廣告對齊已入帳  
+- [x] **並行量測門禁（2026-12-01 硬碟補登）**：五類正式域 Day0＋GA4 P0／P1／P2 清單／日收 — [`docs/marketing_ga4_p0_p1_p2_checklist.md`](../marketing_ga4_p0_p1_p2_checklist.md)、[`docs/evidence/marketing/2026-12-01_day_ops_ga4_p0_p1_p2.md`](../evidence/marketing/2026-12-01_day_ops_ga4_p0_p1_p2.md)（**不**擴 Core；P2 待合正式域）  
 - [ ] （可選）抽樣 1～2 源：gate 對付費篇換篇／boilerplate 剝會員 CTA  
 
 ```bash
