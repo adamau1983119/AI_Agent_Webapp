@@ -17,20 +17,30 @@ export default function TodayTopics({ topics }: TodayTopicsProps) {
   
   // 分類配置
   const categories = [
-    { 
-      key: 'fashion', 
-      label: t('filters.fashion'), 
+    {
+      key: 'fashion',
+      label: t('channels.category.fashion'),
       timeSlot: '07:00',
     },
-    { 
-      key: 'food', 
-      label: t('filters.food'), 
+    {
+      key: 'food',
+      label: t('channels.category.food'),
       timeSlot: '12:00',
     },
-    { 
-      key: 'trend', 
-      label: t('filters.trend'), 
+    {
+      key: 'trend',
+      label: t('channels.category.trend'),
       timeSlot: '18:00',
+    },
+    {
+      key: 'entertainment',
+      label: t('channels.category.entertainment'),
+      timeSlot: '20:00',
+    },
+    {
+      key: 'finance',
+      label: t('channels.category.finance'),
+      timeSlot: '09:00',
     },
   ]
 

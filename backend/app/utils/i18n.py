@@ -498,8 +498,8 @@ class I18nErrorMessages:
         
         # Feed 相關
         "feed.invalid_category": {
-            "zh-TW": "無效的分類，有效值為: fashion, food, trend",
-            "en": "Invalid category, valid values are: fashion, food, trend",
+            "zh-TW": "無效的分類，有效值為: fashion, food, trend, entertainment, finance",
+            "en": "Invalid category, valid values are: fashion, food, trend, entertainment, finance",
             "ja": "無効なカテゴリです。有効な値は：fashion、food、trend"
         },
         

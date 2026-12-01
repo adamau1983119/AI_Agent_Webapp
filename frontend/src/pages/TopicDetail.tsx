@@ -131,7 +131,7 @@ export default function TopicDetail() {
   const goBackToHeadlines = () => {
     if (id) logTopicBrowse('topic_back', id, user?.id)
     const tab = topic?.category
-    const dest = tab === 'fashion' || tab === 'food' || tab === 'trend'
+    const dest = tab === 'fashion' || tab === 'food' || tab === 'trend' || tab === 'entertainment' || tab === 'finance'
       ? `/dashboard?tab=${tab}`
       : '/dashboard'
     navigate(dest)

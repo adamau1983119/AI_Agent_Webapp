@@ -19,8 +19,8 @@ type ViewMode = 'infinite' | 'pagination'
 
 function parseTopicCategory(
   raw: string | null
-): 'fashion' | 'food' | 'trend' | undefined {
-  if (raw === 'fashion' || raw === 'food' || raw === 'trend') return raw
+): 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance' | undefined {
+  if (raw === 'fashion' || raw === 'food' || raw === 'trend' || raw === 'entertainment' || raw === 'finance') return raw
   return undefined
 }
 

@@ -23,7 +23,7 @@ export const schedulesAPI = {
    * 手動觸發主題生成
    */
   manualGenerateTopics: async (
-    category: 'fashion' | 'food' | 'trend',
+    category: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance',
     count: number = 3
   ): Promise<{ message: string; category: string; count: number }> => {
     return await fetchAPI<{ message: string; category: string; count: number }>(

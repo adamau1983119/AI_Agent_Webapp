@@ -10,7 +10,7 @@ import { fetchAPI } from './client'
  * 主題發掘請求
  */
 export interface DiscoverTopicsRequest {
-  category: 'fashion' | 'food' | 'trend'
+  category: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
   region?: string
   count?: number
   time_slot?: string
@@ -90,7 +90,7 @@ export const discoverAPI = {
    * 查詢排行榜
    */
   getRankings: async (
-    category: 'fashion' | 'food' | 'trend',
+    category: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance',
     options?: {
       region?: string
       date?: string

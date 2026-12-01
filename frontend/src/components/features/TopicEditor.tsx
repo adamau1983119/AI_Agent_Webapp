@@ -108,7 +108,12 @@ export default function TopicEditor({
             onChange={(e) =>
               setFormData({
                 ...formData,
-                category: e.target.value as 'fashion' | 'food' | 'trend',
+                category: e.target.value as
+                  | 'fashion'
+                  | 'food'
+                  | 'trend'
+                  | 'entertainment'
+                  | 'finance',
               })
             }
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary ${
@@ -116,9 +121,11 @@ export default function TopicEditor({
             }`}
           >
             <option value="">{t('filters.all')}</option>
-            <option value="fashion">{t('filters.fashion')}</option>
-            <option value="food">{t('filters.food')}</option>
-            <option value="trend">{t('filters.trend')}</option>
+            <option value="fashion">{t('channels.category.fashion')}</option>
+            <option value="food">{t('channels.category.food')}</option>
+            <option value="trend">{t('channels.category.trend')}</option>
+            <option value="entertainment">{t('channels.category.entertainment')}</option>
+            <option value="finance">{t('channels.category.finance')}</option>
           </select>
           {errors.category && (
             <p className="mt-1 text-sm text-red-500">{errors.category}</p>

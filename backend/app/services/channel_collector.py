@@ -24,7 +24,7 @@ TOPICS_PER_CHANNEL = 10
 ITEMS_PER_SOURCE_LAYER1 = 3
 ITEMS_PER_SOURCE_LAYER2 = 2
 
-_TOPIC_CATEGORIES = frozenset({"fashion", "food", "trend"})
+_TOPIC_CATEGORIES = frozenset({"fashion", "food", "trend", "entertainment", "finance"})
 
 # Layer 2 僅做「類別」粗篩（保留國際視野，不以語言過濾）
 _CATEGORY_HINTS: Dict[str, Set[str]] = {

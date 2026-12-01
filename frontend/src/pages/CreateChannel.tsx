@@ -1374,7 +1374,12 @@ export default function CreateChannel() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {categories
-                      .filter((cat) => !['fashion', 'food', 'trend'].includes(cat.value))
+                      .filter(
+                        (cat) =>
+                          !['fashion', 'food', 'trend', 'entertainment', 'finance'].includes(
+                            cat.value
+                          )
+                      )
                       .map((cat) => (
                         <button
                           key={cat.value}

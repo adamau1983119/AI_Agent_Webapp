@@ -28,18 +28,18 @@ import {
 } from '@/lib/topicDayHkt'
 
 const FIRST_RUN_KEY = 'ae_first_run_choice'
-type DashTab = 'all' | 'fashion' | 'food' | 'trend'
-type DashCategory = 'fashion' | 'food' | 'trend'
+type DashTab = 'all' | 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
+type DashCategory = 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
 
 /** 方案 C：收集語言固定 zh-TW（介面語系不影響產卡） */
 
 function parseDashTab(raw: string | null): DashTab {
-  if (raw === 'fashion' || raw === 'food' || raw === 'trend') return raw
+  if (raw === 'fashion' || raw === 'food' || raw === 'trend' || raw === 'entertainment' || raw === 'finance') return raw
   return 'all'
 }
 
 /**
- * Dashboard：全部＝三類今日各 5；分類 Tab 直接今日＋歷史，不跳 /topics。
+ * Dashboard：全部＝五頻道今日各 6（Select shop）；分類 Tab 直接今日＋歷史，不跳 /topics。
  */
 export default function Dashboard() {
   usePageTitle()
@@ -57,7 +57,7 @@ export default function Dashboard() {
   } = useQuery({
     queryKey: ['topics', language, todayHkt],
     queryFn: () =>
-      topicsAPI.getTopics({ limit: 30, lang: language, date: todayHkt }),
+      topicsAPI.getTopics({ limit: 60, lang: language, date: todayHkt }),
     retry: false,
     staleTime: 30000,
     gcTime: 5 * 60 * 1000,

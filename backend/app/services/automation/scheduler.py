@@ -92,7 +92,7 @@ class SchedulerService:
         """設定間隔收集（每 6 小時，v4.1 更新）"""
         collection_hours = self.config.get_collection_hours()
         interval_hours = self.config.get_interval_hours()
-        categories = [Category.FASHION, Category.FOOD, Category.TREND]
+        categories = [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]
         
         logger.info(f"設定每 {interval_hours} 小時收集模式，收集時間點 (UTC): {collection_hours}")
         
@@ -119,7 +119,7 @@ class SchedulerService:
         logger.info(f"設定每日收集模式: {hkt_time_str} ({self.config.get_daily_generation_timezone()})")
         logger.info(f"轉換為 UTC 時間: {utc_time.hour:02d}:{utc_time.minute:02d}")
         
-        categories = [Category.FASHION, Category.FOOD, Category.TREND]
+        categories = [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]
         
         for category in categories:
             category_name = category.value

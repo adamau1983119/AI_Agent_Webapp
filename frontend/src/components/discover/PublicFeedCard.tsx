@@ -6,6 +6,8 @@ const gradientClasses: Record<string, string> = {
   fashion: 'from-purple-400 to-blue-400',
   food: 'from-orange-400 to-pink-400',
   trend: 'from-green-400 to-blue-400',
+  entertainment: 'from-rose-400 to-amber-400',
+  finance: 'from-sky-400 to-emerald-400',
 }
 
 function getProxyImageUrl(imageUrl: string): string {
@@ -21,6 +23,8 @@ function categoryLabelKey(category: string | null | undefined): string {
   if (category === 'fashion') return 'channels.category.fashion'
   if (category === 'food') return 'channels.category.food'
   if (category === 'trend') return 'channels.category.trend'
+  if (category === 'entertainment') return 'channels.category.entertainment'
+  if (category === 'finance') return 'channels.category.finance'
   return 'topics.category'
 }
 
