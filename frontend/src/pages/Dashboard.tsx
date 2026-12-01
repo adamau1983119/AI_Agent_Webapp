@@ -165,45 +165,49 @@ export default function Dashboard() {
     setSearchParams(nextParams, { replace: true })
   }
 
-  const moreLabel = (category: DashCategory) =>
-    category === 'fashion'
-      ? t('dashboard.moreFashion')
-      : category === 'food'
-        ? t('dashboard.moreFood')
-        : t('dashboard.moreTrend')
+  const moreLabel = (category: DashCategory) => {
+    if (category === 'fashion') return t('dashboard.moreFashion')
+    if (category === 'food') return t('dashboard.moreFood')
+    if (category === 'trend') return t('dashboard.moreTrend')
+    if (category === 'entertainment') return t('dashboard.moreEntertainment')
+    return t('dashboard.moreFinance')
+  }
+
+  const categoryLabel = (category: DashCategory) => {
+    if (category === 'fashion') return t('channels.category.fashion')
+    if (category === 'food') return t('channels.category.food')
+    if (category === 'trend') return t('channels.category.trend')
+    if (category === 'entertainment') return t('channels.category.entertainment')
+    return t('channels.category.finance')
+  }
 
   const tabs: Array<{ id: DashTab; label: string; testId: string }> = [
     { id: 'all', label: t('dashboard.tabAll'), testId: 'btn-dashboard-tab-all' },
-    { id: 'fashion', label: t('dashboard.fashionTrends'), testId: 'btn-dashboard-tab-fashion' },
-    { id: 'food', label: t('dashboard.foodDining'), testId: 'btn-dashboard-tab-food' },
-    { id: 'trend', label: t('dashboard.socialTrends'), testId: 'btn-dashboard-tab-trend' },
+    { id: 'fashion', label: categoryLabel('fashion'), testId: 'btn-dashboard-tab-fashion' },
+    { id: 'food', label: categoryLabel('food'), testId: 'btn-dashboard-tab-food' },
+    { id: 'trend', label: categoryLabel('trend'), testId: 'btn-dashboard-tab-trend' },
+    {
+      id: 'entertainment',
+      label: categoryLabel('entertainment'),
+      testId: 'btn-dashboard-tab-entertainment',
+    },
+    { id: 'finance', label: categoryLabel('finance'), testId: 'btn-dashboard-tab-finance' },
   ]
 
-  const sections: Array<{
-    key: DashCategory
-    label: string
-    moreTestId: string
-    topics: typeof displayTopics
-  }> = [
-    {
-      key: 'fashion',
-      label: t('dashboard.fashionTrends'),
-      moreTestId: 'btn-dashboard-more-fashion',
-      topics: displayTopics.filter((topic) => topic.category === 'fashion'),
-    },
-    {
-      key: 'food',
-      label: t('dashboard.foodDining'),
-      moreTestId: 'btn-dashboard-more-food',
-      topics: displayTopics.filter((topic) => topic.category === 'food'),
-    },
-    {
-      key: 'trend',
-      label: t('dashboard.socialTrends'),
-      moreTestId: 'btn-dashboard-more-trend',
-      topics: displayTopics.filter((topic) => topic.category === 'trend'),
-    },
+  const sectionDefs: Array<{ key: DashCategory; moreTestId: string }> = [
+    { key: 'fashion', moreTestId: 'btn-dashboard-more-fashion' },
+    { key: 'food', moreTestId: 'btn-dashboard-more-food' },
+    { key: 'trend', moreTestId: 'btn-dashboard-more-trend' },
+    { key: 'entertainment', moreTestId: 'btn-dashboard-more-entertainment' },
+    { key: 'finance', moreTestId: 'btn-dashboard-more-finance' },
   ]
+
+  const sections = sectionDefs.map(({ key, moreTestId }) => ({
+    key,
+    label: categoryLabel(key),
+    moreTestId,
+    topics: displayTopics.filter((topic) => topic.category === key),
+  }))
 
   const archiveCategory: DashCategory | null = tab === 'all' ? null : tab
 

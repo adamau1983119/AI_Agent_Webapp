@@ -253,6 +253,12 @@ def main() -> int:
     day_hkt = (ROOT / "frontend/src/lib/topicDayHkt.ts").read_text(encoding="utf-8")
     if "EXPECTED_DAILY_TOPICS = 30" not in day_hkt:
         fails.append("topicDayHkt.ts EXPECTED_DAILY_TOPICS must be 30 (Select shop)")
+    dashboard = (ROOT / "frontend/src/pages/Dashboard.tsx").read_text(encoding="utf-8")
+    for cat in ("fashion", "food", "trend", "entertainment", "finance"):
+        if f"id: '{cat}'" not in dashboard:
+            fails.append(f"Dashboard.tsx missing tab id {cat}")
+        if f"btn-dashboard-more-{cat}" not in dashboard:
+            fails.append(f"Dashboard.tsx missing more testid {cat}")
 
     if fails:
         print(f"FAIL | v8 guest-entry static | {len(fails)}")

@@ -107,13 +107,17 @@ data-testid="{類型}-{位置}-{功能}"
 | Test ID | 元素 | 功能 | 目標路由 |
 |---------|------|------|----------|
 | `dashboard-topic-cards-only` | 頁面容器 | Dashboard 根節點（僅主題卡） | `/dashboard` |
-| `btn-dashboard-tab-all` | 按鈕 | 頭條 Tab：全部 | 篩選今日全部 |
-| `btn-dashboard-tab-fashion` | 按鈕 | 頭條 Tab：時尚 | `/dashboard?tab=fashion` 直接歷史 |
-| `btn-dashboard-tab-food` | 按鈕 | 頭條 Tab：美食 | `/dashboard?tab=food` 直接歷史 |
-| `btn-dashboard-tab-trend` | 按鈕 | 頭條 Tab：趨勢 | `/dashboard?tab=trend` 直接歷史 |
-| `btn-dashboard-more-fashion` | 按鈕 | 全部區：更多時尚 → 時尚 Tab | 不跳 `/topics` |
-| `btn-dashboard-more-food` | 按鈕 | 全部區：更多美食 → 美食 Tab | 不跳 `/topics` |
-| `btn-dashboard-more-trend` | 按鈕 | 全部區：更多趨勢 → 趨勢 Tab | 不跳 `/topics` |
+| `btn-dashboard-tab-all` | 按鈕 | 頭條 Tab：全部 | 篩選今日全部（五頻道） |
+| `btn-dashboard-tab-fashion` | 按鈕 | 頭條 Tab：時尚美妝 | `/dashboard?tab=fashion` 直接歷史 |
+| `btn-dashboard-tab-food` | 按鈕 | 頭條 Tab：健康飲食 | `/dashboard?tab=food` 直接歷史 |
+| `btn-dashboard-tab-trend` | 按鈕 | 頭條 Tab：AI 科技趨勢 | `/dashboard?tab=trend` 直接歷史 |
+| `btn-dashboard-tab-entertainment` | 按鈕 | 頭條 Tab：亞洲娛樂 | `/dashboard?tab=entertainment` 直接歷史 |
+| `btn-dashboard-tab-finance` | 按鈕 | 頭條 Tab：環球股市 | `/dashboard?tab=finance` 直接歷史 |
+| `btn-dashboard-more-fashion` | 按鈕 | 全部區：更多時尚美妝 → 時尚美妝 Tab | 不跳 `/topics` |
+| `btn-dashboard-more-food` | 按鈕 | 全部區：更多健康飲食 → 健康飲食 Tab | 不跳 `/topics` |
+| `btn-dashboard-more-trend` | 按鈕 | 全部區：更多 AI 科技趨勢 → 趨勢 Tab | 不跳 `/topics` |
+| `btn-dashboard-more-entertainment` | 按鈕 | 全部區：更多亞洲娛樂 → 娛樂 Tab | 不跳 `/topics` |
+| `btn-dashboard-more-finance` | 按鈕 | 全部區：更多環球股市 → 股市 Tab | 不跳 `/topics` |
 | `btn-dashboard-more-archive` | 按鈕 | **隱藏**（分類 Tab 進頁即歷史；列保留不刪） | — |
 | `link-dashboard-topics` | 連結 | 空狀態瀏覽主題（Header 搜尋同頁；側欄不放入口） | `/topics` |
 | `link-dashboard-channels` | 連結 | ~~我的頻道~~ **已移除（改側欄）** | — |
