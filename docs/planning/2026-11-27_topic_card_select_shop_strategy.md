@@ -3,7 +3,7 @@
 > **日期**：2026-11-27（星期五）起草 · **2026-12-01（星期二）定案補記**（HKT）  
 > **性質**：市場策略／產卡選品（**本檔仍未改產品碼**；改碼另開）  
 > **SoT 對照**：[`工作記錄.md`](../../工作記錄.md) · [`專案完整架構表_v8.md`](../../專案完整架構表_v8.md) · [`backend/config/topic_generation.yaml`](../../backend/config/topic_generation.yaml) · [`backend/app/config/feed_roles.py`](../../backend/app/config/feed_roles.py) · [`backend/app/models/channel.py`](../../backend/app/models/channel.py)  
-> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**時尚美妝／健康飲食／AI 科技趨勢**卡規已鎖；亞洲娛樂／環球股市細則待續。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open、韓泰題材以英日中站為主。
+> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂**卡規已鎖；**環球股市**細則待續。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open、韓泰題材以英日中站為主。
 
 ---
 
@@ -24,7 +24,7 @@
 | `fashion` | 時尚美妝 | Fashion & Beauty | ファッション＆ビューティー | **6** | 已鎖 |
 | `food` | 健康飲食 | Healthy Eating | 健康的な食 | **6** | 已鎖 |
 | `trend` | **AI 科技趨勢**（原環球趨勢） | AI Tech Trends | AIテクノロジートレンド | **6** | 已鎖 |
-| `entertainment`（新） | 亞洲娛樂 | Asian Entertainment | アジアエンタメ | **6** | 張數已鎖；細則待定 |
+| `entertainment`（新） | 亞洲娛樂 | Asian Entertainment | アジアエンタメ | **6** | 已鎖 |
 | `finance`（新） | 環球股市 | Global Finance | グローバル金融 | **6** | 張數已鎖；細則待定 |
 
 `generate_content` 維持 **false**。**每日合計＝30**。
@@ -139,16 +139,31 @@
 
 ---
 
-## 8. 其餘兩頻道（張數已鎖＝各 6；細則待定）
+## 8. 頻道卡規 4：亞洲娛樂（`entertainment`）— 已鎖
+
+| 項 | 鎖定 |
+|----|------|
+| 聚焦 | **韓國娛樂為主**（劇集／明星熱門新聞） |
+| 地區 | **韓國或日本**（韓題材以英／日／中站為主；諺文站備援） |
+| 配額 | **6** |
+| 優先 | **專題文章及可討論內容**（例：最新熱門韓劇；**2027 年焦點韓劇**） |
+| 廣告 | 軟閘；fail-open 湊滿 6 |
+
+**RSS：半夠（MC 池）** — 公眾 `feed_roles` 尚無 entertainment；MC／`channel.py` 已有 **Soompi**、**Variety**、**Natalie**、SCMP Entertainment（英日優先，符合韓泰來源鐵律）。改碼時須：**公開產卡**拉入韓娛樂專源、嚴閘雜訊（全球八卦／體育誤入）、專題／劇集焦點權重高於流水明星花邊。
+
+角色例：`kdrama_feature`×2、`kstar_news`×2、`jp_k_wave`×1、`asia_ent_feature`×1。
+
+---
+
+## 9. 其餘一頻道（張數已鎖＝6；細則待定）
 
 | 頻道 | 公開現況 |
 |------|----------|
-| 亞洲娛樂 | 公眾無；MC 有 Soompi／Natalie／Variety…（英日優先） |
 | 環球股市 | 公眾無；MC 有 Bloomberg／Nikkei／Yahoo Finance… |
 
 ---
 
-## 9. 刻意不做（本檔）
+## 10. 刻意不做（本檔）
 
 - 未改 `topic_generation.yaml`／`feed_roles`／前端／i18n／robots  
 - 未改扣點、`generate_content`  
@@ -156,10 +171,10 @@
 
 ---
 
-## 10. 建議下一工作句
+## 11. 建議下一工作句
 
 ```text
-續定義亞洲娛樂與環球股市卡規（地區／主題優先／廣告）；日額 5×6＝30 已鎖勿改；定義齊後再改 feed @AGENTS.md
+續定義環球股市卡規（地區／主題優先／廣告）；日額 5×6＝30 已鎖勿改；亞洲娛樂已鎖（韓為主／韓或日／專題韓劇）；定義齊後再改 feed @AGENTS.md
 ```
 
 **並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
