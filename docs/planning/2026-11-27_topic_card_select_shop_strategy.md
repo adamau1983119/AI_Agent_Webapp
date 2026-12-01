@@ -3,7 +3,7 @@
 > **日期**：2026-11-27（星期五）起草 · **2026-12-01（星期二）定案補記**（HKT）  
 > **性質**：市場策略／產卡選品（**本檔仍未改產品碼**；改碼另開）  
 > **SoT 對照**：[`工作記錄.md`](../../工作記錄.md) · [`專案完整架構表_v8.md`](../../專案完整架構表_v8.md) · [`backend/config/topic_generation.yaml`](../../backend/config/topic_generation.yaml) · [`backend/app/config/feed_roles.py`](../../backend/app/config/feed_roles.py) · [`backend/app/models/channel.py`](../../backend/app/models/channel.py)  
-> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**五頻道卡規全部已鎖**（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）。鐵律：加／藏不改結構、對 Google Search 零影響、**選品偏好軟、日額硬**（fail-open 防紅信）、韓泰題材以英日中站為主。
+> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**五頻道卡規全部已鎖**（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）。鐵律：加／藏不改結構、對 Google Search 零影響、**選品偏好軟、日額硬**（fail-open 防紅信）、韓泰題材以英日中站為主；Welcome 改碼時鎖欄寬＋大卡 `object-top`。
 
 ---
 
@@ -192,7 +192,53 @@
 
 ---
 
-## 10. 刻意不做（本檔）
+## 10. Welcome 頁改碼鐵律（禁止回退 · 常漏）
+
+現行（已合 main：**PR #144**／**#146**）：
+
+| 項 | 鎖定 | 檔案 |
+|----|------|------|
+| 欄寬 | 主題區＋禮遇卡 **`max-w-md md:max-w-4xl`**（手機窄；平板／桌面加寬；**禁止**改回 `max-w-[1120px]`） | `frontend/src/pages/Welcome.tsx` |
+| 大卡人臉 | lead 圖 **`object-cover object-top`**＋`h-48 sm:h-56 md:h-64`（避免只見風景、不見人臉） | `frontend/src/components/topics/MobileTopicList.tsx` |
+
+五頻道上線時 Welcome **只許**：
+
+1. `WELCOME_CATEGORIES` 擴成五鍵；每類仍 **1 大＋2 小**（limit≈3）。  
+2. 三語更新 `welcomeSample.themesIntro`／區塊標題／`dashboard.categoryList` 等（禁硬編碼）。  
+3. 某類 0 張 → empty，不整頁掛、不加硬篩。  
+
+**不做**：不改 Hero／墨斑／禮遇卡結構／點數架；不碰 robots／SEO。
+
+---
+
+## 11. 待改正總表（防漏 · 勾選用）
+
+### 11.1 文件／PR
+- [x] 五頻道卡規＋軟偏好 §0.3／§0.6（本檔）  
+- [x] Welcome 欄寬＋`object-top` 鐵律（§10）  
+- [ ] **merge PR #150 → main**（否則 main 再「消失」）  
+
+### 11.2 產卡改碼（另開分支；尚未做）
+- [ ] `topic_generation.yaml`／`feed_roles`：五類各 **6**＝30；收窄舊三角  
+- [ ] 公開產卡拉入 entertainment／finance RSS（加性；不刪舊鍵）  
+- [ ] 補 RSS 缺口（美妝／泰／健康／AI／Coin／遊戲等）  
+- [ ] 軟偏好排序；硬擋僅明顯廣告＋fail-open  
+- [ ] digest／health：期望值＝yaml；短額＝供應黃訊勿紅信  
+- [ ] API／Category／前端若寫死三類 → 放寬  
+- [ ] i18n 顯示名對齊（含 `trend`→AI 科技趨勢）  
+- [ ] 門禁：`audit_project_i18n --strict`、i18n unittest、`npm run build`  
+
+### 11.3 Welcome 前端（產卡後或同輪）
+- [ ] 五類區塊＋三語導語  
+- [ ] **回歸**：欄寬未回退；大卡人臉頂對齊（375／平板／桌面）  
+
+### 11.4 營運並行
+- [ ] Welcome GA4 **Day14** 證據＋工作記錄結論  
+- [ ] GSC robots 驗證結果入帳  
+
+---
+
+## 12. 刻意不做（本檔當下）
 
 - 未改 `topic_generation.yaml`／`feed_roles`／前端／i18n／robots  
 - 未改扣點、`generate_content`  
@@ -200,10 +246,10 @@
 
 ---
 
-## 11. 建議下一工作句
+## 13. 建議下一工作句
 
 ```text
-五頻道卡規已齊；改碼時選品只做軟加分／降權、硬擋僅限明顯廣告垃圾且 fail-open；短額＝供應黃訊勿紅信；先養滿 RSS 池再調嚴；GSC／robots 零動 @AGENTS.md
+merge PR #150；另開產卡：五類×6、軟偏好、fail-open、digest 勿紅信；Welcome 五類時鎖 max-w-md md:max-w-4xl 與 object-top；並行 Day14＋GSC @AGENTS.md
 ```
 
 **並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
