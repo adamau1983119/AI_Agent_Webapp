@@ -258,14 +258,55 @@ merge PR #150；依 §14 Phase P0→P4 原子化改碼；每 Phase 跑對應 Pyt
 
 ## 14. 原子化分階段計畫（Phasing）＋ Checklist ＋ Python 門禁
 
-> **分支**：文件用 PR #150；改碼另開 `cursor/select-shop-feed-*-55c0`（勿直改 `main`）。  
-> **鐵律回呼**：GSC 零動；加／藏；軟偏好；fail-open；日額＞精品；Welcome `max-w-md md:max-w-4xl`＋`object-top`。
+### 14.pre 寫碼前閘門（2026-12-01 二 · 重檢完成 · 尚未改產品碼）
 
+#### README／必讀對齊結果
+
+| 項 | 狀態 |
+|----|------|
+| 開發人員必讀規則 0／0.5／5／17／19 | ✅ 已讀 |
+| README 規則 1～16、啟動檢查、禁 Mock／硬編碼 | ✅ 已讀 |
+| Git：非 main；feature＋PR | ✅ `cursor/docs-md-audit-2026-11-27-55c0` |
+| 工作記錄為日期 SoT；今日 **星期二** | ✅ |
+| 架構表 v8／策略本檔／按鈕測試 ID（Welcome） | ✅ |
+| 品牌：Welcome 維持既有字體／色；不改 Hero 結構 | ✅ |
+| 規則 17 Python：`audit_project_i18n --strict`＋i18n unittest＋`npm run build` | ✅ 列入各 Phase |
+| 規則 19：`generate_content: false`；`audit_topic_generation_pipeline` | ✅ 列入 P1 |
+
+**結論**：文件閘門 ✅；**產品碼仍未改**（正確）。開 P1 前必須另開改碼分支，並按下方兼容表逐檔動。
+
+#### 系統兼容性盤點（三類→五類 blast radius）
+
+| 層 | 現況（兼容風險） | 改碼約束 |
+|----|------------------|----------|
+| **模型** | `topic.Category` **僅** fashion／food／trend；`channel.ChannelCategory` 已有 finance／entertainment | 擴 `topic.Category` 必須加性；舊卡仍可讀 |
+| **yaml** | 三類各 **count:5**（日額 15）；皆 `generate_content: false` | 改五類各 **6**；**禁止** `true` |
+| **日額計算** | `topic_day_hkt._CATEGORIES` 寫死三元組；`expected_topics_today()` 跟 yaml 加總 | 擴五元；digest 後備 `expected=15` 須改跟函式 |
+| **公開 feed** | `rss_fetcher._CATEGORIES`、repo counts 三類 | 同步五類；舊 RSS 鍵只藏不加刪 |
+| **前端型別** | `types`／`topics` API／Dashboard／Topics／Preferences／Tour／Trainer 多處 `'fashion'\|'food'\|'trend'` | P3 放寬；Preferences 權重若仍三滑桿＝另決策（本輪可暫留三主類權重＋新類預設） |
+| **文字／i18n** | Welcome／dashboard 仍「時尚趨勢／美食與餐飲／社交趨勢」；`channels.category.*` 短名未對齊定案五名 | **只改 t() 鍵值**；zh-TW／en／ja 齊；禁硬編碼 |
+| **按鈕** | Welcome 沿用 `list-welcome-topics`／`link-mobile-topic`／landing CTA | **不新增**按鈕則不動架構表；新鈕必雙表同步 |
+| **版面** | `max-w-md md:max-w-4xl`；lead `object-top` | **禁止回退**；五區塊仍 1大+2小 |
+| **Audit 腳本** | `audit_topic_generation_pipeline` 只印三類 | P1 必須擴斷言五類／30／false |
+
+#### 文字統一性（定案顯示名 · 改 i18n 時對齊）
+
+| 鍵 | 繁中 | EN | JA |
+|----|------|----|----|
+| fashion | 時尚美妝 | Fashion & Beauty | ファッション＆ビューティー |
+| food | 健康飲食 | Healthy Eating | 健康的な食 |
+| trend | AI 科技趨勢 | AI Tech Trends | AIテクノロジートレンド |
+| entertainment | 亞洲娛樂 | Asian Entertainment | アジアエンタメ |
+| finance | 環球股市 | Global Finance | グローバル金融 |
+
+觸及：`welcomeSample.themesIntro`、`dashboard.categoryList`、`dashboard.fashionTrends`／`foodDining`／`socialTrends`（或新鍵）、`channels.category.*`。
+
+---
 ### 14.0 Phase 總覽
 
 | Phase | 名稱 | 產出 | 進入下一 Phase 條件 |
 |-------|------|------|---------------------|
-| **P0** | 文件入 main | merge #150 | main 可見本檔 |
+| **P0** | 文件入 main＋寫碼前閘門 | merge #150；§14.pre 兼容表已勾 | main 可見本檔；改碼另開分支 |
 | **P1** | 設定擴類（yaml／roles） | 五類×6 設定；digest 期望跟 yaml | 靜態審計＋單元測試 PASS |
 | **P2** | 閘與短額語意 | 軟偏好／廣告 fail-open；短額非紅 | 單元測試＋靜態檢查 PASS |
 | **P3** | API／模型／i18n | 五類可篩、顯示名對齊 | i18n 三門禁 PASS |
