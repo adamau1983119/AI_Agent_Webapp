@@ -8,7 +8,7 @@ logger = logging.getLogger("observability.digest_topics")
 
 async def topics_hkt_summary() -> tuple[int, int, int]:
     """(世代內今日卡數, 含舊卡今日總數, 預期每日上限)。永不拋出。"""
-    expected = 15
+    expected = 30
     gen_today = -1
     gen_v8 = -1
     try:

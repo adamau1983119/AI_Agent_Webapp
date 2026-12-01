@@ -32,7 +32,14 @@ export default function TopicFilters({
       limit: 10,
     }
 
-    if (category) filters.category = category as 'fashion' | 'food' | 'trend'
+    if (category) {
+      filters.category = category as
+        | 'fashion'
+        | 'food'
+        | 'trend'
+        | 'entertainment'
+        | 'finance'
+    }
     if (status) filters.status = status as 'pending' | 'confirmed' | 'deleted'
     if (date) filters.date = date
     if (searchQuery && searchQuery.trim()) filters.search = searchQuery.trim()
@@ -113,9 +120,11 @@ export default function TopicFilters({
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           >
             <option value="">{t('filters.all')}</option>
-            <option value="fashion">{t('filters.fashion')}</option>
-            <option value="food">{t('filters.food')}</option>
-            <option value="trend">{t('filters.trend')}</option>
+            <option value="fashion">{t('channels.category.fashion')}</option>
+            <option value="food">{t('channels.category.food')}</option>
+            <option value="trend">{t('channels.category.trend')}</option>
+            <option value="entertainment">{t('channels.category.entertainment')}</option>
+            <option value="finance">{t('channels.category.finance')}</option>
           </select>
         </div>
 

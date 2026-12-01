@@ -67,7 +67,7 @@ export interface TopicTranslateSourceResult {
  * 主題篩選參數
  */
 export interface TopicFilters {
-  category?: 'fashion' | 'food' | 'trend'
+  category?: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
   status?: 'pending' | 'confirmed' | 'deleted'
   date?: string // YYYY-MM-DD
   /** Strictly before this HKT day (YYYY-MM-DD); ignored if date is set */
@@ -86,7 +86,7 @@ export interface TopicFilters {
  */
 export interface SearchParams {
   query: string // 搜尋關鍵字（2-100字元）
-  category?: 'fashion' | 'food' | 'trend' // 分類篩選
+  category?: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance' // 分類篩選
   page?: number // 頁碼（1-100）
   limit?: number // 每頁數量（1-50）
   role?: 'guest' | 'user' | 'premium' | 'admin' // 用戶角色
@@ -112,7 +112,7 @@ export interface SearchResponse {
  */
 export interface TopicUpdate {
   title?: string
-  category?: 'fashion' | 'food' | 'trend'
+  category?: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
   status?: 'pending' | 'confirmed' | 'deleted'
   source?: string
 }

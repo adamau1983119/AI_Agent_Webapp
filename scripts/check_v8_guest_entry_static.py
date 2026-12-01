@@ -239,6 +239,16 @@ def main() -> int:
     for item in check_copy(set(WATCH_KEYS), zh, en, ja):
         fails.append(f"watch: {item}")
 
+    welcome = (ROOT / "frontend/src/pages/Welcome.tsx").read_text(encoding="utf-8")
+    if "max-w-md md:max-w-4xl" not in welcome:
+        fails.append("Welcome.tsx missing max-w-md md:max-w-4xl lock")
+    mobile = (ROOT / "frontend/src/components/topics/MobileTopicList.tsx").read_text(encoding="utf-8")
+    if "object-top" not in mobile:
+        fails.append("MobileTopicList.tsx missing object-top lock")
+    for cat in ("fashion", "food", "trend", "entertainment", "finance"):
+        if f"'{cat}'" not in mobile and f'"{cat}"' not in mobile:
+            fails.append(f"MobileTopicList.tsx missing welcome category {cat}")
+
     if fails:
         print(f"FAIL | v8 guest-entry static | {len(fails)}")
         for item in fails:

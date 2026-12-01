@@ -696,7 +696,7 @@ async def delete_topic(topic_id: str = Path(..., description="主題 ID")):
 async def search_topics(
     request: Request,
     query: str = Query(..., min_length=2, max_length=100, description="搜尋關鍵字（2-100字元）"),
-    category: Optional[Category] = Query(None, description="分類篩選（fashion/food/trend）"),
+    category: Optional[Category] = Query(None, description="分類篩選（fashion/food/trend/entertainment/finance）"),
     page: int = Query(1, ge=1, le=100, description="頁碼（1-100）"),
     limit: int = Query(10, ge=1, le=50, description="每頁數量（1-50）"),
     lang: Optional[str] = Query(None, description="Content Locale：ui_lang（zh-TW/en/ja）"),

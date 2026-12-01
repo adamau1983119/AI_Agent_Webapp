@@ -4,7 +4,7 @@ import type { Topic } from '@/types'
 interface TopicState {
   selectedTopic: Topic | null
   filters: {
-    category: 'fashion' | 'food' | 'trend' | null
+    category: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance' | null
     status: 'pending' | 'confirmed' | 'deleted' | null
     date: string | null
   }

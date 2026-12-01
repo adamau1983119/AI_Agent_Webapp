@@ -32,10 +32,39 @@ def audit_yaml_config():
         print(f"  [FAIL] 發現 {len(bad_gen)} 處 generate_content: true！違背按需生成原則（會大量浪費 Token）")
         return False
 
-    # 檢查是否有三類別的 generate_content: false
-    for cat in ["fashion", "food", "trend"]:
-        if f"{cat}:" in content:
-            print(f"  • 分類 {cat}: generate_content=false (按需生成符合) [PASS]")
+    # Select shop：五類皆須存在且 generate_content: false；count 加總＝30
+    required = ["fashion", "food", "trend", "entertainment", "finance"]
+    for cat in required:
+        if f"{cat}:" not in content:
+            print(f"  [FAIL] 缺少分類區塊 {cat}")
+            return False
+        print(f"  • 分類 {cat}: 存在 [PASS]")
+
+    bad_true_near = False
+    # 粗檢：categories 區塊內不得出現 generate_content: true（已於上方全域檢查）
+    counts = re.findall(
+        r"(?:fashion|food|trend|entertainment|finance):\s*\n(?:.*\n){0,8}?\s*count:\s*(\d+)",
+        content,
+    )
+    if len(counts) < 5:
+        print(f"  [FAIL] 未能解析五類 count（找到 {len(counts)}）")
+        return False
+    total = sum(int(x) for x in counts[:5])
+    if total != 30:
+        print(f"  [FAIL] 五類 count 加總={total}，期望 30（5×6）")
+        return False
+    print(f"  • 五類 count 加總={total} [PASS]")
+    for cat in required:
+        # 簡單確認該段附近有 generate_content: false
+        m = re.search(
+            rf"{cat}:\s*\n(?:.*\n){{0,12}}?\s*generate_content:\s*(true|false)",
+            content,
+            re.IGNORECASE,
+        )
+        if not m or m.group(1).lower() != "false":
+            print(f"  [FAIL] {cat} 缺少 generate_content: false")
+            return False
+        print(f"  • 分類 {cat}: generate_content=false [PASS]")
 
     return True
 

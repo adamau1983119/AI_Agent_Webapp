@@ -30,6 +30,10 @@ FASHION_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
         ("Fashionista", "https://fashionista.com/.rss/excerpt/", 0.75),
         ("Refinery29", "https://www.refinery29.com/rss.xml", 0.7),
     ],
+    "beauty": [
+        ("Who What Wear", "https://www.whowhatwear.com/feeds.xml", 0.85),
+        ("Refinery29", "https://www.refinery29.com/rss.xml", 0.8),
+    ],
 }
 
 # ========== Food 角色分配 ==========
@@ -52,6 +56,10 @@ FOOD_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
     "casual": [
         ("The Takeout", "https://www.thetakeout.com/feed/", 0.75),
         ("Mashed", "https://www.mashed.com/feed/", 0.7),
+    ],
+    "midlife": [
+        ("Eat This Not That", "https://www.eatthis.com/feed/", 0.85),
+        ("BBC Good Food", "https://www.bbcgoodfood.com/feed", 0.8),
     ],
 }
 
@@ -79,6 +87,59 @@ TREND_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
         ("Rest of World", "https://restofworld.org/feed/latest/", 0.8),
         ("The Next Web", "https://thenextweb.com/feed", 0.75),
     ],
+    "crypto": [
+        ("TechCrunch", "https://techcrunch.com/feed/", 0.9),
+        ("WIRED", "https://www.wired.com/feed/rss", 0.85),
+    ],
+    "games": [
+        ("The Verge", "https://www.theverge.com/rss/index.xml", 0.9),
+        ("WIRED", "https://www.wired.com/feed/rss", 0.8),
+    ],
+}
+
+
+# ========== Entertainment 角色分配（亞洲娛樂 · 韓為主／英日源）==========
+ENTERTAINMENT_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
+    "kdrama_feature": [
+        ("Soompi", "https://www.soompi.com/feed", 1.0),
+        ("Variety", "https://variety.com/feed/", 0.9),
+        ("Allkpop", "https://www.allkpop.com/rss", 0.85),
+    ],
+    "kstar_news": [
+        ("Soompi", "https://www.soompi.com/feed", 0.95),
+        ("SCMP Entertainment", "https://www.scmp.com/rss/72/feed", 0.85),
+        ("Koreaboo", "https://www.koreaboo.com/feed/", 0.8),
+    ],
+    "jp_k_wave": [
+        ("Natalie", "https://natalie.mu/music/feed/news", 0.9),
+        ("Variety", "https://variety.com/feed/", 0.8),
+    ],
+    "asia_ent_feature": [
+        ("SCMP Entertainment", "https://www.scmp.com/rss/72/feed", 0.85),
+        ("Variety", "https://variety.com/feed/", 0.8),
+        ("Allkpop", "https://www.allkpop.com/rss", 0.75),
+    ],
+}
+
+# ========== Finance 角色分配（環球股市 · 美／日／台）==========
+FINANCE_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
+    "us_equity_feature": [
+        ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", 1.0),
+        ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", 0.95),
+        ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", 0.85),
+    ],
+    "jp_equity": [
+        ("Nikkei Asia", "https://asia.nikkei.com/rss/feed/nar", 1.0),
+        ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", 0.9),
+    ],
+    "tw_equity": [
+        ("經濟日報", "https://money.udn.com/rssfeed/news/1001/5591", 1.0),
+        ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", 0.8),
+    ],
+    "earnings_feature": [
+        ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", 0.95),
+        ("The Economist", "https://www.economist.com/finance-and-economics/rss.xml", 0.9),
+    ],
 }
 
 # 角色到分類的映射
@@ -86,9 +147,11 @@ CATEGORY_ROLES: Dict[Category, Dict[str, List[Tuple[str, str, float]]]] = {
     Category.FASHION: FASHION_ROLES,
     Category.FOOD: FOOD_ROLES,
     Category.TREND: TREND_ROLES,
+    Category.ENTERTAINMENT: ENTERTAINMENT_ROLES,
+    Category.FINANCE: FINANCE_ROLES,
 }
 
-# 預設角色分配比例（與 topic_generation.yaml count=5 對齊：5 角色 × 1）
+# 預設角色分配比例（與 topic_generation.yaml count=6 對齊）
 DEFAULT_ROLE_DISTRIBUTION: Dict[Category, Dict[str, int]] = {
     Category.FASHION: {
         "authority": 1,
@@ -96,6 +159,7 @@ DEFAULT_ROLE_DISTRIBUTION: Dict[Category, Dict[str, int]] = {
         "asian": 1,
         "industry": 1,
         "practical": 1,
+        "beauty": 1,
     },
     Category.FOOD: {
         "mainstream": 1,
@@ -103,13 +167,27 @@ DEFAULT_ROLE_DISTRIBUTION: Dict[Category, Dict[str, int]] = {
         "cultural": 1,
         "healthy": 1,
         "casual": 1,
+        "midlife": 1,
     },
     Category.TREND: {
         "tech": 1,
         "science": 1,
         "culture": 1,
         "innovation": 1,
-        "lifestyle": 1,
+        "crypto": 1,
+        "games": 1,
+    },
+    Category.ENTERTAINMENT: {
+        "kdrama_feature": 2,
+        "kstar_news": 2,
+        "jp_k_wave": 1,
+        "asia_ent_feature": 1,
+    },
+    Category.FINANCE: {
+        "us_equity_feature": 2,
+        "jp_equity": 2,
+        "tw_equity": 1,
+        "earnings_feature": 1,
     },
 }
 
@@ -130,6 +208,18 @@ SOURCE_WEIGHTS: Dict[str, float] = {
     "WWD": 0.85,
     "Eater": 0.9,
     "Bon Appétit": 0.85,
+    "Bloomberg": 1.0,
+    "WSJ": 0.95,
+    "Nikkei Asia": 0.95,
+    "The Economist": 0.95,
+    "Yahoo Finance": 0.85,
+    "經濟日報": 0.9,
+    "Soompi": 0.9,
+    "Variety": 0.9,
+    "SCMP Entertainment": 0.85,
+    "Natalie": 0.85,
+    "Allkpop": 0.8,
+    "Koreaboo": 0.75,
     
     # Tier B (0.7-0.8) - 可靠來源
     "Highsnobiety": 0.8,

@@ -76,7 +76,7 @@ async def _send_digest(
         topics_v8, topics_all, topics_expected = await topics_hkt_summary()
     except Exception as exc:  # noqa: BLE001
         logger.warning("topics_hkt_summary unexpected: %s", exc)
-        topics_v8, topics_all, topics_expected = -1, -1, 15
+        topics_v8, topics_all, topics_expected = -1, -1, 30
     signal = evaluate_health(
         body,
         error=err,

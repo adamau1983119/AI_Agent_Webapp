@@ -28,13 +28,13 @@ import {
 } from '@/lib/topicDayHkt'
 
 const FIRST_RUN_KEY = 'ae_first_run_choice'
-type DashTab = 'all' | 'fashion' | 'food' | 'trend'
-type DashCategory = 'fashion' | 'food' | 'trend'
+type DashTab = 'all' | 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
+type DashCategory = 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
 
 /** 方案 C：收集語言固定 zh-TW（介面語系不影響產卡） */
 
 function parseDashTab(raw: string | null): DashTab {
-  if (raw === 'fashion' || raw === 'food' || raw === 'trend') return raw
+  if (raw === 'fashion' || raw === 'food' || raw === 'trend' || raw === 'entertainment' || raw === 'finance') return raw
   return 'all'
 }
 

@@ -103,10 +103,10 @@ git show origin/main:docs/planning/2026-12-01_select_shop_phasing_checklist_pyth
 6. 擴 `audit_topic_generation_pipeline.py` 斷言五類／30／false。
 
 **Checklist**
-- [ ] yaml 五×6；無 `generate_content: true`  
-- [ ] `_CATEGORIES`／Category 含五鍵；舊卡可讀  
-- [ ] `expected_topics_today()`＝30（跟 yaml）  
-- [ ] 舊 RSS 鍵未刪  
+- [x] yaml 五×6；無 `generate_content: true`  
+- [x] `_CATEGORIES`／Category 含五鍵；舊卡可讀  
+- [x] `expected_topics_today()`＝30（跟 yaml）  
+- [x] 舊 RSS 鍵未刪  
 
 **Python**
 ```bash
@@ -125,8 +125,8 @@ python scripts/validate_structure.py
 3. 短額 → 黃／資訊；系統故障才紅。
 
 **Checklist**
-- [ ] 無「精品硬擋→短額紅信」路徑  
-- [ ] publish_gate／card_select 測試 PASS  
+- [x] 無「精品硬擋→短額紅信」路徑（短額＝黃燈／yellow_info）  
+- [x] publish_gate／card_select 測試 PASS  
 
 **Python**
 ```bash
@@ -145,9 +145,9 @@ python scripts/check_observability_static.py
 3. 禁硬編碼；鍵齊 zh-TW／en／ja。
 
 **Checklist**
-- [ ] API 可篩五類  
-- [ ] i18n 三字典對齊；無裸 key  
-- [ ] Dashboard／Welcome 文案統一五名  
+- [x] API 可篩五類  
+- [x] i18n 三字典對齊；無裸 key  
+- [x] Dashboard／Welcome 文案統一五名  
 
 **Python／前端**
 ```bash
@@ -167,9 +167,10 @@ cd frontend && npm run build
 4. 擴 `check_v8_guest_entry_static.py` 斷言上述。
 
 **Checklist**
-- [ ] 五區塊＋empty OK  
-- [ ] 欄寬未回退；大卡人臉頂對齊（375／平板／桌面）  
-- [ ] 無新硬編碼；testid 沿用或雙表同步  
+- [x] 五區塊＋empty OK（`WELCOME_CATEGORIES` 五鍵；guest static PASS）  
+- [x] 欄寬未回退；大卡人臉頂對齊（靜態鎖 `max-w-md md:max-w-4xl`／`object-top`；手測 viewport 待上線）  
+- [x] 無新硬編碼；testid 沿用或雙表同步（i18n／guest static PASS）  
+
 
 **Python／指令**
 ```bash
@@ -188,7 +189,7 @@ cd frontend && npm run build
 **Checklist**
 - [ ] Day14 GA4 證據＋工作記錄結論  
 - [ ] GSC robots 驗證入帳  
-- [ ] 正式域 robots 仍 `Allow: /`（只驗證）
+- [x] 正式域 robots 仍 `Allow: /`（只驗證；2026-12-01 curl API／www）
 
 ```bash
 curl -sS https://api.ai-alterego.com/robots.txt | head

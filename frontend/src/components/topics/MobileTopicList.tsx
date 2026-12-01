@@ -72,11 +72,13 @@ export function MobileTopicList({
   )
 }
 
-const WELCOME_CATEGORIES = ['fashion', 'food', 'trend'] as const
+const WELCOME_CATEGORIES = ['fashion', 'food', 'trend', 'entertainment', 'finance'] as const
 const WELCOME_CATEGORY_LABEL = {
-  fashion: 'dashboard.fashionTrends',
-  food: 'dashboard.foodDining',
-  trend: 'dashboard.socialTrends',
+  fashion: 'channels.category.fashion',
+  food: 'channels.category.food',
+  trend: 'channels.category.trend',
+  entertainment: 'channels.category.entertainment',
+  finance: 'channels.category.finance',
 } as const
 
 export function TodayMobileTopics({

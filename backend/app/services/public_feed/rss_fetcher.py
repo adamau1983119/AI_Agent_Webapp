@@ -15,7 +15,7 @@ from app.services.summarization.summary_flash_service import strip_html
 
 logger = logging.getLogger(__name__)
 
-_CATEGORIES = (Category.FASHION, Category.FOOD, Category.TREND)
+_CATEGORIES = (Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE)
 
 
 def _entry_snippet(entry: Dict[str, Any]) -> str:

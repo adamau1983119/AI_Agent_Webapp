@@ -12,7 +12,7 @@ export interface SourceInfo {
 export interface Topic {
   id: string
   title: string
-  category: 'fashion' | 'food' | 'trend'
+  category: 'fashion' | 'food' | 'trend' | 'entertainment' | 'finance'
   status: 'pending' | 'confirmed' | 'deleted'
   source: string
   sources?: SourceInfo[]  // 來源列表（包含原始文章連結）

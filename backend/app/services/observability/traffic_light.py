@@ -11,6 +11,7 @@ from typing import Any
 
 class TrafficLight(str, Enum):
     GREEN = "green"
+    YELLOW = "yellow"
     RED = "red"
 
 
@@ -69,7 +70,7 @@ def evaluate_health(
         v8_cnt = body["topics_today"].get("v8_count")
         exp_cnt = body["topics_today"].get("expected")
 
-    # 若產卡開啟且已過 04:00 HKT（產卡時間），主題數不足則判定紅燈
+    # Soft prefer：短額只黃燈／資訊，不因供應不足升紅（系統故障才紅）
     if collection_on and v8_cnt is not None and exp_cnt is not None:
         try:
             from zoneinfo import ZoneInfo
@@ -83,10 +84,10 @@ def evaluate_health(
 
         if hkt_hour >= 4 and v8_cnt < exp_cnt:
             return Signal(
-                TrafficLight.RED,
-                f"今日主題卡不足（{v8_cnt}/{exp_cnt}）",
+                TrafficLight.YELLOW,
+                f"今日主題卡短額（{v8_cnt}/{exp_cnt}）",
                 (
-                    f"HKT 今日產卡數 {v8_cnt} 未達預期 {exp_cnt}；"
+                    f"HKT 今日產卡數 {v8_cnt} 未達偏好 {exp_cnt}（軟偏好，不升紅）；"
                     f"collection={cc.get('scheduled_topic_collection')}；"
                     f"status={status}"
                 ),
@@ -107,8 +108,16 @@ def evaluate_health(
 
 
 def light_zh(light: TrafficLight) -> str:
-    return "紅燈" if light is TrafficLight.RED else "綠燈"
+    if light is TrafficLight.RED:
+        return "紅燈"
+    if light is TrafficLight.YELLOW:
+        return "黃燈"
+    return "綠燈"
 
 
 def verdict_zh(light: TrafficLight) -> str:
-    return "有事・請立即處理" if light is TrafficLight.RED else "沒事・系統正常"
+    if light is TrafficLight.RED:
+        return "有事・請立即處理"
+    if light is TrafficLight.YELLOW:
+        return "留意・供應短額（非系統故障）"
+    return "沒事・系統正常"
