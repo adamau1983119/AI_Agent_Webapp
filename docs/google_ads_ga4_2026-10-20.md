@@ -16,6 +16,8 @@
 
 ## 現在停在這裡
 
+**2026-12-01（硬碟補登）**：Ads OAuth **重授權 PASS**（`invalid_grant`→`GOOGLE_ADS_REFRESH_TOKEN` 只寫 `backend/.env`）。自訂窗 **11/23～12/02** 文件週報：Ads **21.13／25／874**；Mongo 新客 **37**／總 **46**；GA4 sign_up **1**／generate_post **10**；**未**標準週 upsert／**未**改 Ads 優化目標。GA4 P0 自訂維度＋Explore 骨架已建；**勿**把 `topic_open`／一鍵／P2 標成主要轉換。詳見 [`marketing_ga4_p0_p1_p2_checklist.md`](./marketing_ga4_p0_p1_p2_checklist.md)、[`evidence/marketing/2026-12-01_day_ops_ga4_p0_p1_p2.md`](./evidence/marketing/2026-12-01_day_ops_ga4_p0_p1_p2.md)。
+
 2026-11-02：**週一完整週報 PASS**（period **10/27～11/02**）：黃燈；新客 **1**／存量 8；valid／gen **1**；Ads **23.52／18／212**；GA4 5／8／0。新客仍 0 compose。`ops_weekly.csv` **2 列**（含 10/20～26）。opsOnly；Python checking＝N/A。  
 **WorkBuddy／Agent**：`push_sheet` → Sheet [`AlterEgo_ops_weekly`](https://docs.google.com/spreadsheets/d/109Xw93X8VEQNc4yxRzIJF7-VhAjeNkycxstLyucneK8/edit)（**不**重建 Looker）。CEO＝審燈號。  
 **Ads／MCC**：API 通；LOGIN `7309466170`。  
