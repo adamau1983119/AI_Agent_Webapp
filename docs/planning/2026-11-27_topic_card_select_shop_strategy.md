@@ -249,7 +249,7 @@
 ## 13. 建議下一工作句
 
 ```text
-merge PR #150；依 §14 Phase P0→P4 原子化改碼；每 Phase 跑對應 Python／門禁；Welcome 鎖欄寬＋object-top；並行 Day14＋GSC @AGENTS.md
+merge PR #150；依 docs/planning/2026-12-01_select_shop_phasing_checklist_python.md P0→P4；每 Phase Python 門禁；Welcome 鎖欄寬＋object-top @AGENTS.md
 ```
 
 **並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
@@ -257,6 +257,9 @@ merge PR #150；依 §14 Phase P0→P4 原子化改碼；每 Phase 跑對應 Pyt
 ---
 
 ## 14. 原子化分階段計畫（Phasing）＋ Checklist ＋ Python 門禁
+
+> **執行 SoT（完整 Checklist／Python）**：[`2026-12-01_select_shop_phasing_checklist_python.md`](./2026-12-01_select_shop_phasing_checklist_python.md)  
+> 本節保留摘要；改碼勾選以該檔為準。
 
 ### 14.pre 寫碼前閘門（2026-12-01 二 · 重檢完成 · 尚未改產品碼）
 
