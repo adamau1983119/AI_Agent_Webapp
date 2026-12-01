@@ -3,42 +3,48 @@
 > **日期**：2026-11-27（星期五）起草 · **2026-12-01（星期二）定案補記**（HKT）  
 > **性質**：市場策略／產卡選品（**本檔仍未改產品碼**；改碼另開）  
 > **SoT 對照**：[`工作記錄.md`](../../工作記錄.md) · [`專案完整架構表_v8.md`](../../專案完整架構表_v8.md) · [`backend/config/topic_generation.yaml`](../../backend/config/topic_generation.yaml) · [`backend/app/config/feed_roles.py`](../../backend/app/config/feed_roles.py) · [`backend/app/models/channel.py`](../../backend/app/models/channel.py)  
-> **狀態**：**五頻道方向已定**；**時尚美妝卡規已鎖**；其餘四頻道卡規待續寫。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open。
+> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**時尚美妝／健康飲食／AI 科技趨勢**卡規已鎖；亞洲娛樂／環球股市細則待續。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open、韓泰題材以英日中站為主。
 
 ---
 
-## 0. 2026-12-01 定案摘要（補回／防消失）
+## 0. 2026-12-01 定案摘要
 
-上週五（11-27）策略稿曾只在 PR 分支、**未合 `main`**，看起來像「消失」。本節為正式定案摘要，後續章節保留原分析。
+上週五（11-27）策略稿曾只在 PR 分支、**未合 `main`**，看起來像「消失」。本節為正式定案；後續章節保留原分析與卡規細節。
 
 ### 0.1 工程鐵律（Adam）
 
-1. **對 Google Search 無影響**：不改 `robots.txt`／sitemap／canonical／`useNoindex`／轉址；產卡是貨架增量。  
-2. **只新增或隱藏**：不刪核心結構、不刪舊 i18n／舊 RSS 鍵；用隱藏＋加源。  
-3. **減少融合風險**：digest／health **期望值跟 yaml 加總**（勿寫死 15）；廣告閘擋篇不擋額。
+1. **對 Google Search 無影響**：不改 `robots.txt`／sitemap／canonical／`useNoindex`／轉址。  
+2. **只新增或隱藏**：不刪核心結構、不刪舊 i18n／舊 RSS 鍵。  
+3. **減少融合風險**：digest／health **期望值跟 yaml 加總**（**勿寫死 15**）；廣告閘擋篇不擋額。
 
-### 0.2 五頻道三語名
+### 0.2 五頻道三語名＋日額
 
-| 內部鍵 | 繁中 | English | 日本語 | 狀態 |
-|--------|------|---------|--------|------|
-| `fashion` | 時尚美妝 | Fashion & Beauty | ファッション＆ビューティー | 卡規已鎖 |
-| `food` | 健康飲食 | Healthy Eating | 健康的な食 | 待卡規 |
-| `trend` | 環球趨勢 | Global Trends | グローバルトレンド | 待卡規 |
-| `entertainment`（新） | 亞洲娛樂 | Asian Entertainment | アジアエンタメ | 待卡規 |
-| `finance`（新） | 環球股市 | Global Finance | グローバル金融 | 待卡規 |
+| 內部鍵 | 繁中 | English | 日本語 | 日額 | 卡規 |
+|--------|------|---------|--------|------|------|
+| `fashion` | 時尚美妝 | Fashion & Beauty | ファッション＆ビューティー | **6** | 已鎖 |
+| `food` | 健康飲食 | Healthy Eating | 健康的な食 | **6** | 已鎖 |
+| `trend` | **AI 科技趨勢**（原環球趨勢） | AI Tech Trends | AIテクノロジートレンド | **6** | 已鎖 |
+| `entertainment`（新） | 亞洲娛樂 | Asian Entertainment | アジアエンタメ | **6** | 張數已鎖；細則待定 |
+| `finance`（新） | 環球股市 | Global Finance | グローバル金融 | **6** | 張數已鎖；細則待定 |
 
-`generate_content` 維持 **false**。每日總額＝各頻道卡規加總（時尚美妝＝**6**；其餘未鎖前勿寫死 25）。
+`generate_content` 維持 **false**。**每日合計＝30**。
 
 ### 0.3 廣告閘 vs 紅信
 
-廣告／贊助必須落閘，但**必須保證每日按數量生成**。形狀＝跳過不合格 entry → 換下一篇 → **仍湊滿配額**（fail-open）。來源池加寬吸收損耗。禁止因閘導致 digest 紅信。
+跳過不合格 entry → 換下一篇 → **仍湊滿每類 6**（fail-open）。禁止因閘導致 digest 紅信。
 
-### 0.4 路線判決（相對 11-27 待決 1～4）
+### 0.4 韓／泰題材與語言
+
+- 韓／泰題材**盡量以英文／日文／中文網站**報導為主；諺文／泰文主站不當主池。  
+- 產品顯示語仍只有 **zh-TW／en／ja**；**不做**全站加韓／泰 UI（另案、大工程）。  
+- 例題「GAT 6」＝**GTA 6／Grand Theft Auto VI（俠盜獵車手 VI）**（遊戲支柱），非 GPT。
+
+### 0.5 路線判決（相對 11-27 待決 1～4）
 
 | 路線 | 判決 |
 |------|------|
 | 1 先精品三類 | **併入**（三類收窄＋改名） |
-| 2 並行加兩類 | **採用（加性）**；額度按卡規，非盲目「各 5」 |
+| 2 並行加兩類 | **採用（加性）**；日額 **5×6＝30** |
 | 3 替換砍類 | **否決**（改隱藏） |
 | 4 只加一類 | **被五頻道定案取代** |
 
@@ -51,109 +57,109 @@
 3. 產品重點＝網紅助理；約 1 分鐘七步可出 IG／FB PO。  
 4. 幾乎無人用過「我的頻道」。  
 5. **大膽假設**：主題卡內容不夠吸引 → 不想生成文＋標題圖。  
-6. 證據：自家 IG 多數 post 僅約 **3～10** 觀看；韓劇／亞洲娛樂相關可到約 **17**；比特幣／財經相關約 **20** → 演算法不推＝標題／內容弱。  
+6. 證據：自家 IG 多數 post 僅約 **3～10** 觀看；韓劇／亞洲娛樂相關可到約 **17**；比特幣／財經相關約 **20**。  
 7. 內容才是網紅一切 → 應加強 RSS 主題卡搜尋／入選邏輯。  
-8. 先釐清現有三類邏輯：有沒有按「最好／最新 SEO」才產卡？  
-9. 定位應像 Joyce／連卡佛：**Select shop**——把最精品卡送到客人面前，有興趣才生成。  
-10. 擬新增：**亞洲娛樂**（日／韓／泰明星娛樂）、**環球股市**（日／台／美股票）。  
-11. 現有三類擬收窄題材：時尚／健康飲食／環球趨勢（見 §0.2 定名）。
+8. 現行產卡**沒有**按「最好最新 SEO」重排（見 §4）。  
+9. 定位：**Select shop**。  
+10. 新增亞洲娛樂、環球股市；既有三類收窄／改名（見 §0.2）。
 
 ---
 
 ## 2. 市場策略可行性結論（一句）
 
-**方向對（內容＝選品，不是再堆 CTA）**；站內數據仍**更支持**「註冊→第一次 compose 斷點」與「MC 未進漏斗」，「卡不夠好看」尚未單獨證成。IG 可作選題信號。Select shop＝更嚴入選＋加／藏擴類；廣告閘不得犧牲日額。
+**方向對（內容＝選品）**；站內仍更支持「註冊→compose 斷點」。Select shop＝更嚴入選＋加／藏擴類；廣告閘不得犧牲日額 30。
 
 ---
 
-## 3. 站內證據（已有）vs 假設缺口
+## 3. 站內證據 vs 假設缺口
 
-| 判斷 | 狀態 | 依據摘要 |
-|------|------|----------|
-| Welcome 後落地偏 Dashboard | ✅ 支持 | 中檢：後窗 `/dashboard` 9；週 11-16～22 落地 dashboard 22 |
-| 少生成／少 compose | ✅ 支持 | funnel breakpoint＝`signup_to_first_compose` |
-| 「我的頻道」幾乎無人用 | ✅ 支持 | 護城河＝MC；獲客漏斗未量 MC |
-| 主題卡「內容不吸引」＝主因 | ⚠️ 未證 | 缺開卡→生成率、Day14 |
-| 自家 IG 觀看低 → 題材要對市場 | 🟡 假說可用 | 韓劇／比特幣相對高＝選題信號 |
-
-**並行營運**：Welcome GA4 **Day14**（原定 2026-11-26）仍 ⏳；GSC robots 驗證已開始（PR #148），轉址／register noindex 預期失敗可忽略。
-
----
-
-## 4. 現行產卡邏輯（問 8 答案）
-
-**沒有**按「最好最新 SEO」產卡。
-
-| 機制 | 現況 |
+| 判斷 | 狀態 |
 |------|------|
-| 三類 ID | `fashion`／`food`／`trend` |
-| 配額 | 每日 04:00 HKT × 各 **5**＝**15**；`generate_content: false` |
-| 選源 | [`feed_roles.py`](../../backend/app/config/feed_roles.py) 每類 5 角色 × 1；RSS **源站順序** |
-| 關卡 | 正文長度、付費牆、圖可壓 JPG |
-| SEO／精品重排 | **無**（`selection.mode: off`） |
+| Welcome 後落地偏 Dashboard | ✅ |
+| 少 compose；MC 幾乎無人用 | ✅ |
+| 「內容不吸引」＝主因 | ⚠️ 未證（缺 Day14／開卡→生成） |
+| IG 選題信號 | 🟡 可用、樣本小 |
 
-→ 現狀＝「可信 RSS 里最新且過關的一篇」，**不是** Select shop 精品櫃。
+**並行**：Day14 仍 ⏳；GSC robots 驗證已開始（PR #148）。
 
 ---
 
-## 5. 頻道卡規 1：時尚美妝（`fashion`）— **已鎖 · 2026-12-01**
+## 4. 現行產卡邏輯（改碼前）
 
-### 5.1 產品定義
+每日 04:00 HKT × 三類各 **5**＝**15**；`generate_content: false`；RSS 角色＋品質三關；`selection.mode: off`；**非 SEO 精品重排**。
+
+→ 定案後目標改為五類各 **6**＝**30**（未改碼前正式域仍為 15）。
+
+---
+
+## 5. 頻道卡規 1：時尚美妝（`fashion`）— 已鎖
 
 | 項 | 鎖定 |
 |----|------|
-| 地區 | **歐美／韓國／日本／泰國** |
-| 配額 | **3 張時尚 + 3 張美妝＝6**／日 |
-| 內容優先 | **專題／可討論趨勢**（例：2027 美妝走勢）＞快訊／單品開箱 |
-| 廣告 | 軟閘跳過贊助／affiliate／shop；fail-open 仍湊滿 6 |
-| 結構 | 單一 `Category.fashion`；`role_distribution`＝時尚×3＋美妝×3（不另開 DB 類） |
+| 地區 | 歐美／韓國／日本／泰國（韓泰用英日中站為主） |
+| 配額 | **3 時尚 + 3 美妝＝6** |
+| 優先 | 專題／可討論趨勢（例：2027 美妝走勢） |
+| 廣告 | 軟閘；fail-open 湊滿 6 |
 
-### 5.2 RSS 足夠性（系統搜尋結論：**不足**）
+**RSS：不足** — 缺專職美妝（Allure／ELLE Beauty）；缺泰英源（Bangkok Post Life）；韓題材主用 Soompi／Variety／SCMP 等，諺文站備援。
 
-| 需求 | 系統現有 | 足夠？ | 必補（實作前 validator） |
-|------|----------|--------|--------------------------|
-| 歐美時尚 | Vogue／Elle／BoF／WWW／Guardian Fashion 等 | 夠 | 街潮 Hypebeast 等改**隱藏**為次選 |
-| 歐美美妝 | 公開池**無** Allure／ELLE Beauty | **不足** | Allure `https://www.allure.com/feed/rss`；ELLE Beauty `https://www.elle.com/rss/beauty.xml/` |
-| 韓國 | MC：W Korea、Vogue Korea；公開未掛 | 時尚可借；美妝弱 | 加入公開 `fashion_kr`／`beauty_kr` |
-| 日本 | MC：WWD Japan；公開偏薄 | 偏薄 | 借 WWD Japan；備援全球 Vogue |
-| 泰國 | **全庫無** | **不足** | Bangkok Post Life `https://www.bangkokpost.com/rss/data/life.xml`；L'Officiel Thailand `https://www.lofficielthailand.com/feed`（Vogue TH 無公開 RSS → 不硬接） |
-| 專題優先 | 無標題錨 | 弱 | trend／forecast／outlook／走勢／特集 加分 |
-| 廣告 | 僅付費牆 | **不足** | sponsor／affiliate／shop 軟閘 |
-| `BEAUTY` enum | 有類別名、**無 RSS 池** | — | 不另開公眾 DB 類；用 fashion 下 beauty 角色 |
-
-### 5.3 建議公開角色（加／藏）
-
-- 時尚×3：`fashion_euus`（Vogue／Elle／BoF）、`fashion_kr`（Vogue Korea／W Korea）、`fashion_jpth`（WWD Japan＋泰源）  
-- 美妝×3：`beauty_euus`（Allure／ELLE Beauty）、`beauty_kr`、`beauty_asia`（美人圈次選＋泰備援；廣告嚴閘）  
-- yaml：`fashion.count: 6`，上列各 1。
+角色例：`fashion_euus`／`fashion_kr`／`fashion_jpth`／`beauty_euus`／`beauty_kr`／`beauty_asia` 各 1。
 
 ---
 
-## 6. 其餘四頻道（待卡規）
+## 6. 頻道卡規 2：健康飲食（`food`）— 已鎖
 
-請用與 §5 相同格式定義後再盤點 RSS：
+| 項 | 鎖定 |
+|----|------|
+| 地區 | 歐美／韓國／日本／**台灣** |
+| 配額 | **6**（中年健康美食／主題） |
+| 優先 | 專題（例：如何保持 50 歲體態） |
+| 廣告 | 軟閘；fail-open 湊滿 6 |
 
-| 頻道 | 公開現況摘要 |
-|------|----------------|
-| 健康飲食 `food` | healthy 僅 Eat This Not That；缺中年健康源 |
-| 環球趨勢 `trend` | TC／Verge／WIRED 偏雜訊；缺 AI／政治專題錨 |
-| 亞洲娛樂 | 公眾無；MC 有 Soompi／Natalie／Variety… |
+**RSS：不足** — 公開 healthy 僅 ETNT；必補 Harvard Health、EatingWell、MedlinePlus Older Adults；台灣借上下游；日文ライフハッカー嚴閘次選；隱藏 Eater／Mashed 餐廳向主角色。
+
+角色例：`health_euus`×2、`health_feature`、`health_tw`、`health_asia`、`health_midlife`。
+
+---
+
+## 7. 頻道卡規 3：AI 科技趨勢（`trend`）— 已鎖
+
+| 項 | 鎖定 |
+|----|------|
+| 顯示名 | **AI 科技趨勢**（鍵仍 `trend`） |
+| 地區 | 歐美／韓國／日本／台灣 |
+| 配額 | **6** |
+| 支柱 | AI 科技／比特幣／最新遊戲（例：**GTA 6**） |
+| 優先 | 專題可討論＞開箱／空投廣告 |
+| 廣告 | 軟閘；fail-open 湊滿 6 |
+
+**RSS：半夠** — 有 TC／WIRED／MIT TR 但雜；**必補** MIT TR AI feed、CoinDesk；遊戲借 Polygon／GamesIndustry.biz；台：科技新報／iThome；隱藏 Vox／Fast Company。
+
+角色例：`ai_feature`×2、`crypto`×2、`games_news`×1、`asia_tech`×1。
+
+---
+
+## 8. 其餘兩頻道（張數已鎖＝各 6；細則待定）
+
+| 頻道 | 公開現況 |
+|------|----------|
+| 亞洲娛樂 | 公眾無；MC 有 Soompi／Natalie／Variety…（英日優先） |
 | 環球股市 | 公眾無；MC 有 Bloomberg／Nikkei／Yahoo Finance… |
 
 ---
 
-## 7. 刻意不做（本檔）
+## 9. 刻意不做（本檔）
 
-- 未改 `topic_generation.yaml`／`feed_roles`／前端類別／i18n  
-- 未改扣點、`generate_content`、按鈕  
-- 未改 robots／sitemap（GSC 零影響）  
+- 未改 `topic_generation.yaml`／`feed_roles`／前端／i18n／robots  
+- 未改扣點、`generate_content`  
+- 未做全站韓／泰顯示語  
 
 ---
 
-## 8. 建議下一工作句
+## 10. 建議下一工作句
 
 ```text
-續定義健康飲食卡規（地區／配額／優先／廣告），對照 feed_roles 盤點 RSS；時尚美妝已鎖勿重開 @AGENTS.md
+續定義亞洲娛樂與環球股市卡規（地區／主題優先／廣告）；日額 5×6＝30 已鎖勿改；定義齊後再改 feed @AGENTS.md
 ```
 
-**並行**：補 Day14 證據；等／記 GSC robots 驗證結果。
+**並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
