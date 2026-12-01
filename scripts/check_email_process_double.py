@@ -95,14 +95,17 @@ def main() -> int:
 
     # 3) digest 模組護欄（產卡摘要不可擋寄）
     import app.services.observability.daily_digest as dd
+    from app.services.observability import digest_topics as dt
 
     if not _step(
-        "永不拋出" in (dd.topics_hkt_summary.__doc__ or "")
-        or "永不拋出"
-        in __import__(
-            "app.services.observability.digest_topics", fromlist=["topics_hkt_summary"]
-        ).topics_hkt_summary.__doc__,
+        "永不拋出" in (dt.topics_hkt_summary.__doc__ or "")
+        and "Select shop" in (Path(dt.__file__).read_text(encoding="utf-8")),
         "digest_summary_never_blocks",
+    ):
+        fails += 1
+    if not _step(
+        "format_topics_digest_line" in Path(dd.__file__).read_text(encoding="utf-8"),
+        "digest_uses_select_shop_line",
     ):
         fails += 1
 

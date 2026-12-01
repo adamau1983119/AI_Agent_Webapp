@@ -16,7 +16,10 @@ except Exception:
 from app.services.observability.alert_mailer import send_alert_email
 from app.services.observability.channels import AlertChannel
 from app.services.observability.digest_ledger import latest_digest_summary, record_digest_attempt, was_digest_sent
-from app.services.observability.digest_topics import topics_hkt_summary
+from app.services.observability.digest_topics import (
+    format_topics_digest_line,
+    topics_hkt_pack,
+)
 from app.services.observability.ops_agent import fetch_health, resolve_health_url
 from app.services.observability.traffic_light import TrafficLight, evaluate_health, light_zh, verdict_zh
 
@@ -73,10 +76,12 @@ async def _send_digest(
     except Exception as exc:  # noqa: BLE001
         err = str(exc)
     try:
-        topics_v8, topics_all, topics_expected = await topics_hkt_summary()
+        pack = await topics_hkt_pack()
     except Exception as exc:  # noqa: BLE001
         logger.warning("topics_hkt_summary unexpected: %s", exc)
-        topics_v8, topics_all, topics_expected = -1, -1, 30
+        pack = {"v8": -1, "all": -1, "expected": 30, "targets": {}, "by_category": {}}
+    topics_v8 = int(pack.get("v8", -1))
+    topics_expected = int(pack.get("expected", 30) or 30)
     signal = evaluate_health(
         body,
         error=err,
@@ -85,20 +90,14 @@ async def _send_digest(
     )
     day = _today_hkt()
     cc = (body or {}).get("cost_controls") or {}
-    topics_line = (
-        f"今日產卡(v8)={topics_v8}/{topics_expected}（HKT；全日含舊={topics_all}）；"
-        if topics_v8 >= 0
-        else "今日產卡=查詢失敗；"
-    )
     title = f"每日基本檢查 {day}"
     detail = (
         f"【{light_zh(signal.light)}】{verdict_zh(signal.light)}。"
-        f"正式域 health：{signal.detail}。{topics_line}"
-        f"pipeline={cc.get('topic_pipeline_version')}；"
-        f"產卡收集={cc.get('scheduled_topic_collection')}；"
+        f"正式域 health：{signal.detail}。{format_topics_digest_line(pack)}"
+        f"pipeline={cc.get('topic_pipeline_version')}；產卡收集={cc.get('scheduled_topic_collection')}；"
         f"三語預載={cc.get('topic_triple_preload')}（cap={cc.get('topic_triple_preload_cap')}）；"
         f"收集翻譯={cc.get('ai_topic_translation')}；備援={cc.get('ai_topic_fallback')}。"
-        f"說明：每日必寄基本檢查；紅燈另寄即時告警。來源={source}。"
+        f"說明：每日必寄基本檢查；短額＝黃燈（非故障）；紅燈另寄即時告警。來源={source}。"
     )
     channel = (
         AlertChannel.CRASH if signal.light is TrafficLight.RED else AlertChannel.COST
