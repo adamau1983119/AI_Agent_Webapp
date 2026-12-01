@@ -165,7 +165,7 @@
 | 優先 | **專題文章及可討論趨勢**（例：專題分析某一股票整段走勢、財務報表） |
 | 廣告 | **必須留意是否廣告內容**；軟閘擋篇；fail-open 仍湊滿 6（保日額、防紅信） |
 
-**RSS：半夠（MC 池）** — 公眾 `feed_roles` 尚無 finance；MC／`channel.py` 有 **Bloomberg**、**Yahoo Finance**、**Nikkei Asia**、Economist Finance。**缺口**：台灣股市專源（公開產卡需補，如經濟日報／MoneyDJ／CMoney 等英／繁中可用 feed）；須嚴閘券商推廣、開戶導流、付費喊單廣告；優先長文走勢／財報專題，降權純 ticker 流水快訊。
+**RSS：半夠（MC 池）** — 公眾 `feed_roles` 尚無 finance；MC／`channel.py` 美／日／台可用：**Bloomberg**、**WSJ**、**Yahoo Finance**、**Nikkei Asia**、台 **經濟日報**。改碼時公開產卡須拉入上述區；**嚴閘**券商推廣／開戶導流／付費喊單廣告；優先長文走勢／財報專題，降權純 ticker 流水快訊。
 
 角色例：`us_equity_feature`×2、`jp_equity`×2、`tw_equity`×1、`earnings_feature`×1。
 
