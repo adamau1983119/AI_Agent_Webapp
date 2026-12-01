@@ -3,7 +3,7 @@
 > **日期**：2026-11-27（星期五）起草 · **2026-12-01（星期二）定案補記**（HKT）  
 > **性質**：市場策略／產卡選品（**本檔仍未改產品碼**；改碼另開）  
 > **SoT 對照**：[`工作記錄.md`](../../工作記錄.md) · [`專案完整架構表_v8.md`](../../專案完整架構表_v8.md) · [`backend/config/topic_generation.yaml`](../../backend/config/topic_generation.yaml) · [`backend/app/config/feed_roles.py`](../../backend/app/config/feed_roles.py) · [`backend/app/models/channel.py`](../../backend/app/models/channel.py)  
-> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂**卡規已鎖；**環球股市**細則待續。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open、韓泰題材以英日中站為主。
+> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**五頻道卡規全部已鎖**（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）。鐵律：加／藏不改結構、對 Google Search 零影響、廣告軟閘 fail-open、韓泰題材以英日中站為主。
 
 ---
 
@@ -25,7 +25,7 @@
 | `food` | 健康飲食 | Healthy Eating | 健康的な食 | **6** | 已鎖 |
 | `trend` | **AI 科技趨勢**（原環球趨勢） | AI Tech Trends | AIテクノロジートレンド | **6** | 已鎖 |
 | `entertainment`（新） | 亞洲娛樂 | Asian Entertainment | アジアエンタメ | **6** | 已鎖 |
-| `finance`（新） | 環球股市 | Global Finance | グローバル金融 | **6** | 張數已鎖；細則待定 |
+| `finance`（新） | 環球股市 | Global Finance | グローバル金融 | **6** | 已鎖 |
 
 `generate_content` 維持 **false**。**每日合計＝30**。
 
@@ -155,11 +155,19 @@
 
 ---
 
-## 9. 其餘一頻道（張數已鎖＝6；細則待定）
+## 9. 頻道卡規 5：環球股市（`finance`）— 已鎖
 
-| 頻道 | 公開現況 |
-|------|----------|
-| 環球股市 | 公眾無；MC 有 Bloomberg／Nikkei／Yahoo Finance… |
+| 項 | 鎖定 |
+|----|------|
+| 地區 | **美國／日本／台灣** |
+| 聚焦 | **股票現況**（行情／走勢／報表解讀） |
+| 配額 | **6** |
+| 優先 | **專題文章及可討論趨勢**（例：專題分析某一股票整段走勢、財務報表） |
+| 廣告 | **必須留意是否廣告內容**；軟閘擋篇；fail-open 仍湊滿 6（保日額、防紅信） |
+
+**RSS：半夠（MC 池）** — 公眾 `feed_roles` 尚無 finance；MC／`channel.py` 有 **Bloomberg**、**Yahoo Finance**、**Nikkei Asia**、Economist Finance。**缺口**：台灣股市專源（公開產卡需補，如經濟日報／MoneyDJ／CMoney 等英／繁中可用 feed）；須嚴閘券商推廣、開戶導流、付費喊單廣告；優先長文走勢／財報專題，降權純 ticker 流水快訊。
+
+角色例：`us_equity_feature`×2、`jp_equity`×2、`tw_equity`×1、`earnings_feature`×1。
 
 ---
 
@@ -174,7 +182,7 @@
 ## 11. 建議下一工作句
 
 ```text
-續定義環球股市卡規（地區／主題優先／廣告）；日額 5×6＝30 已鎖勿改；亞洲娛樂已鎖（韓為主／韓或日／專題韓劇）；定義齊後再改 feed @AGENTS.md
+五頻道卡規已齊（5×6＝30）；另開改碼：feed_roles／topic_generation.yaml 加性擴類＋收窄；digest 期望值跟 yaml；廣告軟閘 fail-open；GSC／robots 零動 @AGENTS.md
 ```
 
 **並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
