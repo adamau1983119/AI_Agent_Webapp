@@ -3,7 +3,7 @@
 > **日期**：2026-11-27（星期五）起草 · **2026-12-01（星期二）定案補記**（HKT）  
 > **性質**：市場策略／產卡選品（**本檔仍未改產品碼**；改碼另開）  
 > **SoT 對照**：[`工作記錄.md`](../../工作記錄.md) · [`專案完整架構表_v8.md`](../../專案完整架構表_v8.md) · [`backend/config/topic_generation.yaml`](../../backend/config/topic_generation.yaml) · [`backend/app/config/feed_roles.py`](../../backend/app/config/feed_roles.py) · [`backend/app/models/channel.py`](../../backend/app/models/channel.py)  
-> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**五頻道卡規全部已鎖**（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）。鐵律：加／藏不改結構、對 Google Search 零影響、**選品偏好軟、日額硬**（fail-open 防紅信）、韓泰題材以英日中站為主；Welcome 改碼時鎖欄寬＋大卡 `object-top`。
+> **狀態**：**五頻道 × 各 6＝每日 30** 已鎖；**五頻道卡規全部已鎖**（時尚美妝／健康飲食／AI 科技趨勢／亞洲娛樂／環球股市）。鐵律：加／藏不改結構、對 Google Search 零影響、**選品偏好軟、日額硬**（fail-open 防紅信）、韓泰題材以英日中站為主；Welcome 改碼時鎖欄寬＋大卡 `object-top`；§14 原子化分階段＋Python 門禁。
 
 ---
 
@@ -249,7 +249,183 @@
 ## 13. 建議下一工作句
 
 ```text
-merge PR #150；另開產卡：五類×6、軟偏好、fail-open、digest 勿紅信；Welcome 五類時鎖 max-w-md md:max-w-4xl 與 object-top；並行 Day14＋GSC @AGENTS.md
+merge PR #150；依 §14 Phase P0→P4 原子化改碼；每 Phase 跑對應 Python／門禁；Welcome 鎖欄寬＋object-top；並行 Day14＋GSC @AGENTS.md
 ```
 
 **並行**：補 Day14；記 GSC robots 驗證。請儘快 **merge PR #150** 以免 main 再看不到本檔。
+
+---
+
+## 14. 原子化分階段計畫（Phasing）＋ Checklist ＋ Python 門禁
+
+> **分支**：文件用 PR #150；改碼另開 `cursor/select-shop-feed-*-55c0`（勿直改 `main`）。  
+> **鐵律回呼**：GSC 零動；加／藏；軟偏好；fail-open；日額＞精品；Welcome `max-w-md md:max-w-4xl`＋`object-top`。
+
+### 14.0 Phase 總覽
+
+| Phase | 名稱 | 產出 | 進入下一 Phase 條件 |
+|-------|------|------|---------------------|
+| **P0** | 文件入 main | merge #150 | main 可見本檔 |
+| **P1** | 設定擴類（yaml／roles） | 五類×6 設定；digest 期望跟 yaml | 靜態審計＋單元測試 PASS |
+| **P2** | 閘與短額語意 | 軟偏好／廣告 fail-open；短額非紅 | 單元測試＋靜態檢查 PASS |
+| **P3** | API／模型／i18n | 五類可篩、顯示名對齊 | i18n 三門禁 PASS |
+| **P4** | Welcome UI | 五區塊＋導語；視覺回歸 | guest-entry 靜態＋手測 PASS |
+| **P5** | 營運收口（可並行） | Day14＋GSC 入帳 | 工作記錄有證據句 |
+
+**禁止**：P1～P4 一次大爆改；每 Phase 單獨 commit；未過門禁不進下一 Phase。
+
+---
+
+### 14.1 P0 — 文件入 main
+
+**原子步驟**
+1. 確認本檔 §0～§14 齊。  
+2. merge **PR #150** → `main`。  
+3. 工作記錄註「#150 已合」。
+
+**Checklist**
+- [ ] PR #150 merge  
+- [ ] `main` 可讀本 planning 檔  
+
+**Python／指令**
+```bash
+git fetch origin main && git show origin/main:docs/planning/2026-11-27_topic_card_select_shop_strategy.md | head -n 20
+```
+
+---
+
+### 14.2 P1 — yaml／feed_roles 擴五類（加性）
+
+**原子步驟**
+1. `topic_generation.yaml`：五類各 target **6**；`generate_content: false` 全類。  
+2. `feed_roles.py`：加 entertainment／finance；收窄舊三角關鍵字（隱藏勿刪鍵）。  
+3. 補 RSS（美妝／泰／健康／AI／Coin／遊戲／韓娛／台股）— **只加**。  
+4. 凡硬編碼「15」或「三類」期望值改讀 yaml 加總（含 `digest_topics.py` 後備）。
+
+**Checklist**
+- [ ] yaml 五類 ×6；無 `generate_content: true`  
+- [ ] feed_roles 五類角色在；舊鍵未刪  
+- [ ] `expected_topics_today()`（或同等）＝ yaml 加總 ≠ 寫死 15  
+- [ ] 單元：`test_topic_daily_quota`／`test_feed_roles` 對齊 30  
+
+**Python 門禁**
+```bash
+python scripts/audit_topic_generation_pipeline.py
+python -m unittest backend.tests.test_topic_daily_quota backend.tests.test_feed_roles
+# 改碼後應擴 audit：五類皆 generate_content=false（現腳本只印 fashion/food/trend，P1 須同步改腳本）
+```
+
+---
+
+### 14.3 P2 — 軟偏好＋廣告閘＋紅信語意
+
+**原子步驟**
+1. 廣告／垃圾：跳過換篇（fail-open）。  
+2. §0.6 軟偏好＝排序加分／降權，**不拒稿短額**。  
+3. digest：短額 → 黃／資訊；僅系統故障才紅（對照 `check_obs_traffic_light`／digest 組裝）。  
+
+**Checklist**
+- [ ] publish_gate／選品無「精品硬擋導致短額紅信」路徑  
+- [ ] 單元：`test_topic_publish_gate`、`test_topic_card_select` 仍 PASS  
+- [ ] 文件／註解寫明短額≠紅  
+
+**Python 門禁**
+```bash
+python -m unittest backend.tests.test_topic_publish_gate backend.tests.test_topic_card_select backend.tests.test_topic_post_scan
+python scripts/check_obs_traffic_light.py
+python scripts/check_observability_static.py
+```
+
+---
+
+### 14.4 P3 — API／Category／前端契約＋i18n
+
+**原子步驟**
+1. 後端 Category／topics query 放寬 entertainment／finance。  
+2. 三語：頻道正式名（含 AI 科技趨勢、亞洲娛樂、環球股市、健康飲食、時尚美妝）。  
+3. `dashboard.categoryList`／相關鍵同步；禁硬編碼。  
+
+**Checklist**
+- [ ] API 可篩五類  
+- [ ] i18n 三字典鍵對齊  
+- [ ] 無裸 key  
+
+**Python／前端門禁**
+```bash
+python scripts/audit_project_i18n.py --strict
+python -m unittest backend.tests.test_i18n_language_conversion
+cd frontend && npm run build
+```
+
+---
+
+### 14.5 P4 — Welcome 五類 UI（視覺鐵律）
+
+**原子步驟**
+1. `WELCOME_CATEGORIES` → 五鍵；每類 limit≈3（1 大＋2 小）。  
+2. 導語／標題三語。  
+3. **禁止**改：`max-w-md md:max-w-4xl`；lead `object-top`。  
+4. 擴 `check_v8_guest_entry_static.py`：斷言 Welcome 含 `md:max-w-4xl`、MobileTopicList 含 `object-top`、五類常數。  
+
+**Checklist**
+- [ ] 五區塊＋empty OK  
+- [ ] 欄寬未回退  
+- [ ] 大卡人臉頂對齊（375／平板／桌面手測）  
+- [ ] guest-entry 靜態 PASS  
+
+**Python／指令**
+```bash
+python scripts/check_v8_guest_entry_static.py
+python scripts/check_landing_bf_ui.py
+# 靜態抽樣（應 exit 0）
+rg -n "max-w-md md:max-w-4xl" frontend/src/pages/Welcome.tsx
+rg -n "object-top" frontend/src/components/topics/MobileTopicList.tsx
+rg -n "WELCOME_CATEGORIES" frontend/src/components/topics/MobileTopicList.tsx
+cd frontend && npm run build
+```
+
+---
+
+### 14.6 P5 — 營運並行（可與 P1～P4 重疊）
+
+**Checklist**
+- [ ] Day14 GA4 證據檔＋工作記錄結論  
+- [ ] GSC robots 驗證結果入帳  
+- [ ] 正式域 `curl` robots 仍 `Allow: /`（**只驗證、不改碼**）
+
+**指令（唯讀）**
+```bash
+curl -sS https://api.ai-alterego.com/robots.txt | head
+curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
+```
+
+---
+
+### 14.7 每 Phase 結束「最小綠燈」套餐
+
+```bash
+# 文件／結構
+python scripts/validate_structure.py
+
+# 產卡防線（規則 19）
+python scripts/audit_topic_generation_pipeline.py
+
+# 多語言鐵律（規則 17）— 凡動前端可見字或搜尋必跑
+python scripts/audit_project_i18n.py --strict
+python -m unittest backend.tests.test_i18n_language_conversion
+
+# 前端
+cd frontend && npm run build
+```
+
+**P1 額外**：`unittest` daily_quota＋feed_roles  
+**P2 額外**：publish_gate＋card_select＋obs 靜態  
+**P4 額外**：`check_v8_guest_entry_static.py`＋Welcome／object-top `rg`  
+
+### 14.8 建議新建（P1／P4 改碼時補腳本，非本文件 PR）
+
+| 腳本 | 用途 |
+|------|------|
+| 擴 `audit_topic_generation_pipeline.py` | 斷言五類存在、各 target=6、皆 `generate_content: false`、期望總和=30 |
+| 擴 `check_v8_guest_entry_static.py` | 斷言五 `WELCOME_CATEGORIES`、`object-top`、`md:max-w-4xl` |
+| （可選）`scripts/check_select_shop_static.py` | 一鍵跑 P1～P4 靜態斷言，防回歸寫死 15／三類 |
