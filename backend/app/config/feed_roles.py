@@ -6,9 +6,46 @@ from typing import Dict, List, Tuple
 from app.models.topic import Category
 
 
-# ========== Fashion 角色分配 ==========
+# ========== Fashion 角色分配（§5：3 時尚 + 3 美妝；舊角鍵保留不刪）==========
 FASHION_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
-    # 角色: [(來源名稱, URL, 權重)]
+    # —— Select shop active（yaml／DEFAULT 日額只排此六角）——
+    "fashion_euus": [
+        ("Vogue", "https://www.vogue.com/feed/rss", 1.0),
+        ("Elle", "https://www.elle.com/rss/all.xml", 0.95),
+        ("Hypebeast", "https://hypebeast.com/feed", 0.85),
+        ("Highsnobiety", "https://www.highsnobiety.com/feeds/rss", 0.8),
+        # greylist／partial_paywall：降權備援，入選仍靠 publish_gate
+        ("Business of Fashion", "https://www.businessoffashion.com/arc/outboundfeeds/rss/?outputType=xml", 0.55),
+        ("WWD", "https://wwd.com/feed/", 0.5),
+    ],
+    "fashion_kr": [
+        ("Soompi", "https://www.soompi.com/feed", 1.0),
+        ("SCMP Style", "https://www.scmp.com/rss/91/feed/", 0.9),
+        ("Variety", "https://variety.com/feed/", 0.85),
+    ],
+    "fashion_jpth": [
+        ("Popbee", "https://popbee.com/feed", 0.95),
+        ("Natalie", "https://natalie.mu/music/feed/news", 0.85),
+        # 泰英：Bangkok Post RSS 本環境 451 → 用 Coconuts Bangkok
+        ("Coconuts Bangkok", "https://coconuts.co/bangkok/feed/", 0.8),
+    ],
+    "beauty_euus": [
+        ("Allure", "https://www.allure.com/feed/rss", 1.0),
+        ("Glossy", "https://www.glossy.co/feed/", 0.9),
+        ("Who What Wear", "https://www.whowhatwear.com/feeds.xml", 0.8),
+        ("Refinery29", "https://www.refinery29.com/rss.xml", 0.75),
+    ],
+    "beauty_kr": [
+        ("Soompi", "https://www.soompi.com/feed", 0.95),
+        ("Allkpop", "https://www.allkpop.com/rss", 0.85),
+        ("SCMP Style", "https://www.scmp.com/rss/91/feed/", 0.8),
+    ],
+    "beauty_asia": [
+        ("Popbee", "https://popbee.com/feed", 0.9),
+        ("BEAUTY美人圈", "https://www.beauty321.com/feed", 0.85),
+        ("Coconuts Bangkok", "https://coconuts.co/bangkok/feed/", 0.75),
+    ],
+    # —— 舊角鍵（相容／回退；不進 DEFAULT 日額）——
     "authority": [
         ("Vogue", "https://www.vogue.com/feed/rss", 1.0),
         ("Elle", "https://www.elle.com/rss/all.xml", 0.95),
@@ -74,8 +111,10 @@ TREND_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
         ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", 0.85),
     ],
     "culture": [
-        ("Vox", "https://www.vox.com/rss/index.xml", 0.85),
-        ("The Atlantic", "https://www.theatlantic.com/feed/all/", 0.8),
+        ("Vox", "https://www.vox.com/rss/index.xml", 0.9),
+        ("Rest of World", "https://restofworld.org/feed/latest/", 0.85),
+        # partial_paywall：降權備援
+        ("The Atlantic", "https://www.theatlantic.com/feed/all/", 0.55),
     ],
     "innovation": [
         ("WIRED", "https://www.wired.com/feed/rss", 0.95),
@@ -122,11 +161,13 @@ ENTERTAINMENT_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
 }
 
 # ========== Finance 角色分配（環球股市 · 美／日／台）==========
+# high partial_paywall（WSJ／Economist）不進主角色；改藏於 *_paywall_backup
 FINANCE_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
     "us_equity_feature": [
         ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", 1.0),
-        ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", 0.95),
-        ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", 0.85),
+        ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", 0.9),
+        ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", 0.85),
+        ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", 0.8),
     ],
     "jp_equity": [
         ("Nikkei Asia", "https://asia.nikkei.com/rss/feed/nar", 1.0),
@@ -138,7 +179,15 @@ FINANCE_ROLES: Dict[str, List[Tuple[str, str, float]]] = {
     ],
     "earnings_feature": [
         ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", 0.95),
-        ("The Economist", "https://www.economist.com/finance-and-economics/rss.xml", 0.9),
+        ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", 0.85),
+        ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", 0.8),
+    ],
+    # 藏：高付費牆備援（不進 DEFAULT 日額）
+    "us_paywall_backup": [
+        ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", 0.5),
+    ],
+    "earnings_paywall_backup": [
+        ("The Economist", "https://www.economist.com/finance-and-economics/rss.xml", 0.5),
     ],
 }
 
@@ -154,12 +203,12 @@ CATEGORY_ROLES: Dict[Category, Dict[str, List[Tuple[str, str, float]]]] = {
 # 預設角色分配比例（與 topic_generation.yaml count=6 對齊）
 DEFAULT_ROLE_DISTRIBUTION: Dict[Category, Dict[str, int]] = {
     Category.FASHION: {
-        "authority": 1,
-        "streetwear": 1,
-        "asian": 1,
-        "industry": 1,
-        "practical": 1,
-        "beauty": 1,
+        "fashion_euus": 1,
+        "fashion_kr": 1,
+        "fashion_jpth": 1,
+        "beauty_euus": 1,
+        "beauty_kr": 1,
+        "beauty_asia": 1,
     },
     Category.FOOD: {
         "mainstream": 1,
@@ -220,6 +269,12 @@ SOURCE_WEIGHTS: Dict[str, float] = {
     "Natalie": 0.85,
     "Allkpop": 0.8,
     "Koreaboo": 0.75,
+    "Allure": 0.95,
+    "Glossy": 0.9,
+    "BEAUTY美人圈": 0.85,
+    "Coconuts Bangkok": 0.8,
+    "CNBC": 0.85,
+    "BBC Business": 0.85,
     
     # Tier B (0.7-0.8) - 可靠來源
     "Highsnobiety": 0.8,

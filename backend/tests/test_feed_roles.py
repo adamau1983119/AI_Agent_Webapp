@@ -21,13 +21,30 @@ class TestFeedRoles:
     """Feed 角色配置測試"""
     
     def test_fashion_roles_exist(self):
-        """測試 Fashion 角色配置存在"""
-        assert len(FASHION_ROLES) >= 5
-        assert "authority" in FASHION_ROLES
-        assert "streetwear" in FASHION_ROLES
-        assert "asian" in FASHION_ROLES
-        assert "industry" in FASHION_ROLES
-        assert "practical" in FASHION_ROLES
+        """測試 Fashion：§5 新六角＋舊角鍵皆保留"""
+        assert len(FASHION_ROLES) >= 12
+        for role in (
+            "fashion_euus",
+            "fashion_kr",
+            "fashion_jpth",
+            "beauty_euus",
+            "beauty_kr",
+            "beauty_asia",
+        ):
+            assert role in FASHION_ROLES
+        # 舊角鍵加／藏不刪
+        for role in (
+            "authority",
+            "streetwear",
+            "asian",
+            "industry",
+            "practical",
+            "beauty",
+        ):
+            assert role in FASHION_ROLES
+        # 美妝專源（非僅 Who What Wear／Refinery29 複用）
+        beauty_names = {n for n, _u, _w in FASHION_ROLES["beauty_euus"]}
+        assert "Allure" in beauty_names
     
     def test_food_roles_exist(self):
         """測試 Food 角色配置存在"""
@@ -121,11 +138,36 @@ class TestGetRoleDistribution:
     """獲取角色分配比例測試（與 yaml count=6 對齊）"""
     
     def test_fashion_distribution_sums_to_6(self):
-        """測試 Fashion 分配總和為 6"""
+        """測試 Fashion 分配總和為 6（§5 新六角）"""
         distribution = get_role_distribution(Category.FASHION)
-        
-        total = sum(distribution.values())
-        assert total == 6
+        assert sum(distribution.values()) == 6
+        for role in (
+            "fashion_euus",
+            "fashion_kr",
+            "fashion_jpth",
+            "beauty_euus",
+            "beauty_kr",
+            "beauty_asia",
+        ):
+            assert distribution.get(role) == 1
+        # 舊角／付費備援不進日額
+        assert "authority" not in distribution
+        assert "beauty" not in distribution
+
+    def test_finance_active_roles_avoid_sole_high_paywall(self):
+        """Finance 主角色不得僅剩 high partial_paywall 單源"""
+        high_paywall = {"WSJ", "The Economist"}
+        dist = get_role_distribution(Category.FINANCE)
+        roles = get_roles_for_category(Category.FINANCE)
+        for role, count in dist.items():
+            names = {n for n, _u, _w in roles[role]}
+            assert names - high_paywall, (
+                f"Finance active role '{role}' only high-paywall sources: {names}"
+            )
+        # 備援鍵保留但非日額
+        assert "us_paywall_backup" in FINANCE_ROLES
+        assert "us_paywall_backup" not in dist
+        assert "earnings_paywall_backup" not in dist
     
     def test_food_distribution_sums_to_6(self):
         """測試 Food 分配總和為 6"""

@@ -27,13 +27,14 @@ daily_generation:
       count: 6
       preview_images: 1
       generate_content: false
+      # §5：3 時尚 + 3 美妝（舊角鍵保留於 feed_roles，不進日額）
       role_distribution:
-        authority: 1
-        streetwear: 1
-        asian: 1
-        industry: 1
-        practical: 1
-        beauty: 1
+        fashion_euus: 1
+        fashion_kr: 1
+        fashion_jpth: 1
+        beauty_euus: 1
+        beauty_kr: 1
+        beauty_asia: 1
       
     food:
       count: 6
