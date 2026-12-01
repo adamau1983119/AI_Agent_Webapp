@@ -132,7 +132,7 @@ class SchedulerMonitor:
             )
             from app.models.topic import Category
 
-            for category in [Category.FASHION, Category.FOOD, Category.TREND]:
+            for category in [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]:
                 need = deficits.get(category.value, 0)
                 if need <= 0:
                     logger.info(f"{category.value} 已達配額，略過補生成")

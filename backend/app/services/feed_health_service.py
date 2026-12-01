@@ -640,7 +640,7 @@ class FeedHealthService:
         """
         categories_health = {}
         
-        for category in [Category.FASHION, Category.FOOD, Category.TREND]:
+        for category in [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]:
             categories_health[category.value] = await self.get_category_health(category)
         
         total_feeds = sum(c["total_feeds"] for c in categories_health.values())

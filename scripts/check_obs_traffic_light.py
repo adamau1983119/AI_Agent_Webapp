@@ -56,9 +56,25 @@ def main() -> int:
     assert sig_r.light is TrafficLight.RED
     print(f"PASS | mock red 【{light_zh(sig_r.light)}】{verdict_zh(sig_r.light)}")
 
+    sig_y = evaluate_health(
+        {
+            "status": "healthy",
+            "database": "connected",
+            "cost_controls": {"scheduled_topic_collection": True},
+        },
+        topics_v8=12,
+        topics_expected=30,
+    )
+    assert sig_y.light is TrafficLight.YELLOW
+    print(f"PASS | mock yellow shortfall 【{light_zh(sig_y.light)}】{verdict_zh(sig_y.light)}")
+
     live = run_ops_agent_once()
-    if live.get("traffic_light") == "green" and live.get("status") == "green_quiet":
-        print("PASS | live formal domain green_quiet (no spam email)")
+    if live.get("traffic_light") in ("green", "yellow") and live.get("status") in (
+        "green_quiet",
+        "yellow_info",
+        "skipped",
+    ):
+        print(f"PASS | live formal domain {live.get('status')} light={live.get('traffic_light')}")
     elif live.get("traffic_light") == "red":
         print(f"PASS | live RED detected status={live.get('status')}")
     else:

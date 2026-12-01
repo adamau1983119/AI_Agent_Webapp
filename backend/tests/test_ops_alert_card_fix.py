@@ -41,48 +41,48 @@ from app.services.observability.traffic_light import (
 
 
 class TestTrafficLightTopicDeficit(unittest.TestCase):
-    """驗證主題卡不足時 traffic_light 正確判定紅燈"""
+    """驗證主題卡短額時 traffic_light 為黃燈（軟偏好，不升紅）"""
 
     def test_healthy_with_full_topics_is_green(self):
         body = {
             "status": "healthy",
             "database": "connected",
             "cost_controls": {"scheduled_topic_collection": True},
-            "topics_today": {"v8_count": 15, "expected": 15},
+            "topics_today": {"v8_count": 30, "expected": 30},
         }
         sig = evaluate_health(body)
         self.assertEqual(sig.light, TrafficLight.GREEN)
         self.assertIn("正式域正常", sig.headline)
 
-    def test_topic_deficit_in_body_is_red(self):
+    def test_topic_deficit_in_body_is_yellow(self):
         body = {
             "status": "healthy",
             "database": "connected",
             "cost_controls": {"scheduled_topic_collection": True},
-            "topics_today": {"v8_count": 0, "expected": 15},
+            "topics_today": {"v8_count": 0, "expected": 30},
         }
         sig = evaluate_health(body)
-        self.assertEqual(sig.light, TrafficLight.RED)
-        self.assertIn("今日主題卡不足（0/15）", sig.headline)
-        self.assertEqual(light_zh(sig.light), "紅燈")
-        self.assertEqual(verdict_zh(sig.light), "有事・請立即處理")
+        self.assertEqual(sig.light, TrafficLight.YELLOW)
+        self.assertIn("今日主題卡短額（0/30）", sig.headline)
+        self.assertEqual(light_zh(sig.light), "黃燈")
+        self.assertIn("短額", verdict_zh(sig.light))
 
-    def test_topic_deficit_passed_as_kwargs_is_red(self):
+    def test_topic_deficit_passed_as_kwargs_is_yellow(self):
         body = {
             "status": "healthy",
             "database": "connected",
             "cost_controls": {"scheduled_topic_collection": True},
         }
-        sig = evaluate_health(body, topics_v8=5, topics_expected=15)
-        self.assertEqual(sig.light, TrafficLight.RED)
-        self.assertIn("今日主題卡不足（5/15）", sig.headline)
+        sig = evaluate_health(body, topics_v8=5, topics_expected=30)
+        self.assertEqual(sig.light, TrafficLight.YELLOW)
+        self.assertIn("今日主題卡短額（5/30）", sig.headline)
 
     def test_collection_disabled_with_zero_topics_is_green(self):
         body = {
             "status": "healthy",
             "database": "connected",
             "cost_controls": {"scheduled_topic_collection": False},
-            "topics_today": {"v8_count": 0, "expected": 15},
+            "topics_today": {"v8_count": 0, "expected": 30},
         }
         sig = evaluate_health(body)
         self.assertEqual(sig.light, TrafficLight.GREEN)

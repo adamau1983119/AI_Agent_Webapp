@@ -16,7 +16,7 @@ except Exception:  # pragma: no cover
     from datetime import timezone
     HKT = timezone(timedelta(hours=8))
     UTC = timezone.utc
-_CATEGORIES = ("fashion", "food", "trend")
+_CATEGORIES = ("fashion", "food", "trend", "entertainment", "finance")
 
 
 def today_hkt_str() -> str:

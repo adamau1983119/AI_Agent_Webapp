@@ -3,8 +3,8 @@
  */
 const HKT = 'Asia/Hong_Kong'
 
-/** 每日 Cron 產卡上限（對齊 topic_generation.yaml 5×3） */
-export const EXPECTED_DAILY_TOPICS = 15
+/** 每日 Cron 產卡上限（對齊 topic_generation.yaml 5×6＝30 · Select shop） */
+export const EXPECTED_DAILY_TOPICS = 30
 
 const DATE_FIELDS = ['generated_at', 'generatedAt', 'created_at', 'createdAt'] as const
 

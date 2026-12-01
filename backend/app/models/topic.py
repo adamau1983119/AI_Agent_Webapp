@@ -8,10 +8,12 @@ from enum import Enum
 
 
 class Category(str, Enum):
-    """主題分類"""
+    """主題分類（公開產卡五頻道 · Select shop）"""
     FASHION = "fashion"
     FOOD = "food"
     TREND = "trend"
+    ENTERTAINMENT = "entertainment"
+    FINANCE = "finance"
 
 
 class Status(str, Enum):

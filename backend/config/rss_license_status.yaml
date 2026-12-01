@@ -90,6 +90,34 @@ fashion:
       verified_date: "2026-01-30"
       notes: "南華早報官方 RSS"
 
+    - name: "Allure"
+      url: "https://www.allure.com/feed/rss"
+      license_type: "public_rss"
+      risk_level: "low"
+      verified_date: "2026-12-01"
+      notes: "Condé Nast 美妝專源；Select shop beauty_euus"
+
+    - name: "Glossy"
+      url: "https://www.glossy.co/feed/"
+      license_type: "public_rss"
+      risk_level: "low"
+      verified_date: "2026-12-01"
+      notes: "美妝產業／趨勢；Select shop beauty_euus"
+
+    - name: "BEAUTY美人圈"
+      url: "https://www.beauty321.com/feed"
+      license_type: "public_rss"
+      risk_level: "low"
+      verified_date: "2026-12-01"
+      notes: "台灣美妝；Select shop beauty_asia"
+
+    - name: "Coconuts Bangkok"
+      url: "https://coconuts.co/bangkok/feed/"
+      license_type: "public_rss"
+      risk_level: "low"
+      verified_date: "2026-12-01"
+      notes: "泰英生活源；Bangkok Post RSS 451 時之備援"
+
   greylist:
     # 需要確認授權的來源
     - name: "Business of Fashion"

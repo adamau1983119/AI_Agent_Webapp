@@ -313,7 +313,7 @@ async def generate_today_all_topics(
         topic_cfg = get_topic_config()
         per_category = {
             cat.value: topic_cfg.get_category_count(cat.value)
-            for cat in [Category.FASHION, Category.FOOD, Category.TREND]
+            for cat in [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]
         }
         expected_total = sum(per_category.values())
 
@@ -336,7 +336,7 @@ async def generate_today_all_topics(
                     "status": "failed",
                     "message": get_error_message("schedule.database_not_connected", language),
                     "detail": "資料庫客戶端未初始化",
-                    "categories": ["fashion", "food", "trend"],
+                    "categories": ["fashion", "food", "trend", "entertainment", "finance"],
                     "expected_count": expected_total,
                     "existing_count": 0,
                     "suggestion": get_error_message("schedule.suggestion.check_mongodb", language)
@@ -372,7 +372,7 @@ async def generate_today_all_topics(
                     "status": "failed",
                     "message": get_error_message("schedule.database_unavailable", language),
                     "detail": str(e),
-                    "categories": ["fashion", "food", "trend"],
+                    "categories": ["fashion", "food", "trend", "entertainment", "finance"],
                     "expected_count": expected_total,
                     "existing_count": 0,
                     "suggestion": get_error_message("schedule.suggestion.check_mongodb_config", language)
@@ -383,7 +383,7 @@ async def generate_today_all_topics(
             existing_topics = []
         
         # 4. 檢查是否已達到上限
-        existing_by_category: Dict[str, int] = {cat.value: 0 for cat in [Category.FASHION, Category.FOOD, Category.TREND]}
+        existing_by_category: Dict[str, int] = {cat.value: 0 for cat in [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]}
         for topic in existing_topics:
             cat = topic.get("category")
             if cat in existing_by_category:
@@ -398,7 +398,7 @@ async def generate_today_all_topics(
             return {
                 "status": "skipped",
                 "message": "今日主題已完整，無需重新生成",
-                "categories": ["fashion", "food", "trend"],
+                "categories": ["fashion", "food", "trend", "entertainment", "finance"],
                 "expected_count": expected_total,
                 "existing_count": len(existing_topics),
                 "per_category": per_category,
@@ -416,7 +416,7 @@ async def generate_today_all_topics(
                 results = {}
                 total_generated = 0
                 
-                for category in [Category.FASHION, Category.FOOD, Category.TREND]:
+                for category in [Category.FASHION, Category.FOOD, Category.TREND, Category.ENTERTAINMENT, Category.FINANCE]:
                     try:
                         cat_count = (
                             per_category[category.value]
@@ -473,7 +473,7 @@ async def generate_today_all_topics(
         return {
             "status": "accepted",
             "message": "生成任務已提交，請稍後查看結果",
-            "categories": ["fashion", "food", "trend"],
+            "categories": ["fashion", "food", "trend", "entertainment", "finance"],
             "expected_count": expected_total,
             "existing_count": len(existing_topics),
             "per_category": per_category,
@@ -491,7 +491,7 @@ async def generate_today_all_topics(
                 "status": "failed",
                 "message": "資料庫連接失敗，無法生成主題",
                 "detail": str(e),
-                "categories": ["fashion", "food", "trend"],
+                "categories": ["fashion", "food", "trend", "entertainment", "finance"],
                 "expected_count": 9,
                 "existing_count": 0
             }

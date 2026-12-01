@@ -74,14 +74,16 @@ def run_ops_agent_once(*, health_url: str | None = None) -> dict[str, Any]:
         err = f"無法讀取 {url}：{exc}"
 
     signal = evaluate_health(body, error=err)
+    if signal.light is TrafficLight.RED:
+        verdict = "有事・請立即處理"
+    elif signal.light is TrafficLight.YELLOW:
+        verdict = "留意・供應短額（非系統故障）"
+    else:
+        verdict = "沒事・系統正常"
     base: dict[str, Any] = {
         "traffic_light": signal.light.value,
         "headline": signal.headline,
-        "verdict": (
-            "有事・請立即處理"
-            if signal.light is TrafficLight.RED
-            else "沒事・系統正常"
-        ),
+        "verdict": verdict,
         "health_url": url,
     }
     if signal.light is TrafficLight.GREEN and _only_on_red():
@@ -93,6 +95,18 @@ def run_ops_agent_once(*, health_url: str | None = None) -> dict[str, Any]:
             **base,
         }
         logger.info("OPS_AGENT_GREEN_QUIET")
+        return out
+
+    # Soft prefer：短額黃燈預設不寄即時告警（每日 digest 仍可帶資訊）
+    if signal.light is TrafficLight.YELLOW and _only_on_red():
+        out = {
+            "status": "yellow_info",
+            "channel": signal.channel_hint,
+            "title": signal.headline,
+            "detail": signal.detail,
+            **base,
+        }
+        logger.info("OPS_AGENT_YELLOW_INFO")
         return out
 
     if signal.light is TrafficLight.RED and _red_cooled(signal.headline):

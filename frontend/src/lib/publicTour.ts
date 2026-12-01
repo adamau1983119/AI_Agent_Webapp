@@ -99,7 +99,7 @@ function hasPreview(t: TourTopicPick): boolean {
   return Array.isArray(imgs) && imgs.length > 0
 }
 
-const CAT_RANK: Record<string, number> = { fashion: 0, food: 1, trend: 2 }
+const CAT_RANK: Record<string, number> = { fashion: 0, food: 1, trend: 2, entertainment: 3, finance: 4 }
 
 export function pickPublicTourTopic(topics: TourTopicPick[]): TourTopicPick | null {
   const ok = topics.filter((t) => {

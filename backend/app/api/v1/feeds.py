@@ -321,7 +321,7 @@ async def get_category_feeds_health(
         if not category_enum:
             raise HTTPException(
                 status_code=400,
-                detail=f"無效的分類: {category}。有效值: fashion, food, trend"
+                detail=f"無效的分類: {category}。有效值: fashion, food, trend, entertainment, finance"
             )
         
         result = await health_service.get_category_health(category_enum)
@@ -398,7 +398,7 @@ async def get_single_feed_health(
 
 @router.get("/diversity-report", summary="獲取多樣性報告（管理員）")
 async def get_diversity_report(
-    category: Optional[str] = Query(None, description="分類過濾 (fashion, food, trend)"),
+    category: Optional[str] = Query(None, description="分類過濾 (fashion, food, trend, entertainment, finance)"),
     current_user: dict = Depends(require_role(UserRole.ADMIN))
 ):
     """

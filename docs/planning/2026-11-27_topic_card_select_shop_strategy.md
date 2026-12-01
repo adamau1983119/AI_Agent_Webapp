@@ -122,7 +122,7 @@
 | 優先 | 專題／可討論趨勢（例：2027 美妝走勢） |
 | 廣告 | 軟閘；fail-open 湊滿 6 |
 
-**RSS：不足** — 缺專職美妝（Allure／ELLE Beauty）；缺泰英源（Bangkok Post Life）；韓題材主用 Soompi／Variety／SCMP 等，諺文站備援。
+**RSS：已補（2026-12-01 · PR #151 增量）** — 公開 `feed_roles` active＝`fashion_euus`／`fashion_kr`／`fashion_jpth`／`beauty_euus`／`beauty_kr`／`beauty_asia` 各 1；專源含 Allure／Glossy／BEAUTY美人圈；泰英用 **Coconuts Bangkok**（Bangkok Post RSS 本環境 451，鍵／備援策略保留）。舊六角鍵加／藏不刪。韓題材主用 Soompi／Variety／SCMP 等，諺文站備援。
 
 角色例：`fashion_euus`／`fashion_kr`／`fashion_jpth`／`beauty_euus`／`beauty_kr`／`beauty_asia` 各 1。
 
