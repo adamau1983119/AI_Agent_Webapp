@@ -294,7 +294,11 @@ export default function Dashboard() {
         <FirstRunChoice onChannel={chooseChannel} onCompose={chooseCompose} />
       ) : null}
 
-      <div className="flex gap-1 overflow-x-auto border-b border-gray-200 mb-8" role="tablist">
+      {/* 手機：2×3 grid＋sticky；md+：單列不凍結（MainLayout main 為捲動容器） */}
+      <div
+        className="sticky top-0 z-20 -mx-6 px-6 sm:-mx-8 sm:px-8 grid grid-cols-3 gap-1 border-b border-gray-200 mb-8 bg-[#FAF9F7] md:static md:z-auto md:flex md:overflow-x-auto md:gap-1"
+        role="tablist"
+      >
         {tabs.map((item) => {
           const selected = tab === item.id
           return (
@@ -305,7 +309,7 @@ export default function Dashboard() {
               aria-selected={selected}
               data-testid={item.testId}
               onClick={() => selectTab(item.id)}
-              className={`shrink-0 min-h-[44px] px-4 py-3 text-[11px] tracking-[0.15em] uppercase transition-colors ${
+              className={`min-h-[44px] py-3 uppercase transition-colors w-full justify-center text-center px-1 text-[10px] leading-tight tracking-[0.08em] whitespace-normal md:w-auto md:shrink-0 md:px-4 md:text-[11px] md:tracking-[0.15em] md:whitespace-nowrap ${
                 selected
                   ? 'text-black border-b-2 border-black'
                   : 'text-gray-400 hover:text-gray-700'
