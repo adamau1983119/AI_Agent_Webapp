@@ -40,10 +40,19 @@ def main() -> int:
     # cutover join must be $and (not $or)
     assert 'return {"$and": clauses}' in pipe_src
 
-    assert "永不拋出" in (dd._topics_hkt_summary.__doc__ or "")
+    from app.services.observability import digest_topics as dt
+
+    assert "永不拋出" in (dt.topics_hkt_summary.__doc__ or "")
     digest_src = Path(dd.__file__).read_text(encoding="utf-8")
     assert "topics_hkt_summary unexpected" in digest_src
-    assert "今日產卡(v8)" in digest_src
+    assert "format_topics_digest_line" in digest_src
+    topics_src = Path(dt.__file__).read_text(encoding="utf-8")
+    assert "今日產卡(v8)" in topics_src
+    assert "Select shop" in topics_src
+    assert "時尚美妝" in topics_src and "環球股市" in topics_src
+    mailer_src2 = Path(am.__file__).read_text(encoding="utf-8")
+    assert "YELLOW" in mailer_src2
+    assert "綠／黃／紅" in mailer_src2
 
     sched = (BACKEND / "app/api/v1/schedules.py").read_text(encoding="utf-8")
     mon = (BACKEND / "app/services/automation/scheduler_monitor.py").read_text(
