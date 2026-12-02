@@ -76,18 +76,70 @@ export function normalizeTopicTitle(title: string): string {
     .toLowerCase()
 }
 
-/** 列表去重：同標題只保留第一張（通常較新） */
-export function dedupeTopicsByTitle<T extends { id?: string; title?: string }>(
-  topics: T[]
-): T[] {
+const TRACKING_QUERY_KEYS = new Set([
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'fbclid',
+  'gclid',
+  'mc_cid',
+  'mc_eid',
+])
+
+/** 標準化來源 URL（對齊後端 normalize_source_url） */
+export function normalizeTopicSourceUrl(url: string): string {
+  const raw = (url || '').trim()
+  if (!raw.startsWith('http')) return ''
+  try {
+    const u = new URL(raw)
+    let host = u.hostname.toLowerCase()
+    if (host.startsWith('www.')) host = host.slice(4)
+    const path = u.pathname.replace(/\/$/, '') || '/'
+    const kept = new URLSearchParams()
+    u.searchParams.forEach((value, key) => {
+      if (!TRACKING_QUERY_KEYS.has(key.toLowerCase())) kept.append(key, value)
+    })
+    const query = kept.toString()
+    return `${u.protocol}//${host}${path}${query ? `?${query}` : ''}`
+  } catch {
+    return raw.toLowerCase()
+  }
+}
+
+type DedupeTopicFields = {
+  id?: string
+  title?: string
+  originalTitle?: string
+  original_title?: string
+  source_url?: string
+  sources?: Array<{ url?: string }>
+}
+
+function topicDedupeKeys(topic: DedupeTopicFields): string[] {
+  const keys: string[] = []
+  const url = normalizeTopicSourceUrl(
+    topic.source_url || topic.sources?.[0]?.url || ''
+  )
+  if (url) keys.push(`u:${url}`)
+  const original = normalizeTopicTitle(
+    topic.originalTitle || topic.original_title || ''
+  )
+  if (original.length >= 5) keys.push(`o:${original}`)
+  const title = normalizeTopicTitle(topic.title || '')
+  if (title.length >= 5) keys.push(`t:${title}`)
+  return keys
+}
+
+/** 列表去重：URL／original_title／title 任一命中則只保留第一張 */
+export function dedupeTopicsByTitle<T extends DedupeTopicFields>(topics: T[]): T[] {
   const seen = new Set<string>()
   const result: T[] = []
   for (const topic of topics) {
-    const key = normalizeTopicTitle(topic.title || '')
-    if (key.length >= 5) {
-      if (seen.has(key)) continue
-      seen.add(key)
-    }
+    const keys = topicDedupeKeys(topic)
+    if (keys.length > 0 && keys.some((key) => seen.has(key))) continue
+    keys.forEach((key) => seen.add(key))
     result.push(topic)
   }
   return result
