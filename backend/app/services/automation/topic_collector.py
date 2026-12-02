@@ -214,17 +214,27 @@ class TopicCollector:
     async def _filter_unique_topics(
         self, rss_topics: List[Dict[str, Any]]
     ) -> List[Dict[str, Any]]:
-        """去重過濾；未啟用去重時原樣回傳。"""
+        """去重過濾；比 original_title／來源 URL／譯文 title。未啟用則原樣回傳。"""
         if not (self.enable_dedup and self.deduplicator):
             return list(rss_topics)
         unique_topics: List[Dict[str, Any]] = []
         duplicate_count = 0
         for topic in rss_topics:
             title = topic.get("title", "")
-            is_dup, reason, _similar = await self.deduplicator.is_duplicate(title)
+            original_title = topic.get("original_title") or ""
+            sources = topic.get("sources") or []
+            source_url = ""
+            if sources and isinstance(sources[0], dict):
+                source_url = str(sources[0].get("url") or "")
+            is_dup, reason, _similar = await self.deduplicator.is_duplicate(
+                title,
+                original_title=original_title,
+                source_url=source_url,
+            )
             if is_dup:
                 duplicate_count += 1
-                logger.debug(f"🔄 跳過重複: {title[:30]}... ({reason})")
+                label = (original_title or title or source_url)[:30]
+                logger.debug(f"🔄 跳過重複: {label}... ({reason})")
             else:
                 unique_topics.append(topic)
         if duplicate_count > 0:

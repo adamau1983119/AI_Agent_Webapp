@@ -13,6 +13,7 @@ import { topicsAPI, type TopicFilters } from '@/api/topics'
 import type { Topic } from '@/types'
 import { useMemo } from 'react'
 import { groupByTime, type TimeGroup } from '@/components/ui/TimeGroupLabel'
+import { dedupeTopicsByTitle } from '@/lib/topicDayHkt'
 
 interface UseInfiniteTopicsOptions {
   filters?: Omit<TopicFilters, 'page'>
@@ -72,10 +73,10 @@ export function useInfiniteTopics({
     enabled,
   })
 
-  // 合併所有頁面的主題
+  // 合併所有頁面的主題，再依 URL／original_title／title 去重（分類 Tab 歷史列表）
   const topics = useMemo(() => {
     if (!data?.pages) return []
-    return data.pages.flatMap((page) => page.data)
+    return dedupeTopicsByTitle(data.pages.flatMap((page) => page.data))
   }, [data?.pages])
 
   // 按時間分組
