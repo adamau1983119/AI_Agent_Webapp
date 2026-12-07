@@ -5,6 +5,7 @@
   "period_end": "2026-12-06",
   "env": "production",
   "provisional": true,
+  "traffic_light": "yellow",
   "core": {
     "external_new_users": null,
     "external_total_users": null,
@@ -19,7 +20,8 @@
     "ads_spend_hkd": 11.97,
     "ads_clicks": 17,
     "ads_impr": 496,
-    "revenue_usd": null
+    "revenue_usd": null,
+    "traffic_light": "yellow"
   },
   "decision": {
     "traffic_light": "yellow",

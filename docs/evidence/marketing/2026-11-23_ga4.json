@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-11-23",
+  "period_end": "2026-11-29",
+  "source": "stub",
+  "ga4_sign_up": null,
+  "ga4_generate_post": null,
+  "ga4_purchase": null,
+  "source_notes": "Prev-week stub for visual renderer"
+}

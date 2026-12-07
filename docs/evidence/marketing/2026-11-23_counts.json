@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "period_type": "week",
+  "period_start": "2026-11-23",
+  "period_end": "2026-11-29",
+  "core": {},
+  "source_notes": "Stub prev week for visual WoW only; no standard-week upsert for 11-23..11-29 in this pack"
+}
