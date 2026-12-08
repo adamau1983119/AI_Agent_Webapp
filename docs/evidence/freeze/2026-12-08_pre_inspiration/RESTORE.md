@@ -47,10 +47,16 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i 'x-robot
 - Mongo 會員／個資 dump（另開才做）  
 - 產品碼變更、i18n、按鈕、Welcome 版面  
 
-## 本機 hard disk 物理 Backup 路徑（CEO 指定）
+## 本機 hard disk 物理 Backup 路徑（CEO 指定 · 已核對）
 
 ```text
-F:\Adam 2026\My project\AI_Agent_Webapp\Backup\2026-12-08_AlterEgo_PHYSICAL\
+F:\Adam 2026\My project\AI_Agent_Webapp\backup 20261208\
 ```
 
-整包：`F:\Adam 2026\My project\AI_Agent_Webapp\Backup\2026-12-08_AlterEgo_PHYSICAL_Backup.tar.gz`
+整包（已在該資料夾）：
+
+```text
+F:\Adam 2026\My project\AI_Agent_Webapp\backup 20261208\2026-12-08_AlterEgo_PHYSICAL_Backup.tar.gz
+```
+
+解壓後應見 `2026-12-08_AlterEgo_PHYSICAL/`（含 01_freeze～06_meta）。
