@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-06",
+  "provisional": true,
+  "source": "blocked_missing_sa",
+  "property_id": "557136140",
+  "ga4_sign_up": null,
+  "ga4_generate_post": null,
+  "ga4_purchase": null,
+  "source_notes": "2026-12-08 fresh run: GOOGLE_APPLICATION_CREDENTIALS points to Windows path; SA JSON not on Cloud Agent — GA4 Data API not fetched; yesterday UI handfill discarded"
+}

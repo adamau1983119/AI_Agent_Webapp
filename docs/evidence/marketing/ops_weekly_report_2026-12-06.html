@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alter Ego Ops · Week 2026-11-30 → 2026-12-06</title>
+<style>
+  :root { --ink:#1A1A1A; --muted:#6B6B6B; --orange:#E8590C; --yellow:#E8A400; --bg:#F4F1EC; --panel:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Noto Sans TC", sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .banner { background:#FFF4E0; border-left: 4px solid var(--yellow); padding: 12px 14px; margin-bottom: 12px; }
+  .banner2 { background:#F0F0F0; border-left: 4px solid #888; padding: 10px 14px; margin-bottom: 20px; font-size: 13px; color: var(--muted); }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+  .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .v { font-size: 28px; font-weight: 700; margin-top: 6px; }
+  .u { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  table { width:100%; border-collapse: collapse; background:var(--panel); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+  th { color: var(--muted); font-weight: 600; }
+  .light { color: var(--yellow); font-weight: 700; }
+  footer { margin-top: 24px; font-size: 12px; color: var(--muted); }
+  a { color: var(--orange); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Alter Ego Ops</h1>
+    <p class="sub">Weekly Report · 2026-11-30 → 2026-12-06（HKT）· fresh fetch 2026-12-08 · no yesterday handfill</p>
+    <div class="banner">
+      Mongo＝API · Ads＝API · GA4＝<strong>blocked（缺 SA JSON）</strong> · <strong>未</strong> upsert · 燈號草案
+      <span class="light">YELLOW</span>
+    </div>
+    <div class="banner2">
+      已丟棄昨日 UI 手填。新 <code>.env</code>：Mongo／Google Ads API 成功。
+      <code>GOOGLE_APPLICATION_CREDENTIALS</code> 仍指向 Windows 路徑 → 請上傳硬碟 <code>json/regal-skyline-….json</code> 才能重抓 sessions／事件。
+    </div>
+    <div class="grid">
+      <div class="card"><div class="k">Ads spend</div><div class="v">11.97 <span class="u">HK$</span></div><div class="note">API · clicks 17 · impr 496</div></div>
+      <div class="card"><div class="k">External new users</div><div class="v">5</div><div class="note">Mongo SoT · week</div></div>
+      <div class="card"><div class="k">External total users</div><div class="v">46</div><div class="note">Mongo SoT</div></div>
+      <div class="card"><div class="k">Successful generations</div><div class="v">0</div><div class="note">Mongo compose debit</div></div>
+      <div class="card"><div class="k">Email subscribers</div><div class="v">11</div><div class="note">total · new 1</div></div>
+      <div class="card"><div class="k">GA4 events / traffic</div><div class="v">—</div><div class="note">awaiting SA JSON</div></div>
+    </div>
+    <h2 style="margin:28px 0 10px;font-size:18px;">Detail</h2>
+    <table>
+      <tr><th>Field</th><th>Value</th><th>Source</th></tr>
+      <tr><td>external_new_users</td><td>5</td><td>Mongo API（新 .env）</td></tr>
+      <tr><td>external_total_users</td><td>46</td><td>Mongo API</td></tr>
+      <tr><td>successful_generations</td><td>0</td><td>Mongo API</td></tr>
+      <tr><td>valid_members / active_users_30d</td><td>0 / 0</td><td>Mongo API</td></tr>
+      <tr><td>email_subscribers_total / new</td><td>11 / 1</td><td>Mongo API</td></tr>
+      <tr><td>ads_spend_hkd / clicks / impr</td><td>11.97 / 17 / 496</td><td>Google Ads API（非手填）</td></tr>
+      <tr><td>ga4_sign_up / generate_post / purchase</td><td>— / — / —</td><td>blocked · 無 SA</td></tr>
+      <tr><td>sessions / engaged / device / country</td><td>—</td><td>blocked · 無 SA</td></tr>
+      <tr><td>revenue_usd</td><td>—</td><td>Stripe 未接</td></tr>
+      <tr><td>traffic_light (draft)</td><td>yellow · hold_budget_small</td><td>CEO to confirm</td></tr>
+    </table>
+    <footer>
+      Layout visual:
+      <a href="./ops_weekly_visual_2026-12-06.html">ops_weekly_visual_2026-12-06.html</a>
+      · Markdown: <a href="./2026-11-30_week_report.md">2026-11-30_week_report.md</a>
+    </footer>
+  </div>
+</body>
+</html>

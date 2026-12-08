@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-06",
+  "provisional": true,
+  "source": "blocked_missing_sa",
+  "property_id": "557136140",
+  "totals": {
+    "sessions": null,
+    "engaged_sessions": null,
+    "active_users": null,
+    "new_users": null
+  },
+  "daily": [],
+  "by_medium": [],
+  "by_landing": [],
+  "by_country": [],
+  "by_device": [],
+  "source_notes": "Fresh run discarded yesterday UI handfill; awaiting backend/secrets/ga4-sa.json"
+}
