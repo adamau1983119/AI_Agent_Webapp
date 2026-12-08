@@ -66,3 +66,6 @@ regal-skyline-*-*.json
 # test_*.py
 # test_*.ps1
 
+
+# Physical hard-disk backup packs (local mirror; do not commit)
+Backup/
