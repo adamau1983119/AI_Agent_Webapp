@@ -192,6 +192,15 @@ class TestGetRoleDistribution:
         """測試 Finance 分配總和為 6"""
         distribution = get_role_distribution(Category.FINANCE)
         assert sum(distribution.values()) == 6
+
+    def test_finance_p1_us3_jp2_earnings1_tw_hidden(self):
+        """P1：日額 us3／jp2／earnings1；tw_equity 不進日額但鍵保留"""
+        dist = get_role_distribution(Category.FINANCE)
+        assert dist.get("us_equity_feature") == 3
+        assert dist.get("jp_equity") == 2
+        assert dist.get("earnings_feature") == 1
+        assert "tw_equity" not in dist
+        assert "tw_equity" in FINANCE_ROLES
     
     def test_each_role_has_at_least_1(self):
         """測試每個角色至少分配 1 個"""

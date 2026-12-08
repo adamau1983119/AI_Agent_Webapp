@@ -14,6 +14,8 @@ import PostKitPanel from '@/components/features/PostKitPanel'
 import PostComposerPanel from '@/components/features/PostComposerPanel'
 import TitleImageEditPanel from '@/components/features/TitleImageEditPanel'
 import OneTapPostPanel from '@/components/features/OneTapPostPanel'
+import TopicInspirationPanel from '@/components/features/TopicInspirationPanel'
+import { howtoVideoSrc } from '@/lib/howtoVideo'
 import type { OneTapApplyPack, OneTapSurface } from '@/api/alterEgo'
 import { FEATURED_PHOTO_CAP } from '@/lib/featuredPhotos'
 import type { GenerationSettings } from '@/components/features/ContentGenerationPanel'
@@ -603,28 +605,60 @@ export default function TopicDetail() {
         </button>
       </header>
 
-      {/* 一鍵出 po：對齊手機版（標題下）；桌面拉滿主欄寬度 */}
-      <OneTapPostPanel
+      {/* P4／P5：sticky 教學片＋一鍵（相對 MainLayout main 捲動） */}
+      <div
+        className="sticky top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-[#FAF9F7]/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 space-y-3"
+        data-testid="sticky-topic-howto-onetap"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3 items-start max-w-7xl">
+          <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
+            <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
+            <video
+              key={howtoVideoSrc(language)}
+              className="w-full max-h-[180px] md:max-h-[200px] object-cover"
+              controls
+              playsInline
+              muted
+              loop
+              preload="metadata"
+              data-testid="video-topic-howto"
+              src={howtoVideoSrc(language)}
+              onError={(e) => {
+                ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
+              }}
+            />
+          </div>
+          <OneTapPostPanel
+            topicId={topic.id}
+            topicTitle={
+              displayCopy?.localePending ? topic.title : displayCopy?.title || topic.title
+            }
+            contextSummary={
+              factSummaryText ||
+              topic.summaryFlash ||
+              topic.summary_flash ||
+              topic.description ||
+              ''
+            }
+            language={language}
+            photoUrl={heroImageUrl || ''}
+            domain={topic.category}
+            surface={oneTapSurface}
+            requireAuth={requireAuth}
+            onApplyToAdvanced={handleApplyOneTapAdvanced}
+            onChargedChange={(paid) => {
+              if (paid) setOneTapTitleImageWaived(true)
+            }}
+          />
+        </div>
+      </div>
+
+      {/* P4：靈感 4 塊（下方推薦三卡不變） */}
+      <TopicInspirationPanel
         topicId={topic.id}
-        topicTitle={
-          displayCopy?.localePending ? topic.title : displayCopy?.title || topic.title
-        }
-        contextSummary={
-          factSummaryText ||
-          topic.summaryFlash ||
-          topic.summary_flash ||
-          topic.description ||
-          ''
-        }
         language={language}
-        photoUrl={heroImageUrl || ''}
-        domain={topic.category}
-        surface={oneTapSurface}
-        requireAuth={requireAuth}
-        onApplyToAdvanced={handleApplyOneTapAdvanced}
-        onChargedChange={(paid) => {
-          if (paid) setOneTapTitleImageWaived(true)
-        }}
+        thumbUrl={heroImageUrl || undefined}
+        trendCopyMode={(topic as { trend_copy_mode?: string }).trend_copy_mode}
       />
 
       {/* 2. 上半部：主視覺大圖 ＋ 源文章翻譯內容摘要 */}

@@ -206,6 +206,23 @@ export const topicsAPI = {
     })
   },
 
+  /** P3：按需靈感分析 JSON（不進 Gen po） */
+  editorialAnalysis: async (
+    topicId: string,
+    lang?: string
+  ): Promise<{
+    status: string
+    analysis?: { sections?: Record<string, { title: string; lead: string; bullets: string[] }> }
+    reason?: string
+    language?: string
+  }> => {
+    const qs = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+    return fetchAPI(`/topics/${topicId}/editorial-analysis${qs}`, {
+      method: 'POST',
+      timeout: 120000,
+    })
+  },
+
   /**
    * 按需翻譯源文章報道（GET 詳情仍只 overlay 快取）
    */

@@ -232,10 +232,10 @@ DEFAULT_ROLE_DISTRIBUTION: Dict[Category, Dict[str, int]] = {
         "jp_k_wave": 1,
         "asia_ent_feature": 1,
     },
+    # P1（2026-12-08）：日額 us3／jp2／earnings1；tw_equity 鍵保留於 FINANCE_ROLES，不進日額
     Category.FINANCE: {
-        "us_equity_feature": 2,
+        "us_equity_feature": 3,
         "jp_equity": 2,
-        "tw_equity": 1,
         "earnings_feature": 1,
     },
 }

@@ -157,6 +157,14 @@ class TopicDetailResponse(BaseModel):
     )
     content_locale: Optional[str] = Field(None, description="本次回應 title/description 所屬語言")
     locale_resolved: Optional[bool] = Field(None, description="成套是否已符合請求語言")
+    # P2–P6 optional（舊客戶相容）
+    trend_evidence: Optional[Dict[str, Any]] = Field(None, description="Trends 證據；無則 pending/none")
+    trend_claim_allowed: Optional[bool] = Field(None, description="可否宣稱搜尋上升出卡")
+    trend_copy_mode: Optional[str] = Field(None, description="rising_ok | hold_no_evidence")
+    posting_potential: Optional[Dict[str, Any]] = Field(None, description="Posting Potential 分數")
+    editorial_analysis_i18n: Optional[Dict[str, Any]] = Field(
+        None, description="靈感分析 JSON（按語系）；不進 Gen po"
+    )
 
     model_config = ConfigDict(from_attributes=True)
 

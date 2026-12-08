@@ -421,6 +421,58 @@ async def get_topic_detail(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.post("/{topic_id}/editorial-analysis")
+async def generate_topic_editorial_analysis(
+    request: Request,
+    topic_id: str = Path(..., description="主題 ID"),
+    lang: Optional[str] = Query(None, description="zh-TW | en | ja"),
+    current_user: Optional[dict] = Depends(get_current_user_optional),
+):
+    """
+    P3：按需靈感分析 JSON（DeepSeek）。不寫入 Gen po／article_prompt。
+    有快取則回傳；失敗 HOLD。
+    """
+    language = normalize_language(
+        lang or get_user_language(user=current_user, request=request)
+    )
+    topic = await topic_repo.get_topic_by_id(topic_id)
+    if not topic or topic.get("hidden") is True:
+        raise HTTPException(
+            status_code=404,
+            detail=get_error_message("topic.not_found", language),
+        )
+    cache = topic.get("editorial_analysis_i18n") or {}
+    if isinstance(cache, dict) and isinstance(cache.get(language), dict):
+        cached = cache[language]
+        if cached.get("status") == "ok" and cached.get("analysis"):
+            return {"topic_id": topic_id, "language": language, **cached}
+
+    from app.services.inspiration.editorial_analysis_service import (
+        generate_editorial_analysis,
+    )
+
+    result = await generate_editorial_analysis(
+        title=str(topic.get("title") or ""),
+        summary_flash=str(topic.get("summary_flash") or topic.get("description") or ""),
+        category=str(
+            getattr(topic.get("category"), "value", None) or topic.get("category") or ""
+        ),
+        language=language,
+        trend_evidence=topic.get("trend_evidence"),
+        topic_id=topic_id,
+    )
+    if result.get("status") == "ok":
+        new_cache = dict(cache) if isinstance(cache, dict) else {}
+        new_cache[language] = result
+        try:
+            await topic_repo.update_topic(
+                topic_id, {"editorial_analysis_i18n": new_cache}
+            )
+        except Exception as e:
+            logger.warning("editorial cache write fail %s: %s", topic_id, e)
+    return {"topic_id": topic_id, **result}
+
+
 @router.post("/{topic_id}/translate-display", response_model=TopicTranslateDisplayResponse)
 async def translate_topic_display(
     request: Request,

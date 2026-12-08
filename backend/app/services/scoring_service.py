@@ -80,14 +80,25 @@ class ScoringService:
             self.weights["completeness"] * completeness_score +
             self.weights["relevance"] * relevance_score
         )
+
+        # P1：時尚軟加／降權（不硬擋）
+        from app.services.inspiration.soft_selection import apply_soft_selection
+
+        soft = apply_soft_selection(
+            total_score,
+            article,
+            getattr(category, "value", str(category)),
+        )
         
         return {
-            "score": round(total_score, 4),
+            "score": soft["score"],
             "score_breakdown": {
                 "time": round(time_score, 4),
                 "source": round(source_score, 4),
                 "completeness": round(completeness_score, 4),
                 "relevance": round(relevance_score, 4),
+                "soft_multiplier": soft["soft_multiplier"],
+                "soft_reason": soft["soft_reason"],
             }
         }
     
