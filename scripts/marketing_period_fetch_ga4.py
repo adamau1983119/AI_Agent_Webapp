@@ -20,7 +20,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from marketing_period_lib import SCHEMA_VERSION  # noqa: E402
 
+# Core sheet / assemble keys (unchanged)
 EVENTS = ("sign_up", "generate_post", "purchase")
+# Webpage / attention extras for weekly visual (not Core customer SoT)
+EXTRA_EVENTS = (
+    "welcome_cta_click",
+    "guest_charge_cta_click",
+    "topic_open",
+    "topic_open_again",
+    "one_tap_pack_open",
+    "generate_intent",
+    "share_intent",
+)
 
 
 def _run_report(property_id: str, start: str, end: str) -> dict[str, int]:
@@ -35,10 +46,11 @@ def _run_report(property_id: str, start: str, end: str) -> dict[str, int]:
         date_ranges=[DateRange(start_date=start, end_date=end)],
     )
     resp = client.run_report(req)
+    wanted = set(EVENTS) | set(EXTRA_EVENTS)
     out = {f"ga4_{n}": 0 for n in EVENTS}
     for row in resp.rows:
         name = row.dimension_values[0].value
-        if name in EVENTS:
+        if name in wanted:
             out[f"ga4_{name}"] = int(row.metric_values[0].value or 0)
     return out
 

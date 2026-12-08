@@ -15,7 +15,7 @@
 | 品牌主標 | **Alter Ego Ops**（最大、粗） |
 | 副標 | **Weekly Report** |
 | 區間 | **This Week vs Last Week** · HKT **Mon–Sun** |
-| 頁尾 | `Mongo denominator for customers · GA4 for traffic only`；並標 **Report Schema Version: v1.0**（顯示用，不升 `schema_version`） |
+| 頁尾 | `Mongo denominator for customers · GA4 for traffic only`；並標 **Report Schema Version: v1.2**（顯示用；JSON `schema_version` 仍為 1） |
 | 正式版 | **禁止**留「Sample mock, not live data」 |
 
 ---
@@ -97,6 +97,26 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 | 1 | Valid members | Sheet ← Mongo：外部 ∧ 期間成功生成 ∧ 期間至少 1 筆扣點。≠ GA4 `sign_up` |
 | 2 | Email subscribers | Sheet ← Mongo：`email_subscribers_total`；註 total／new。訂閱者 ≠ 客戶 |
 | 3 | Revenue (Stripe USD) | Stripe USD；無資料顯示 —。HK$ 僅顯示（×7.8），禁 ROI 混幣，不用 `ga4_purchase` |
+
+### 4.1c 第三列（轉換／漏斗 · 網頁調整後必看 · schema v1.1+）
+
+| 順序 | 卡名 | 資料來源 |
+|------|------|----------|
+| 1 | GA4 generate_post（g_post） | `fetch_ga4` · 發文套件成功事件；**必須顯示**；≠ Mongo compose |
+| 2 | Compose success（Mongo） | counts `successful_generations` |
+| 3 | Funnel breakpoint | `funnel_signup_compose` |
+| 4 | `/dashboard` vs `/language` | GA4 traffic landing sessions |
+
+### 4.1d 第四列（Tier A 主題卡注意力 · schema v1.2）
+
+| 順序 | 卡名 | 資料來源 |
+|------|------|----------|
+| 1 | topic_open | Mongo interactions（`fetch_tier_a`；排除員工；含 guest） |
+| 2 | open_again | 同 browse 再開不同卡＋`topic_next` |
+| 3 | open_users | 本期開卡 unique |
+| 4 | return_7d | 本期開卡且前 7 日也曾開卡 |
+
+**不**進 Core 人數卡；與 GA4 `topic_open` 可並列對帳。
 
 ### 4.2 中列圖
 

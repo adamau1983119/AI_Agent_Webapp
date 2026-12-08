@@ -29,8 +29,11 @@
 | successful_generations | **0** | 0 | Mongo |
 | email_subscribers_total／new | **11／1** | 11／4 | Mongo |
 | ga4_sign_up | **3** | 1 | GA4 Data API（≠ 外部新客） |
-| ga4_generate_post | **7** | 5 | GA4 |
+| ga4_generate_post（g_post） | **7** | 5 | GA4（視覺第三列必顯示） |
 | ga4_purchase | **0** | 0 | GA4 |
+| ga4_topic_open／again | **21／12** | 8／5 | GA4（網頁調整後事件） |
+| ga4_guest_charge_cta_click | **2** | 0 | GA4 |
+| Tier A topic_open／again／users／return7d | **80／5／75／2** | （對照週見 `2026-11-23_tier_a.json`） | Mongo interactions |
 | ads_spend_hkd／clicks／impr | **11.97／17／496** | 17.41／18／823 | Ads API |
 | sessions／engaged | **35／13** | 38／9 | GA4 traffic |
 | page_views | **107** | — | GA4 traffic |

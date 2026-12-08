@@ -4,8 +4,10 @@
 Reads (per week, in docs/evidence/marketing/):
   {period_start}_counts.json        Mongo core (人數 SoT)
   {period_start}_ads.json           Ads API spend/clicks/impr
-  {period_start}_ga4.json           GA4 event counts
+  {period_start}_ga4.json           GA4 event counts (sign_up / generate_post / purchase)
   {period_start}_ga4_traffic.json   GA4 traffic breakdowns (this script's sibling fetcher)
+  {period_start}_funnel.json        signup→compose breakpoint (optional)
+  {period_start}_tier_a.json        Mongo topic_open Tier A (optional)
   {period_start}_week_draft.json    traffic_light + decisions
 
   python scripts/marketing_period_render_visual.py \
@@ -14,7 +16,8 @@ Reads (per week, in docs/evidence/marketing/):
       --out docs/evidence/marketing/ops_weekly_visual_2026-11-02.html
 
 No PII. Numbers only. Layout follows docs/marketing_alter_ego_ops_layout_spec.md
-(orange = this week, grey = last week; 6 cards on top; row 2 = valid / email / revenue).
+(orange = this week, grey = last week; top 6; row2 valid/email/revenue;
+ row3 generate_post／compose／funnel／landing; row4 Tier A).
 """
 from __future__ import annotations
 
@@ -43,6 +46,15 @@ def load(name: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def _landing_sessions(landing_rows: list[dict], prefixes: tuple[str, ...]) -> float:
+    total = 0.0
+    for r in landing_rows:
+        path = (r.get("dims") or [""])[0] or ""
+        if any(path == p or path.startswith(p + "?") or path.startswith(p + "/") for p in prefixes):
+            total += float((r.get("metrics") or [0])[0] or 0)
+    return total
+
+
 def week(start: str) -> dict:
     counts = load(f"{start}_counts.json")
     upsert = load(f"{start}_week_upsert.json")
@@ -50,8 +62,11 @@ def week(start: str) -> dict:
     ga4 = load(f"{start}_ga4.json")
     traffic = load(f"{start}_ga4_traffic.json")
     draft = load(f"{start}_week_draft.json")
+    funnel = load(f"{start}_funnel.json")
+    tier_a = load(f"{start}_tier_a.json")
     core = dict(upsert.get("core") or draft.get("core") or {})
     core.update(counts.get("core") or {})
+    landing = traffic.get("by_landing") or []
     return {
         "start": start,
         "end": counts.get("period_end") or traffic.get("period_end") or "",
@@ -59,12 +74,16 @@ def week(start: str) -> dict:
         "ads": ads,
         "ga4": ga4,
         "traffic": traffic,
+        "funnel": funnel,
+        "tier_a": tier_a,
         "totals": traffic.get("totals") or {},
         "daily": traffic.get("daily") or [],
         "medium": traffic.get("by_medium") or [],
-        "landing": traffic.get("by_landing") or [],
+        "landing": landing,
         "country": traffic.get("by_country") or [],
         "device": traffic.get("by_device") or [],
+        "landing_dashboard": _landing_sessions(landing, ("/dashboard",)),
+        "landing_language": _landing_sessions(landing, ("/language",)),
         "light": (core.get("traffic_light") or draft.get("traffic_light") or "—").lower(),
     }
 
@@ -382,6 +401,103 @@ def render(cur: dict, prev: dict) -> str:
         ]
     )
 
+    g_post = c["ga4"].get("ga4_generate_post", 0)
+    g_purchase = c["ga4"].get("ga4_purchase", 0)
+    compose = ct.get("successful_generations", 0)
+    funnel = c.get("funnel") or {}
+    breakpoint = funnel.get("breakpoint") or "—"
+    new_no_compose = funnel.get("funnel", {}).get("new_without_compose")
+    if new_no_compose is None:
+        new_no_compose = funnel.get("new_without_compose")
+    dash = c.get("landing_dashboard", 0)
+    lang = c.get("landing_language", 0)
+    cards3 = "".join(
+        [
+            card(
+                "GA4 generate_post (g_post)",
+                num(g_post),
+                "",
+                g_post,
+                p["ga4"].get("ga4_generate_post", 0),
+                "",
+                "發文套件生成成功事件（網頁主轉換之一；≠ Mongo compose）",
+            ),
+            card(
+                "Compose success (Mongo)",
+                num(compose),
+                "",
+                compose,
+                pt.get("successful_generations", 0),
+                "",
+                "ae_compose｜ae_compose_part 成功扣點；漏斗真值",
+            ),
+            card(
+                "Funnel breakpoint",
+                html.escape(str(breakpoint).replace("_", "→")[:28]),
+                "",
+                None,
+                None,
+                "",
+                f"new without compose {num(new_no_compose)} · GA4 purchase {num(g_purchase)}",
+            ),
+            card(
+                "/dashboard vs /language",
+                f"{num(dash)}/{num(lang)}",
+                "",
+                dash,
+                p.get("landing_dashboard", 0),
+                "",
+                f"本週落地 sessions；上週 dashboard {num(p.get('landing_dashboard', 0))}／language {num(p.get('landing_language', 0))}",
+            ),
+        ]
+    )
+
+    ta, tprev = c.get("tier_a") or {}, p.get("tier_a") or {}
+    ga4_open = c["ga4"].get("ga4_topic_open")
+    ga4_again = c["ga4"].get("ga4_topic_open_again")
+    ga4_guest = c["ga4"].get("ga4_guest_charge_cta_click")
+    ga4_welcome = c["ga4"].get("ga4_welcome_cta_click")
+    cards4 = "".join(
+        [
+            card(
+                "Tier A topic_open",
+                num(ta.get("topic_open")),
+                "",
+                ta.get("topic_open"),
+                tprev.get("topic_open"),
+                "",
+                f"Mongo 開卡 · GA4 topic_open={num(ga4_open)}（可對帳）",
+            ),
+            card(
+                "Tier A open_again",
+                num(ta.get("topic_open_again")),
+                "",
+                ta.get("topic_open_again"),
+                tprev.get("topic_open_again"),
+                "",
+                f"Mongo 再開 · GA4 topic_open_again={num(ga4_again)}",
+            ),
+            card(
+                "Tier A open_users",
+                num(ta.get("topic_open_users")),
+                "",
+                ta.get("topic_open_users"),
+                tprev.get("topic_open_users"),
+                "",
+                "本期開卡 unique browse／user",
+            ),
+            card(
+                "Tier A return_7d",
+                num(ta.get("return_visitor_7d")),
+                "",
+                ta.get("return_visitor_7d"),
+                tprev.get("return_visitor_7d"),
+                "",
+                f"回訪7d · guest_charge_cta={num(ga4_guest)} · welcome_cta={num(ga4_welcome)}",
+            ),
+        ]
+    )
+
     medium_rows = merge_rows(c["medium"], p["medium"], top=4)
     med_map = {r["dims"][0]: r["metrics"][0] for r in c["medium"]}
     cpc = med_map.get("cpc", 0)
@@ -437,7 +553,10 @@ def render(cur: dict, prev: dict) -> str:
   .titles .sub {{ margin:5px 0 0; font-size:13px; font-weight:700; letter-spacing:5px;
                   opacity:.95; text-transform:uppercase; }}
   .titles p {{ margin:6px 0 0; font-size:12.5px; opacity:.9; }}
-  .cards.row2 {{ margin-top:12px; }}
+  .cards.row2, .cards.row3, .cards.row4 {{ margin-top:12px; }}
+  .cards.row3, .cards.row4 {{ grid-template-columns:repeat(4,1fr); }}
+  .section-label {{ margin:16px 0 0; font-size:12px; font-weight:800; color:{MUTED};
+                    letter-spacing:.4px; text-transform:uppercase; }}
   .tilemap {{ width:100%; height:auto; display:block; }}
   .tile-val {{ font-size:15px; font-weight:800; }}
   .tile-name {{ font-size:8.5px; font-weight:600; }}
@@ -532,6 +651,16 @@ def render(cur: dict, prev: dict) -> str:
       {cards2}
     </div>
 
+    <p class="section-label">Conversion · Funnel（網頁調整後必看）</p>
+    <div class="cards row3">
+      {cards3}
+    </div>
+
+    <p class="section-label">Tier A · Topic card attention（Mongo）</p>
+    <div class="cards row4">
+      {cards4}
+    </div>
+
     <div class="grid2">
       <div class="panel">
         <h2>Sessions by Medium <small>GA4 · 條＝本週（橙）／上週（灰）</small></h2>
@@ -566,7 +695,9 @@ def render(cur: dict, prev: dict) -> str:
       <span><b>Email</b>＝訂閱者（≠ 客戶）</span>
       <span><b>Revenue</b>＝Stripe USD（非 ga4_purchase；無則 —；HK$ 僅顯示，禁 ROI 混幣）</span>
       <span><b>Valid members</b>＝外部 ∧ 本期成功生成 ∧ 本期扣點</span>
-      <span><b>Report Schema Version</b>＝v1.0</span>
+      <span><b>g_post</b>＝GA4 generate_post（≠ Mongo compose）</span>
+      <span><b>Tier A</b>＝Mongo topic_open（不進 Core）</span>
+      <span><b>Report Schema Version</b>＝v1.2</span>
       <span>generated {datetime.now().strftime('%Y-%m-%d %H:%M')} HKT</span>
     </footer>
   </div>

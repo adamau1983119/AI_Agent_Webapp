@@ -18,7 +18,10 @@
   .titles .sub { margin:5px 0 0; font-size:13px; font-weight:700; letter-spacing:5px;
                   opacity:.95; text-transform:uppercase; }
   .titles p { margin:6px 0 0; font-size:12.5px; opacity:.9; }
-  .cards.row2 { margin-top:12px; }
+  .cards.row2, .cards.row3, .cards.row4 { margin-top:12px; }
+  .cards.row3, .cards.row4 { grid-template-columns:repeat(4,1fr); }
+  .section-label { margin:16px 0 0; font-size:12px; font-weight:800; color:#6B6B6B;
+                    letter-spacing:.4px; text-transform:uppercase; }
   .tilemap { width:100%; height:auto; display:block; }
   .tile-val { font-size:15px; font-weight:800; }
   .tile-name { font-size:8.5px; font-weight:600; }
@@ -209,6 +212,112 @@
     </div>
     </div>
 
+    <p class="section-label">Conversion · Funnel（網頁調整後必看）</p>
+    <div class="cards row3">
+      
+    <div class="card">
+      <div class="card-head"><span class="card-title">GA4 generate_post (g_post)</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">7<span class="unit"></span></div>
+          <div class="delta up">▲ 40.0%</div>
+          <div class="prev">Last week 5</div>
+        </div>
+        
+      </div>
+      <div class="card-note">發文套件生成成功事件（網頁主轉換之一；≠ Mongo compose）</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Compose success (Mongo)</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">0<span class="unit"></span></div>
+          <div class="delta flat">—</div>
+          <div class="prev">Last week 0</div>
+        </div>
+        
+      </div>
+      <div class="card-note">ae_compose｜ae_compose_part 成功扣點；漏斗真值</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Funnel breakpoint</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">signup→to→first→compose<span class="unit"></span></div>
+          <div class="delta flat">—</div>
+          <div class="prev">Last week —</div>
+        </div>
+        
+      </div>
+      <div class="card-note">new without compose 5 · GA4 purchase 0</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">/dashboard vs /language</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">27/0<span class="unit"></span></div>
+          <div class="delta up">▲ 3.8%</div>
+          <div class="prev">Last week 26</div>
+        </div>
+        
+      </div>
+      <div class="card-note">本週落地 sessions；上週 dashboard 26／language 0</div>
+    </div>
+    </div>
+
+    <p class="section-label">Tier A · Topic card attention（Mongo）</p>
+    <div class="cards row4">
+      
+    <div class="card">
+      <div class="card-head"><span class="card-title">Tier A topic_open</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">80<span class="unit"></span></div>
+          <div class="delta down">▼ 17.5%</div>
+          <div class="prev">Last week 97</div>
+        </div>
+        
+      </div>
+      <div class="card-note">Mongo 開卡 · GA4 topic_open=21（可對帳）</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Tier A open_again</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">5<span class="unit"></span></div>
+          <div class="delta down">▼ 28.6%</div>
+          <div class="prev">Last week 7</div>
+        </div>
+        
+      </div>
+      <div class="card-note">Mongo 再開 · GA4 topic_open_again=12</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Tier A open_users</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">75<span class="unit"></span></div>
+          <div class="delta up">▲ 63.0%</div>
+          <div class="prev">Last week 46</div>
+        </div>
+        
+      </div>
+      <div class="card-note">本期開卡 unique browse／user</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Tier A return_7d</span></div>
+      <div class="card-body">
+        <div>
+          <div class="value">2<span class="unit"></span></div>
+          <div class="delta up">new</div>
+          <div class="prev">Last week 0</div>
+        </div>
+        
+      </div>
+      <div class="card-note">回訪7d · guest_charge_cta=2 · welcome_cta=—</div>
+    </div>
+    </div>
+
     <div class="grid2">
       <div class="panel">
         <h2>Sessions by Medium <small>GA4 · 條＝本週（橙）／上週（灰）</small></h2>
@@ -378,8 +487,10 @@
       <span><b>Email</b>＝訂閱者（≠ 客戶）</span>
       <span><b>Revenue</b>＝Stripe USD（非 ga4_purchase；無則 —；HK$ 僅顯示，禁 ROI 混幣）</span>
       <span><b>Valid members</b>＝外部 ∧ 本期成功生成 ∧ 本期扣點</span>
-      <span><b>Report Schema Version</b>＝v1.0</span>
-      <span>generated 2026-12-08 01:38 HKT</span>
+      <span><b>g_post</b>＝GA4 generate_post（≠ Mongo compose）</span>
+      <span><b>Tier A</b>＝Mongo topic_open（不進 Core）</span>
+      <span><b>Report Schema Version</b>＝v1.2</span>
+      <span>generated 2026-12-08 02:05 HKT</span>
     </footer>
   </div>
 </div>

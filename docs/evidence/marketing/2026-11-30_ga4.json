@@ -8,5 +8,8 @@
   "ga4_sign_up": 3,
   "ga4_generate_post": 7,
   "ga4_purchase": 0,
+  "ga4_topic_open": 21,
+  "ga4_topic_open_again": 12,
+  "ga4_guest_charge_cta_click": 2,
   "source_notes": "eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script"
 }
