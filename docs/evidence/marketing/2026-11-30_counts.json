@@ -16,6 +16,17 @@
     "email_subscribers_total": null,
     "email_subscribers_new": null
   },
-  "source_notes": "Mongo counts SKIPPED this week (auth failed / CEO chose N/A); people SoT unavailable",
-  "handfill_hints": ["ads_spend_hkd", "ads_clicks", "ads_impr", "ga4_sign_up", "ga4_generate_post", "ga4_purchase", "revenue_usd", "founder_noise", "provisional", "traffic_light"]
+  "source_notes": "Mongo counts SKIPPED (auth failed 2026-12-07 + retest 2026-12-08 HDD-return; Cloud Agent no HDD mount / no valid MONGODB_URL); people SoT unavailable",
+  "handfill_hints": [
+    "ads_spend_hkd",
+    "ads_clicks",
+    "ads_impr",
+    "ga4_sign_up",
+    "ga4_generate_post",
+    "ga4_purchase",
+    "revenue_usd",
+    "founder_noise",
+    "provisional",
+    "traffic_light"
+  ]
 }
