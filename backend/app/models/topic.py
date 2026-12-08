@@ -101,5 +101,13 @@ class Topic(BaseModel):
         default=None, description="來源國別（ISO 簡碼；PF-M metadata 伏筆）"
     )
     is_trend_alert: bool = Field(default=False, description="趨勢警報標記（v7.1 伏筆；MVP 不跑 job）")
+    # P2–P6 optional
+    trend_evidence: Optional[Dict[str, Any]] = Field(None, description="Trends 證據結構")
+    trend_claim_allowed: Optional[bool] = Field(None, description="可否宣稱搜尋上升")
+    trend_copy_mode: Optional[str] = Field(None, description="rising_ok | hold_no_evidence")
+    posting_potential: Optional[Dict[str, Any]] = Field(None, description="Posting Potential")
+    editorial_analysis_i18n: Optional[Dict[str, Any]] = Field(
+        None, description="靈感分析 JSON by lang；不進 Gen po"
+    )
 
     model_config = ConfigDict(use_enum_values=True)

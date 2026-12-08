@@ -40,6 +40,10 @@ export function convertTopic(apiTopic: any): Topic {
       apiTopic.title_script_mismatch ?? apiTopic.titleScriptMismatch,
     contentLocale: apiTopic.content_locale || apiTopic.contentLocale,
     localeResolved: apiTopic.locale_resolved ?? apiTopic.localeResolved,
+    trendEvidence: apiTopic.trend_evidence ?? apiTopic.trendEvidence ?? null,
+    trend_evidence: apiTopic.trend_evidence ?? apiTopic.trendEvidence ?? null,
+    trendCopyMode: apiTopic.trend_copy_mode ?? apiTopic.trendCopyMode ?? null,
+    trend_copy_mode: apiTopic.trend_copy_mode ?? apiTopic.trendCopyMode ?? null,
   }
 }
 
@@ -203,6 +207,23 @@ export const topicsAPI = {
     return fetchAPI<TopicTranslateDisplayResult>(`/topics/${topicId}/translate-display`, {
       method: 'POST',
       body: JSON.stringify(body),
+    })
+  },
+
+  /** P3：按需靈感分析 JSON（不進 Gen po） */
+  editorialAnalysis: async (
+    topicId: string,
+    lang?: string
+  ): Promise<{
+    status: string
+    analysis?: { sections?: Record<string, { title: string; lead: string; bullets: string[] }> }
+    reason?: string
+    language?: string
+  }> => {
+    const qs = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+    return fetchAPI(`/topics/${topicId}/editorial-analysis${qs}`, {
+      method: 'POST',
+      timeout: 120000,
     })
   },
 

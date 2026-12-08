@@ -51,6 +51,11 @@ export interface Topic {
   content_locale?: string
   localeResolved?: boolean
   locale_resolved?: boolean
+  /** 新管線標記：有值＝今晚起新產卡（可顯示靈感區） */
+  trendEvidence?: Record<string, unknown> | null
+  trend_evidence?: Record<string, unknown> | null
+  trendCopyMode?: string | null
+  trend_copy_mode?: string | null
 }
 
 // 內容類型
