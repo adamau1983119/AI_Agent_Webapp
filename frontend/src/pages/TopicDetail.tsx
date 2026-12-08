@@ -615,13 +615,15 @@ export default function TopicDetail() {
             <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
             <video
               key={howtoVideoSrc(language)}
-              className="w-full max-h-[180px] md:max-h-[200px] object-cover"
+              className="w-full max-h-[180px] md:max-h-[200px] object-cover pointer-events-none"
               autoPlay
               muted
               loop
               playsInline
               preload="auto"
-              controls
+              disablePictureInPicture
+              disableRemotePlayback
+              controlsList="nodownload nofullscreen noremoteplayback"
               data-testid="video-topic-howto"
               src={howtoVideoSrc(language)}
               onCanPlay={(e) => {
