@@ -50,13 +50,11 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i 'x-robot
 ## 本機 hard disk 物理 Backup 路徑（CEO 指定 · 已核對）
 
 ```text
-F:\Adam 2026\My project\AI_Agent_Webapp\backup 20261208\
-```
-
-整包（已在該資料夾）：
-
-```text
 F:\Adam 2026\My project\AI_Agent_Webapp\backup 20261208\2026-12-08_AlterEgo_PHYSICAL_Backup.tar.gz
 ```
 
-解壓後應見 `2026-12-08_AlterEgo_PHYSICAL/`（含 01_freeze～06_meta）。
+### 政策（2026-12-08 鎖定）
+
+- **一份即可**：上述 tar＝P0 當日物理防衛快照；**不必**、**不要**每次文件小改就覆寫 hard disk。  
+- 日常還原／對照以 **Git** 為準：`docs/evidence/freeze/2026-12-08_pre_inspiration/`、tag `freeze/pre-topic-inspiration-2026-12-08-pack`、PR #161。  
+- 僅在 CEO **明示**再拍全新基線（例如大改產卡後另開 `backup YYYYMMDD`）才新增第二份；**禁止**助手主動要求覆寫既有 Backup。
