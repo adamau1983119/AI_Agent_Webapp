@@ -13,9 +13,9 @@
     "successful_generations": 0,
     "email_subscribers_total": 11,
     "email_subscribers_new": 1,
-    "ga4_sign_up": 3,
-    "ga4_generate_post": 7,
-    "ga4_purchase": 0,
+    "ga4_sign_up": null,
+    "ga4_generate_post": null,
+    "ga4_purchase": null,
     "ads_spend_hkd": 11.97,
     "ads_clicks": 17,
     "ads_impr": 496,
@@ -25,14 +25,14 @@
   "focus": {
     "theme": "hygiene",
     "metrics": {},
-    "notes": "2026-12-08 HDD .env uploaded; Mongo SoT filled; GA4 SA Windows path not on VM"
+    "notes": "Discarded yesterday handfill; Ads source=google_ads_api"
   },
   "segments": {},
-  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; GA4 UI Events report handfill (no SA JSON on Cloud Agent); sign_up=3 generate_post=7 purchase absent→0; ≠ Mongo external customers; HKT week 2026-11-30..2026-12-06; Ads handfill from console; API pending Developer Token / Basic Access",
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; 2026-12-08 fresh run: GOOGLE_APPLICATION_CREDENTIALS points to Windows path; SA JSON not on Cloud Agent — GA4 Data API not fetched; yesterday UI handfill discarded; Ads API metrics.cost_micros/1e6 as HKD; HKT week as segments.date",
   "traffic_light": "yellow",
   "decision": {
     "traffic_light": "yellow",
     "recommended_action": "hold_budget_small",
-    "focus_note": "Mongo counts OK after HDD .env; GA4 still UI handfill (no SA on VM); Ads handfill — do not production upsert until CEO confirms"
+    "focus_note": "Fresh 2026-12-08: Mongo+Ads API OK; GA4 blocked (no SA). Do not upsert until GA4 API or CEO accepts provisional."
   }
 }

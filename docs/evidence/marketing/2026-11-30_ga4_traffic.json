@@ -2,28 +2,19 @@
   "schema_version": 1,
   "period_start": "2026-11-30",
   "period_end": "2026-12-06",
-  "provisional": false,
-  "source": "ga4_ui_handfill",
+  "provisional": true,
+  "source": "blocked_missing_sa",
   "property_id": "557136140",
   "totals": {
-    "sessions": 30.0,
+    "sessions": null,
     "engaged_sessions": null,
-    "total_users": 33.0,
-    "page_views": null
+    "active_users": null,
+    "new_users": null
   },
   "daily": [],
-  "by_medium": [
-    {"dims": ["(none)"], "metrics": [16.0]},
-    {"dims": ["referral"], "metrics": [14.0]}
-  ],
-  "by_landing": [
-    {"dims": ["/ (Alter-ego)"], "metrics": [16.0]},
-    {"dims": ["other"], "metrics": [14.0]}
-  ],
-  "by_country": [
-    {"dims": ["Hong Kong"], "metrics": [2.0]},
-    {"dims": ["Other / mixed cities"], "metrics": [28.0]}
-  ],
+  "by_medium": [],
+  "by_landing": [],
+  "by_country": [],
   "by_device": [],
-  "source_notes": "UI handfill from GA4 Reports snapshot 2026-11-30..12-06; sessions≈sum of session source/medium rows (16+3+3+3+2+2+1); total_users=active_users 33; engaged/page_views unknown"
+  "source_notes": "Fresh run discarded yesterday UI handfill; awaiting backend/secrets/ga4-sa.json"
 }

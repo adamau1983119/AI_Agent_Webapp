@@ -1,6 +1,6 @@
 # Alter Ego 行銷週報 · 2026-11-30～12-06（HKT）
 
-> 產出：2026-12-07 半套起稿；**2026-12-08（二）HDD `.env` 上傳後補齊 Mongo** · Cloud Agent · **暫不 production upsert**
+> **2026-12-08（二）fresh fetch**：新硬碟 `.env`；**丟棄昨日手填** · **暫不 production upsert**
 
 ## 1. 週窗
 
@@ -10,54 +10,54 @@
 | period-end | 2026-12-06（日） |
 | Property | Alter Ego Web `557136140` |
 
-## 2. Ads（手填 · 已定稿）
+## 2. Ads（Google Ads API · 新抓）
 
 | 指標 | 值 |
 |------|-----|
 | 費用 HKD | **11.97** |
 | 點擊 | **17** |
 | 曝光 | **496** |
-| 來源 | Google Ads UI · `ads_handfill` |
+| 來源 | `google_ads_api`（非手填） |
 
 證據：[`2026-11-30_ads.json`](./2026-11-30_ads.json)
 
-## 3. GA4 事件（UI 手填 · 本 VM 無 SA）
+## 3. GA4（blocked）
 
-| 事件 | 計數 |
-|------|------|
-| `sign_up` | **3** |
-| `generate_post` | **7** |
-| `purchase` | **0**（列表無此事件） |
+| 項 | 狀態 |
+|----|------|
+| 事件／流量 | **未抓** |
+| 原因 | `.env` 的 `GOOGLE_APPLICATION_CREDENTIALS` 指向 Windows `F:\...\json\regal-skyline-….json`；本 VM 無該檔 |
+| 昨日 UI 手填 | **已丟棄** |
 
-同週 UI 快照（非人數 SoT）：活躍使用者 **33**／新使用者 **31**／事件總數 **316**／sessions 約 **30**。
+上傳 SA → `backend/secrets/ga4-sa.json` 後可重跑 `fetch_ga4`／`fetch_ga4_traffic`。
 
-證據：[`2026-11-30_ga4.json`](./2026-11-30_ga4.json)、[`2026-11-30_ga4_traffic.json`](./2026-11-30_ga4_traffic.json)
+## 4. Mongo 人數（SoT · 新抓）
 
-## 4. Mongo 人數（SoT · 2026-12-08 已取）
-
-| 欄位 | 值 |
-|------|-----|
-| external_new_users | **5** |
-| external_total_users | **46** |
-| successful_generations | **0** |
-| valid_members | **0** |
-| active_users_30d | **0** |
-| email_subscribers_total / new | **11** / **1** |
+| 欄位 | 本週 | 上週（11-23～29） |
+|------|------|-------------------|
+| external_new_users | **5** | 32 |
+| external_total_users | **46** | 46 |
+| successful_generations | **0** | 0 |
+| valid_members | **0** | 0 |
+| active_users_30d | **0** | 1 |
+| email_subscribers_total / new | **11** / **1** | 11 / 4 |
 
 證據：[`2026-11-30_counts.json`](./2026-11-30_counts.json)
 
 ## 5. 燈號建議（草案）
 
-- 建議：**yellow**
-- 動作建議：`hold_budget_small`
-- GA4 仍手填 → `provisional=true`；**未** production upsert
+- 建議：**yellow**／`hold_budget_small`
+- GA4 blocked → `provisional=true`；**未** upsert
 
 ## 6. HTML
 
 - 摘要：[`ops_weekly_report_2026-12-06.html`](./ops_weekly_report_2026-12-06.html)
 - 視覺：[`ops_weekly_visual_2026-12-06.html`](./ops_weekly_visual_2026-12-06.html)
 
-## 7. 對照
+## 為什麼很多格是 —？
 
-- 下一完整週：2026-12-07～12-13（下週一）。
-- 若要 GA4 Data API：再上傳硬碟 `json/regal-skyline-…json` → `backend/secrets/ga4-sa.json`。
+| 空白欄 | 原因 |
+|--------|------|
+| GA4 事件／sessions／落地／國家／裝置 | 缺 SA JSON |
+| revenue_usd | 本環境無 Stripe 鍵 |
+| successful_generations＝0 | 不是缺資料，是 Mongo 本週實為 0 |

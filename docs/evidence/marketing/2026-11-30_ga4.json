@@ -2,17 +2,11 @@
   "schema_version": 1,
   "period_start": "2026-11-30",
   "period_end": "2026-12-06",
-  "provisional": false,
-  "source": "ga4_ui_handfill",
+  "provisional": true,
+  "source": "blocked_missing_sa",
   "property_id": "557136140",
-  "ga4_sign_up": 3,
-  "ga4_generate_post": 7,
-  "ga4_purchase": 0,
-  "ui_snapshot": {
-    "active_users": 33,
-    "new_users": 31,
-    "event_count_total": 316,
-    "avg_engagement_seconds": 49
-  },
-  "source_notes": "GA4 UI Events report handfill (no SA JSON on Cloud Agent); sign_up=3 generate_post=7 purchase absent→0; ≠ Mongo external customers; HKT week 2026-11-30..2026-12-06"
+  "ga4_sign_up": null,
+  "ga4_generate_post": null,
+  "ga4_purchase": null,
+  "source_notes": "2026-12-08 fresh run: GOOGLE_APPLICATION_CREDENTIALS points to Windows path; SA JSON not on Cloud Agent — GA4 Data API not fetched; yesterday UI handfill discarded"
 }
