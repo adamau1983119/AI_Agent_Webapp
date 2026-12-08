@@ -502,6 +502,15 @@ class TopicCollector:
                     }
                     
                     score_result = self.scoring_service.compute_score(article_data, category)
+
+                    from app.services.inspiration.trend_evidence import fetch_trend_evidence
+                    from app.services.inspiration.trend_gate import apply_trend_gate
+                    from app.services.inspiration.soft_selection import posting_potential_stub
+
+                    trend_ev = await fetch_trend_evidence(
+                        title=translated_title or title,
+                        category=category.value,
+                    )
                     
                     from app.services.summarization.summary_flash_service import generate_summary_flash
                     from app.services.automation.topic_post_scan import (
@@ -562,6 +571,11 @@ class TopicCollector:
                         "display_language": display_language,
                         "original_title": title,
                     }
+                    apply_trend_gate(topic, trend_ev)
+                    topic["posting_potential"] = posting_potential_stub(
+                        score_result["score"],
+                        has_trend_evidence=bool(topic.get("trend_claim_allowed")),
+                    )
                     stamp_scan_on_topic(topic, scan)
                     from app.utils.topic_pipeline import stamp_pipeline_fields
                     stamp_pipeline_fields(topic)

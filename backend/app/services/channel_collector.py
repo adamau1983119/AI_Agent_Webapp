@@ -423,6 +423,20 @@ class ChannelCollector:
                     "updated_at": now,
                     "created_at": now,
                 }
+                # P2／P6：MC 同輪 Trend Gate（無證據不宣稱上升）
+                from app.services.inspiration.trend_evidence import fetch_trend_evidence
+                from app.services.inspiration.trend_gate import apply_trend_gate
+                from app.services.inspiration.soft_selection import posting_potential_stub
+
+                trend_ev = await fetch_trend_evidence(
+                    title=title or original_title,
+                    category=str(mapped_category),
+                )
+                apply_trend_gate(topic_doc, trend_ev)
+                topic_doc["posting_potential"] = posting_potential_stub(
+                    0.5,
+                    has_trend_evidence=bool(topic_doc.get("trend_claim_allowed")),
+                )
                 stamp_scan_on_topic(topic_doc, scan)
                 docs.append(topic_doc)
             except Exception as e:
