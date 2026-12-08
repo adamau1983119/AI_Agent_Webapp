@@ -7,115 +7,60 @@
 
 ---
 
-## 0. 先前討論「需要改正」總表（防漏清單）
+## 0. 先前討論「需要改正」總表（防漏清單 · 2026-12-08 全量）
 
-> 本節＝對話以來所有已拍板／需改正項的**單一 SorT**。之後改碼或寫文件，**必須先對完本表**，禁止只做最新一句。
+> **單一 SoT**：改碼／寫文件／做樣品前**必須整表對完**。執行 SoT 另見 [`2026-12-08_topic_card_inspiration_phasing_checklist_python.md`](./2026-12-08_topic_card_inspiration_phasing_checklist_python.md)。
 
-### 0.1 口徑與數據（必改認知）
+### A. 口徑與產品命題
 
-1. **外部 compose＝0 ≠ compose 流程壞掉**  
-   - Mongo：`ae_compose=7` 全是 staff（`adamau1983119@gmail.com`）；**external=0**。  
-   - GA4 `generate_post=7` 同屬內部測試，**不可**當客戶採用。  
-   - **真問題**：為何外部訪客**不想**產生貼文（inspiration），不是登入／註冊／點數／compose bug。
+1. **外部 compose＝0 ≠ compose 壞掉** — staff 測了 7 次；真問題是外部**不想發**（inspiration）。  
+2. **逛卡 OK、可發性不足** — open 有、open_again／compose 弱。  
+3. **日本訊號** — 選品跟美＋日，勿主推台港工業敘事。  
+4. **命題** — What should I post today?（Curator），不是 Yahoo News。  
+5. **Board 同意選題為主**；不同意 Controversy 20% 與「14 天完全零 UI」— 改 Tension10＋BrandSafe10；允許最小靈感層。
 
-2. **逛卡已成立、專門度不足**  
-   - 落地 `/dashboard` 高；Tier A open_users↑；但 open_again 仍弱。  
-   - Select shop 五頻道後「願意進店」不是主阻塞；**題材專門／可發性**才是。
+### B. 選題／搜尋
 
-3. **日本市場訊號真實**  
-   - 週報 country Japan 居首；財經／選品應跟美＋日，**不是**台港工業敘事當主推。
+6. **勿整條 crawler 重寫**；加輕量 **Trend Gate**。  
+7. **％＝真實搜尋熱度**（Trends）；與「討論切角％」分欄；禁 LLM 假搜尋率。  
+8. **禁假專業** — 無 evidence 不得寫「因 SUBU 搜尋上升出卡」。  
+9. **Posting Potential 分數** — 40／20／20／10／10。  
+10. **財經** — us3／jp2／earnings1；**藏 tw**（不刪鍵）；Tesla 級事件鏈、禁喊單。  
+11. **時尚** — 少王室／時裝週；多 K-Beauty／可示範；要 Trend 證據。  
+12. **亞娛** — 可推；爭議過 BrandSafe／總編 HOLD。
 
-4. **產品命題改正**  
-   - 舊：What happened today?（資訊發現／像 Yahoo News）  
-   - 新：What should I post today?（**Creator Topic Curator**／內容靈感）  
-   - 成功＝「看到卡就想創作」，不是「用戶讀了主題」。
+### C. 分析品質／詳情 UI
 
-### 0.2 選題／搜尋邏輯（必改方向）
+13. **品牌優先** — 類比＋不像誰＋成熟度；禁接龍。  
+14. **Tesla 級評價** — 因果／取捨／風險；禁形容詞牆。  
+15. **靈感＝4 部份** — ①品牌 ②搜尋／為何給卡 ③觀眾 ④觀點。  
+16. **文案結構** — 每部份＝**標題＋一句導語＋3～5 專業列點**；禁半段半點含糊體。  
+17. **圖文並陳** — 左縮圖＋右導語／列點；圖用題卡既有圖。  
+18. **sticky 凍結** — 教學 video＋一鍵出 post 置頂；往下捲仍見。  
+19. **一鍵語意凍結** — 扣點／OneTap 功能不改，只改置頂可見性。  
+20. **下方內容不變** — 尤指**相關／推薦文章**三卡不刪不重排。  
+21. **字體色** — 底 `#FAF9F7`；Cormorant 標題；Montserrat 內文；primary `#6366F1`；一鍵 purple→indigo。  
+22. **RWD** — 375 直向堆疊 sticky；平板偏直向；桌面兩欄；sticky 對 MainLayout `main`；測 375／768／1024。
 
-5. **不要先整條 crawler 重寫**；要加 **Trend Gate（輕量）**  
-   - 現況＝RSS 角色配額 → 閘門 → `summary_flash`。  
-   - 若對外說「因搜尋上升才出卡」，選卡層**必須**有真實搜尋證據；否則禁止該文案。
+### D. 教學片
 
-6. **Percentage＝真實搜尋熱度，不是 LLM 意圖 mix**  
-   - 正確：Google Trends／Rising（相對 search interest；分 geo）。  
-   - 錯誤：AI 估「聯名 40%／科普 25%」卻標成「搜尋率」。  
-   - **兩欄分開**：① 搜尋熱度％（有 evidence 才顯示）② 討論切角結構％（編輯用）。
+23. **片＝One-tap how-to**（非策略簡報）；弧線 sign-in→一鍵→Download。  
+24. **語系** — `zh-TW`＋`en` 先共用 `CN AND ENG.MP4`；繁中後補；`ja`＝`JP.MP4`。
 
-7. **禁止假專業**  
-   - 未接 Trends／GSC 前，**不得**寫「SUBU 搜尋上升所以給這張卡」。  
-   - 無證據 → `evidence: none`／HOLD 分析層或只顯示 RSS 摘要。
+### E. 雙管線／後台 AI
 
-8. **Posting Potential 取代 News Importance**（選卡主軸）  
-   - 建議權重：**Posting 40%／Discussion 20%／SearchInterest 20%／Tension 10%／BrandSafe 10%**。  
-   - Board 原案 Controversy 20% **過險** → 已下修並加安全閘（見 §3）。
+25. **公眾卡＋我的頻道卡同輪盤點** — TopicCollector 與 channel_collector／同一 TopicDetail。  
+26. **多代理** — Trend→Brand→頻道路由專家→Creator Angle→Adversarial→Editor（非五 agent 空跑）。  
+27. **DeepSeek** — 另開分析服務；**JSON schema**（title／lead／bullets）；Verifier；失敗 HOLD；**Gen po 只吃 summary_flash**（規則 19）。
 
-9. **財經選品改正**  
-   - 日額仍 6：定案 **`us_equity_feature: 3`／`jp_equity: 2`／`earnings_feature: 1`**。  
-   - **`tw_equity` 不刪鍵、移出日額**（加／藏鐵律）。  
-   - 少 MLCC／工業報告／台鏈電力主推；多零售投資者可討論事件（Nvidia／美股人物等），但要 **Tesla 級事件鏈**，禁喊單體。
+### F. 寫碼前紀律
 
-10. **時尚選品改正**  
-    - 少：時裝週、王室聖誕卡、純街拍「好看不能發」。  
-    - 多：K-Beauty、病毒美容、可開箱／可示範趨勢；仍要 Trend 證據。
-
-11. **亞洲娛樂**  
-    - 最有 posting／討論潛力；可保留，但爭議題必須過 **BrandSafe／總編 HOLD**（誹謗／粉絲戰）。
-
-### 0.3 分析品質（必改呈現）
-
-12. **品牌優先，禁 AI 接龍**  
-    - 每卡先答「這是誰？」；陌生品牌給 **類比＋為何不像**（例：SUBU ≠ Nike；≈ UGG／冬日 Crocs）。  
-    - 成熟度：`legacy`／`mainstream`／`up-and-coming`／`niche-cult`／`comeback`。
-
-13. **全卡對齊 Tesla 級「專業評價感」**  
-    - 每卡必有：為何現在是題、品牌識字、搜尋證據欄、≥3 條因果／取捨／風險觀點、反對者可攻擊點。  
-    - 禁止只堆形容詞或關鍵字清單。
-
-14. **詳情「編輯觀點層」**（草圖）  
-    - 區塊：為何給這張卡（大數據／SEO 敘事須有證據）／可吸引觀眾／可延伸討論與觀點／圖片／Gen 文。  
-    - 頂列：一鍵發文｜使用 Video（zh／en／ja 循環）｜sign-in 可免費試 Gen po。  
-    - 遵守規則 19：事實錨定 `summary_flash`；**不污染** Gen po 風格 prompt。
-
-15. **教學循環影片**  
-    - 中／英／日；不斷循環；目標＝吸引嘗試 Gen po（sign-in 試用）。  
-    - 排在選題＋最小靈感層之後（非整站大改 UI）。
-
-### 0.4 多代理編審（必改管線設計）
-
-16. **不是五個頻道 agent 對每卡空跑**；定案職能：  
-    - Trend Signal（真搜尋）  
-    - Brand／Entity（類比）  
-    - Channel Specialist ×5（**按 category 路由 1 個**）  
-    - Creator Angle（可發鉤）  
-    - Adversarial Verifier（質疑數據／主張）  
-    - Chief Editor（出刊閘）  
-    - Human exception（高風險抽查）
-
-17. **反對者＋總編不可省**  
-    - 反對者預設「說服我這是假的」；無 citation 的搜尋％刪除或降級。  
-    - 總編 rubric 不過 → 分析區塊不亮（卡面可留 RSS）。
-
-### 0.5 近兩週紀律與分期（必改節奏）
-
-18. **近兩週主攻 Topic Quality／Selection／Creator Motivation**  
-    - 不做：大改 onboarding、亂加功能、加 Ads 預算、改 Core KPI 定義。  
-    - **修正 Board「14 天完全零 UI」**：允許詳情 **最小靈感層**（非大改版）。
-
-19. **分期（文件閘門 → 改碼）**  
-    - P0 本 MD（✅ 本檔）  
-    - P1 財經／時尚選品權重（yaml／feed_roles；藏 tw；降王室／工業主推）  
-    - P2 Trend evidence 接線（先讀、可 HOLD）  
-    - P3 Posting Potential 分數＋多代理編審  
-    - P3b 詳情最小靈感層＋i18n  
-    - P4 教學片＋量測事件  
-    - P5 Trend Gate 權重寫入 collector 選卡  
-
-20. **量測仍走既有漏斗**  
-    - `topic_open → generate_intent／g_post → external compose`；  
-    - 不另發明 vanity「inspiration score」當唯一成功。
-
-21. **文件同步**  
-    - 工作記錄＋架構表 v8 鏈本 MD；**無獨立後台規格表（N/A）**。
+28. **P0 先凍結** — yaml／roles／robots／health 入 Git（不含 `.env`／個資）；可選 Mongo 去個資另開。  
+29. **GSC／robots 全程零動**。  
+30. **README 門禁** — 規則 8／13／17／19；i18n 三語；testid；原子化一 Phase 一事；Python checklist 必跑。  
+31. **量測** — `topic_open → intent／g_post → external compose`；不另發明 vanity score。  
+32. **不做** — 加 Ads、改 Core、新建後台規格表（N/A）、開 `generate_content=true`。  
+33. **分期對齊 Phasing 檔** — P0 凍結／GSC → P1 選品 → P2 Trends → P3 DeepSeek 多代理 → P4 詳情 sticky＋靈感 UI／i18n／RWD → P5 教學片掛載 → P6 Trend Gate 入選卡。
 
 ---
 
@@ -241,13 +186,18 @@ RSS 角色配額
 
 ---
 
-## 7. 下一步（改碼前）
+## 7. 下一步（改碼前 · 對齊 Phasing P0–P6）
 
-1. CEO 確認 §0 改正總表與評分權重。  
-2. P1：yaml／`feed_roles` 財經日額 us3／jp2／earnings1（藏 tw）。  
-3. P2：Trends／Rising 證據讀取設計（失敗則 HOLD）。  
-4. 再進 P3 多代理＋最小靈感層。
+1. **P0（進行中／先 Git）**：凍結 yaml／roles／robots／health → `docs/evidence/freeze/2026-12-08_pre_inspiration/`；GSC 零動；寫碼前閘門全勾。  
+2. **P1**：yaml／`feed_roles` 財經 us3／jp2／earnings1（藏 tw）；時尚降不可發；MC 同輪盤點。  
+3. **P2**：Trend evidence schema；無證據 HOLD。  
+4. **P3**：DeepSeek JSON 分析＋Posting Potential＋Verifier（雙管線）。  
+5. **P4**：TopicDetail sticky＋靈感 4 塊圖文列點＋RWD／i18n（下方推薦不變）。  
+6. **P5**：教學片掛載（zh-TW／en＝CN+ENG；ja＝JP）。  
+7. **P6**：Trend Gate 入選卡。
+
+執行 SoT：[`2026-12-08_topic_card_inspiration_phasing_checklist_python.md`](./2026-12-08_topic_card_inspiration_phasing_checklist_python.md)。
 
 ---
 
-*最後更新：2026-12-08 · 彙整對話改正清單＋Board 差分＋五卡示範＋多代理定案*
+*最後更新：2026-12-08 · §0 改正 1–33＋P0 凍結啟動＋Board／五卡／多代理定案*
