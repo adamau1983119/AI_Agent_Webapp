@@ -132,8 +132,25 @@ def sparkline(points: list[float], w: int = 132, h: int = 34) -> str:
     )
 
 
+def compare_strip(cur, prev) -> str:
+    """Orange=this week / grey=last week mini bars under each numeric card."""
+    try:
+        c, p = float(cur), float(prev)
+    except (TypeError, ValueError):
+        return ""
+    peak = max(c, p, 1.0)
+    return (
+        f'<div class="cmp" title="orange=this week · grey=last week">'
+        f'<span class="cmp-row"><i class="cmp-cur" style="width:{c / peak * 100:.1f}%"></i>'
+        f'<b class="cmp-lab this">this {num(c)}</b></span>'
+        f'<span class="cmp-row"><i class="cmp-prev" style="width:{p / peak * 100:.1f}%"></i>'
+        f'<b class="cmp-lab last">last {num(p)}</b></span></div>'
+    )
+
+
 def card(title: str, value: str, unit: str, cur, prev, spark: str, note: str) -> str:
     text, cls = delta(cur, prev)
+    strip = compare_strip(cur, prev)
     return f"""
     <div class="card">
       <div class="card-head"><span class="card-title">{html.escape(title)}</span></div>
@@ -141,10 +158,11 @@ def card(title: str, value: str, unit: str, cur, prev, spark: str, note: str) ->
         <div>
           <div class="value">{value}<span class="unit">{unit}</span></div>
           <div class="delta {cls}">{text}</div>
-          <div class="prev">Last week {num(prev)}</div>
+          <div class="prev">Last week (grey) {num(prev)}</div>
         </div>
         {spark}
       </div>
+      {strip}
       <div class="card-note">{html.escape(note)}</div>
     </div>"""
 
@@ -405,12 +423,19 @@ def render(cur: dict, prev: dict) -> str:
     g_purchase = c["ga4"].get("ga4_purchase", 0)
     compose = ct.get("successful_generations", 0)
     funnel = c.get("funnel") or {}
+    pfunnel = p.get("funnel") or {}
     breakpoint = funnel.get("breakpoint") or "—"
+    p_breakpoint = pfunnel.get("breakpoint") or "—"
     new_no_compose = funnel.get("funnel", {}).get("new_without_compose")
     if new_no_compose is None:
         new_no_compose = funnel.get("new_without_compose")
+    p_new_no_compose = pfunnel.get("funnel", {}).get("new_without_compose")
+    if p_new_no_compose is None:
+        p_new_no_compose = pfunnel.get("new_without_compose")
     dash = c.get("landing_dashboard", 0)
     lang = c.get("landing_language", 0)
+    p_dash = p.get("landing_dashboard", 0)
+    p_lang = p.get("landing_language", 0)
     cards3 = "".join(
         [
             card(
@@ -432,22 +457,22 @@ def render(cur: dict, prev: dict) -> str:
                 "ae_compose｜ae_compose_part 成功扣點；漏斗真值",
             ),
             card(
-                "Funnel breakpoint",
-                html.escape(str(breakpoint).replace("_", "→")[:28]),
+                "Funnel · new w/o compose",
+                num(new_no_compose),
                 "",
-                None,
-                None,
+                new_no_compose,
+                p_new_no_compose,
                 "",
-                f"new without compose {num(new_no_compose)} · GA4 purchase {num(g_purchase)}",
+                f"breakpoint {str(breakpoint)} · last {str(p_breakpoint)} · purchase {num(g_purchase)}",
             ),
             card(
                 "/dashboard vs /language",
                 f"{num(dash)}/{num(lang)}",
                 "",
                 dash,
-                p.get("landing_dashboard", 0),
+                p_dash,
                 "",
-                f"本週落地 sessions；上週 dashboard {num(p.get('landing_dashboard', 0))}／language {num(p.get('landing_language', 0))}",
+                f"本週 {num(dash)}/{num(lang)} · 上週(grey) {num(p_dash)}/{num(p_lang)} 落地 sessions",
             ),
         ]
     )
@@ -557,6 +582,14 @@ def render(cur: dict, prev: dict) -> str:
   .cards.row3, .cards.row4 {{ grid-template-columns:repeat(4,1fr); }}
   .section-label {{ margin:16px 0 0; font-size:12px; font-weight:800; color:{MUTED};
                     letter-spacing:.4px; text-transform:uppercase; }}
+  .cmp {{ margin-top:8px; display:flex; flex-direction:column; gap:3px; }}
+  .cmp-row {{ display:grid; grid-template-columns:1fr 64px; align-items:center; gap:6px; }}
+  .cmp-cur, .cmp-prev {{ display:block; height:7px; border-radius:2px; min-width:2px; }}
+  .cmp-cur {{ background:{ORANGE}; }}
+  .cmp-prev {{ background:{GREY}; }}
+  .cmp-lab {{ font-size:10px; font-weight:700; text-align:right; }}
+  .cmp-lab.this {{ color:{ORANGE}; }}
+  .cmp-lab.last {{ color:#8A8580; }}
   .tilemap {{ width:100%; height:auto; display:block; }}
   .tile-val {{ font-size:15px; font-weight:800; }}
   .tile-name {{ font-size:8.5px; font-weight:600; }}
@@ -659,6 +692,31 @@ def render(cur: dict, prev: dict) -> str:
     <p class="section-label">Tier A · Topic card attention（Mongo）</p>
     <div class="cards row4">
       {cards4}
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>WoW · Conversion <small>橙＝本週／灰＝上週</small></h2>
+        {grouped_bars([
+            ("g_post", float(g_post or 0), float(p["ga4"].get("ga4_generate_post") or 0)),
+            ("sign_up", float(signups or 0), float(p["ga4"].get("ga4_sign_up") or 0)),
+            ("compose", float(compose or 0), float(pt.get("successful_generations") or 0)),
+            ("guest_cta", float(c["ga4"].get("ga4_guest_charge_cta_click") or 0),
+             float(p["ga4"].get("ga4_guest_charge_cta_click") or 0)),
+            ("new users", float(ct.get("external_new_users") or 0),
+             float(pt.get("external_new_users") or 0)),
+        ])}
+      </div>
+      <div class="panel">
+        <h2>WoW · Tier A <small>橙＝本週／灰＝上週（Mongo）</small></h2>
+        {grouped_bars([
+            ("topic_open", float(ta.get("topic_open") or 0), float(tprev.get("topic_open") or 0)),
+            ("open_again", float(ta.get("topic_open_again") or 0), float(tprev.get("topic_open_again") or 0)),
+            ("open_users", float(ta.get("topic_open_users") or 0), float(tprev.get("topic_open_users") or 0)),
+            ("return_7d", float(ta.get("return_visitor_7d") or 0), float(tprev.get("return_visitor_7d") or 0)),
+            ("GA4 open", float(ga4_open or 0), float(p["ga4"].get("ga4_topic_open") or 0)),
+        ])}
+      </div>
     </div>
 
     <div class="grid2">
