@@ -8,15 +8,15 @@
     "period_end": "2026-11-29"
   },
   "core": {
-    "external_new_users": null,
-    "external_total_users": null,
-    "valid_members": null,
-    "active_users_30d": null,
-    "successful_generations": null,
-    "email_subscribers_total": null,
-    "email_subscribers_new": null
+    "external_new_users": 5,
+    "external_total_users": 46,
+    "valid_members": 0,
+    "active_users_30d": 0,
+    "successful_generations": 0,
+    "email_subscribers_total": 11,
+    "email_subscribers_new": 1
   },
-  "source_notes": "Mongo counts SKIPPED (auth failed 2026-12-07 + retest 2026-12-08 HDD-return; Cloud Agent no HDD mount / no valid MONGODB_URL); people SoT unavailable",
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII",
   "handfill_hints": [
     "ads_spend_hkd",
     "ads_clicks",
