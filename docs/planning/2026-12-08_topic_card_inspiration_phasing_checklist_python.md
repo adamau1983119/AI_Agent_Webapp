@@ -34,7 +34,7 @@
 - [x] `robots_www.txt`／`robots_api.txt`／`robots_headers.md` 已入庫  
 - [x] `health.json`（或摘錄）已入庫  
 - [x] 路徑清單 `PIPELINE_PATHS.md`（公眾＋MC）已入庫  
-- [ ] Git tag 或至少可還原 commit 已推遠端  
+- [x] Git tag 或至少可還原 commit 已推遠端（`freeze/pre-topic-inspiration-2026-12-08` @ `41db366`） 
 - [x] **未**把 `.env`／SA JSON／refresh token 寫進 Git  
 
 **指令（凍結時執行）**
@@ -161,12 +161,12 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 - 無獨立後台規格表（N/A）
 
 **寫碼前閘門 Checklist**
-- [ ] §0.A 凍結完成並可還原  
-- [ ] §0.B GSC 基線入庫  
-- [ ] §1.2 雙管線表已讀；影響檔清單已列  
-- [ ] 策略 MD §0 改正總表已對完  
-- [ ] 本檔 Phasing 已入 Git  
-- [ ] 分支非 main  
+- [x] §0.A 凍結完成並可還原（tag `freeze/pre-topic-inspiration-2026-12-08`）  
+- [x] §0.B GSC 基線入庫  
+- [x] §1.2 雙管線表已讀；影響檔清單已列（`PIPELINE_PATHS.md`）  
+- [x] 策略 MD §0 改正總表已對完（1–33）  
+- [x] 本檔 Phasing 已入 Git  
+- [x] 分支非 main（`cursor/ga4-sa-reconnect-c792`） 
 
 **未全勾 → 禁止改產品碼。**
 
@@ -194,8 +194,8 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 **Checklist**
 - [x] §0.A 檔案已建（tag／push 見下方）  
 - [x] §0.B 基線 curl 入凍結目錄  
-- [ ] 策略 MD＋本檔已鏈工作記錄／架構表 v8（本 commit）  
-- [x] `PIPELINE_PATHS.md` 列齊公眾＋MC 路徑  
+- [x] 策略 MD＋本檔已鏈工作記錄／架構表 v8（`41db366`）  
+- [x] `PIPELINE_PATHS.md` 列齊公眾＋MC 路徑 
 
 **Python／Shell**
 ```bash
