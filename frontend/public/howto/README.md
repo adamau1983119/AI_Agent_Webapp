@@ -1,8 +1,8 @@
-# One-tap how-to videos (P5)
+# One-tap how-to videos (P5 · 已入庫)
 
-Place CEO assets here (filenames locked):
+| 語系 | 檔名 |
+|------|------|
+| zh-TW／en | `one-tap-cn-eng.mp4`（來源 `CN AND ENG.MP4`） |
+| ja | `one-tap-jp.mp4`（來源 `JP.MP4`） |
 
-- `one-tap-cn-eng.mp4` — used for **zh-TW** and **en** (same file first)
-- `one-tap-jp.mp4` — used for **ja**
-
-Source names from CEO: `CN AND ENG.MP4`, `JP.MP4`.
+規劃備份：`docs/planning/assets/howto/CN_AND_ENG.MP4`、`JP.MP4`。

@@ -66,6 +66,31 @@ def audit_yaml_config():
             return False
         print(f"  • 分類 {cat}: generate_content=false [PASS]")
 
+    # P1：finance 日額 us3／jp2／earnings1；tw_equity 不在 yaml 日額
+    fin = re.search(
+        r"finance:\s*\n(?:.*\n){0,20}?\s*role_distribution:\s*\n((?:\s+\w+:\s*\d+\s*\n)+)",
+        content,
+    )
+    if not fin:
+        print("  [FAIL] 無法解析 finance.role_distribution")
+        return False
+    block = fin.group(1)
+    need = {
+        "us_equity_feature": 3,
+        "jp_equity": 2,
+        "earnings_feature": 1,
+    }
+    for role, n in need.items():
+        m = re.search(rf"{role}:\s*(\d+)", block)
+        if not m or int(m.group(1)) != n:
+            print(f"  [FAIL] finance.{role} 期望 {n}，實際 {m.group(1) if m else '缺'}")
+            return False
+        print(f"  • finance.{role}={n} [PASS]")
+    if re.search(r"tw_equity:\s*[1-9]", block):
+        print("  [FAIL] finance 日額仍含 tw_equity>0（P1 應藏）")
+        return False
+    print("  • finance 日額無 tw_equity [PASS]")
+
     return True
 
 def audit_frontend_postkit():

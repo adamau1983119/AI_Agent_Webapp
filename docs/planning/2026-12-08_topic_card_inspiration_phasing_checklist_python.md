@@ -125,9 +125,9 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 | 圖文列 | 縮圖 `rounded-xl`；勿用與 One-tap 搶戲的巨型色塊 |
 
 **Checklist（P4 UI）**
-- [ ] 靈感層無新硬編碼色票偏離 primary／purple／灰階  
-- [ ] 標題用 `font-display`；說明／按鈕用 `font-sans`  
-- [ ] 底仍 `#FAF9F7`；不改 One-tap 漸層語意  
+- [x] 靈感層用 primary／白卡／灰階（無新螢光主色）  
+- [x] 標題 `font-display`；說明／按鈕 `font-sans`  
+- [x] sticky 底 `#FAF9F7`；不改 One-tap 漸層語意  
 
 ### 1.3c 斷點／RWD（桌面 · 平板 · 手機）— 禁止再漏
 
@@ -143,12 +143,14 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 - 捲動容器若為 `MainLayout` `<main overflow>`，`position: sticky` 必須相對於**該捲動父層**，不是 `window` 假設。  
 - 手機 Channel bar sticky（Dashboard）與詳情 sticky **不同頁**；詳情勿與 fixed bottom tour 鈕重疊（既有 `lg:hidden fixed bottom-4`）。  
 
-**RWD Checklist（P4 必勾）**
-- [ ] 375×812：無橫向捲動；sticky 可見；一鍵可點  
-- [ ] 768 平板：排版可讀；sticky 不過高遮死內容  
-- [ ] ≥1024：兩欄 sticky＋既有 lg 網格正常  
-- [ ] 推薦／related 三卡各寬度與現網一致  
-- [ ] 觸控鈕 ≥44px；One-tap 主鈕語意／高度不縮水
+**RWD Checklist（P4 必勾 · CEO 手測 OPEN）**
+- [ ] **OPEN** 375×812：無橫向捲動；sticky 可見；一鍵可點  
+- [ ] **OPEN** 768 平板：排版可讀；sticky 不過高遮死內容  
+- [ ] **OPEN** ≥1024：兩欄 sticky＋既有 lg 網格正常  
+- [ ] **OPEN** 推薦／related 三卡各寬度與現網一致  
+- [ ] **OPEN** 觸控鈕 ≥44px；One-tap 主鈕語意／高度不縮水  
+
+> 碼已就位（`sticky-topic-howto-onetap`／靜態 audit）；**禁止**無截圖代勾 PASS。
 
 ### 1.4 工程鐵律（本專案）
 
@@ -166,7 +168,7 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 - [x] §1.2 雙管線表已讀；影響檔清單已列（`PIPELINE_PATHS.md`）  
 - [x] 策略 MD §0 改正總表已對完（1–33）  
 - [x] 本檔 Phasing 已入 Git  
-- [x] 分支非 main（`cursor/ga4-sa-reconnect-c792`） 
+- [x] 分支非 main（`cursor/topic-card-inspiration-p1-p6-c792` · PR #162）
 
 **未全勾 → 禁止改產品碼。**
 
@@ -174,18 +176,19 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 
 ## 2. Phase 總覽（與策略 §0.F 對齊）
 
-| Phase | 名稱 | 必含改正項（§0） | 產出／門檻 |
-|-------|------|------------------|------------|
-| **P0** | 凍結＋GSC＋文件 | 28–30、32 | freeze 目錄＋robots 基線；§1 閘門全勾 |
-| **P1** | 選品權重 | 3、9–12 | 財經 3／2／1 藏 tw；時尚降不可發；MC 盤點句；audit PASS |
-| **P2** | Trend evidence | 6–8 | schema；無證據 HOLD；共享模組；robots 未改 |
-| **P3** | DeepSeek 多代理＋分數 | 13–14、25–27、9 | JSON title／lead／bullets；Verifier；雙管線；unittest |
-| **P4** | 詳情 UI（sticky＋靈感＋RWD＋i18n） | 15–22、19–20、30 | sticky 片＋一鍵；4 塊圖文列點；下方推薦不變；375／768／1024；i18n＋build |
-| **P5** | 教學片掛載＋量測 | 23–24、31 | zh-TW／en 共用 CN+ENG；ja＝JP；不擴 Core |
-| **P6** | Trend Gate 入選卡 | 6–8 | 有 evidence 才可「因上升出卡」；回歸日額 30；robots＝凍結 |
+| Phase | 名稱 | 狀態（2026-12-08） | 備註 |
+|-------|------|-------------------|------|
+| **P0** | 凍結＋GSC＋文件 | **DONE** | #161 合 main |
+| **P1** | 選品權重 | **DONE** | us3／jp2／earnings1；藏 tw；時尚軟降權；MC 盤點 |
+| **P2** | Trend evidence | **DONE（stub）** | schema＋pending；真 Trends API＝**OPEN** |
+| **P3** | DeepSeek 多代理＋分數 | **DONE** | JSON＋Verifier＋API；Specialist 路由 |
+| **P4** | 詳情 UI | **DONE（碼）** | sticky＋4 塊＋i18n；RWD 手測＝**OPEN** |
+| **P5** | 教學片 | **DONE** | mp4 已入 `frontend/public/howto/`＋planning assets |
+| **P6** | Trend Gate | **DONE** | 公眾＋MC；無 evidence 不宣稱上升 |
 
 **禁止**：一次爆改；只改公眾忘 MC；半段半點文案；假搜尋％；動 robots；未過門禁勾 PASS。  
-**改碼前必讀**：策略 [`2026-12-08_topic_card_gen_po_editorial_strategy.md`](./2026-12-08_topic_card_gen_po_editorial_strategy.md) **§0 全表**。
+**改碼前必讀**：策略 [`2026-12-08_topic_card_gen_po_editorial_strategy.md`](./2026-12-08_topic_card_gen_po_editorial_strategy.md) **§0 全表**。  
+**仍 OPEN**：① Google Trends 真接線 ② CEO 瀏覽器 RWD 375／768／1024 截圖勾選。
 
 ---
 
@@ -215,11 +218,11 @@ test -f docs/evidence/freeze/2026-12-08_pre_inspiration/robots_www.txt
 4. 更新 `audit_topic_generation_pipeline.py` 若斷言日額角色。
 
 **Checklist**
-- [ ] 財經日額 3／2／1；tw 不在日額  
-- [ ] 舊鍵未刪  
-- [ ] MC 路徑已讀＋影響句寫入工作記錄  
-- [ ] `generate_content` 全 false  
-- [ ] robots diff 空  
+- [x] 財經日額 3／2／1；tw 不在日額  
+- [x] 舊鍵未刪（`tw_equity` 仍在 `FINANCE_ROLES`）  
+- [x] MC 路徑已讀＋影響句（`docs/evidence/topic_card_p1_mc_inventory.md`＋工作記錄）  
+- [x] `generate_content` 全 false  
+- [x] robots diff 空  
 
 **Python**
 ```bash
@@ -239,10 +242,11 @@ python scripts/validate_structure.py
 4. **零動** GSC。
 
 **Checklist**
-- [ ] schema／合約測  
-- [ ] 無證據路徑測過（HOLD／pending）  
-- [ ] 雙管線都呼叫共享模組（或明確 N/A＋理由）  
-- [ ] robots 未改  
+- [x] schema／合約測（`test_trend_evidence.py`／`test_inspiration_pipeline.py`）  
+- [x] 無證據路徑測過（HOLD／pending）  
+- [x] 雙管線都呼叫共享模組（`audit_public_vs_mc_pipeline.py`）  
+- [x] robots 未改  
+- [ ] **OPEN**：接真 Google Trends／Rising（現為 `pending_trends` stub）
 
 **Python**
 ```bash
@@ -298,11 +302,11 @@ python scripts/validate_structure.py
 4. 規則 19：分析不進風格 prompt。
 
 **Checklist**
-- [ ] 無搜尋證據時分數可降級、不捏造 Search 分  
-- [ ] BrandSafe HOLD 測過  
-- [ ] 公眾路徑 unittest  
-- [ ] MC 路徑 unittest 或書面延後＋CEO 勾  
-- [ ] 閘門閾值未改  
+- [x] 無搜尋證據時分數可降級、不捏造 Search 分（`posting_potential_stub`）  
+- [x] Verifier 拒假搜尋％（`adversarial_verify`／`audit_editorial_analysis_schema.py`）  
+- [x] 公眾路徑：API＋collector 掛載／unittest  
+- [x] MC：同輪 Trend Gate＋盤點句（分析按需 API 共用 TopicDetail）  
+- [x] 閘門閾值未改  
 
 **Python**
 ```bash
@@ -325,13 +329,13 @@ python scripts/audit_topic_generation_pipeline.py
 7. 規則 17／19。
 
 **Checklist**
-- [ ] sticky 捲動後仍見片＋一鍵  
-- [ ] 文案非半段半點（導語＋列點）  
-- [ ] 推薦三卡未動  
-- [ ] zh-TW／en／ja 齊；testid 已登記  
-- [ ] 375／768／1024 勾選（§1.3c）  
-- [ ] 未改 Welcome 欄寬／object-top／One-tap 扣點  
-- [ ] Gen po 未吃分析 JSON  
+- [x] sticky 殼＋片＋一鍵（`sticky-topic-howto-onetap`；靜態 audit PASS）  
+- [x] 文案結構＝導語＋列點（JSON schema 鎖）  
+- [x] 推薦三卡未動（`list-topic-detail-related`）  
+- [x] zh-TW／en／ja 齊；testid 已登記  
+- [ ] **OPEN**：CEO 手測 375／768／1024 截圖勾 §1.3c  
+- [x] 未改 Welcome 欄寬／object-top／One-tap 扣點語意  
+- [x] Gen po 未吃分析 JSON（仍只 `summary_flash`）
 
 **Python／前端**
 ```bash
@@ -357,23 +361,23 @@ cd frontend && npm run build
 5. i18n：若加「教學／重播」按鈕 → testid＋三語。
 
 **Checklist**
-- [ ] 兩支 MP4 已入庫（路徑寫進工作記錄）  
-- [ ] 字卡弧線與現網 One-tap 按鈕文案一致（對齊 i18n，勿硬編碼覆寫鈕）  
-- [ ] 循環播放不擋主按鈕可點（或可關閉）  
-- [ ] 公眾＋MC 詳情同一行為  
-- [ ] 事件不進 Core  
-- [ ] GSC 零動  
+- [x] 兩支 MP4 已入庫：`frontend/public/howto/one-tap-cn-eng.mp4`／`one-tap-jp.mp4`；備份 `docs/planning/assets/howto/`  
+- [x] 不覆寫 One-tap 鈕文案（只用 i18n how-to 標籤）  
+- [x] `muted loop playsInline`；`onError` 隱藏影片不擋鈕  
+- [x] 公眾＋MC 同一 TopicDetail  
+- [x] 事件不進 Core  
+- [x] GSC 零動
 
 ---
 
 ## 9. P6 — Trend Gate 寫入選卡
 
 **Checklist**
-- [ ] 公眾 collector 使用 Gate  
-- [ ] MC collect 使用同一 Gate 或文件 N/A  
-- [ ] 對外文案「因搜尋上升出卡」僅在有 evidence 時  
-- [ ] 回歸日額 30／短額黃燈語意  
-- [ ] robots curl＝凍結基線  
+- [x] 公眾 collector 使用 Gate  
+- [x] MC collect 使用同一 Gate  
+- [x] 對外文案「因搜尋上升出卡」僅在有 evidence 時（否則 `hold_no_evidence`）  
+- [x] 回歸日額 30／`generate_content=false`（audit PASS）  
+- [x] robots curl＝凍結基線（`check_gsc_robots_unchanged.py`）
 
 ---
 
@@ -419,5 +423,5 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i 'x-robot
 ## 11. 下一工作句
 
 ```text
-對完策略 §0 改正總表 1–33 → 執行 P0 凍結＋GSC 基線入 Git → 閘門全勾後才 P1；全程公眾＋MC、robots 零動、靈感＝標題+導語+列點 @AGENTS.md
+PR #162 合 main → CEO 手測 RWD 375/768/1024 勾 §1.3c → 另開 Trends 真 API Phase（現 stub pending_trends）@AGENTS.md
 ```

@@ -186,18 +186,22 @@ RSS 角色配額
 
 ---
 
-## 7. 下一步（改碼前 · 對齊 Phasing P0–P6）
+## 7. 狀態與下一步（對齊 Phasing · 2026-12-08）
 
-1. **P0（進行中／先 Git）**：凍結 yaml／roles／robots／health → `docs/evidence/freeze/2026-12-08_pre_inspiration/`；GSC 零動；寫碼前閘門全勾。  
-2. **P1**：yaml／`feed_roles` 財經 us3／jp2／earnings1（藏 tw）；時尚降不可發；MC 同輪盤點。  
-3. **P2**：Trend evidence schema；無證據 HOLD。  
-4. **P3**：DeepSeek JSON 分析＋Posting Potential＋Verifier（雙管線）。  
-5. **P4**：TopicDetail sticky＋靈感 4 塊圖文列點＋RWD／i18n（下方推薦不變）。  
-6. **P5**：教學片掛載（zh-TW／en＝CN+ENG；ja＝JP）。  
-7. **P6**：Trend Gate 入選卡。
+| Phase | 狀態 | 備註 |
+|-------|------|------|
+| **P0** | **DONE** | #161 合 main；freeze 可還原 |
+| **P1** | **DONE** | us3／jp2／earnings1；藏 tw；時尚軟降權 |
+| **P2** | **DONE（stub）** | schema＋HOLD；**OPEN**：真 Trends API |
+| **P3** | **DONE** | JSON＋Verifier＋API |
+| **P4** | **DONE（碼）** | sticky＋4 塊＋i18n；**OPEN**：CEO RWD 截圖 |
+| **P5** | **DONE** | `frontend/public/howto/*.mp4` |
+| **P6** | **DONE** | 公眾＋MC Gate |
+
+**下一步**：PR #162 合 main → CEO 手測 RWD → 另開 Trends 真接線 Phase。
 
 執行 SoT：[`2026-12-08_topic_card_inspiration_phasing_checklist_python.md`](./2026-12-08_topic_card_inspiration_phasing_checklist_python.md)。
 
 ---
 
-*最後更新：2026-12-08 · §0 改正 1–33＋P0 凍結啟動＋Board／五卡／多代理定案*
+*最後更新：2026-12-08 · P0–P6 碼／文件收口；OPEN＝Trends 真 API＋CEO RWD*
