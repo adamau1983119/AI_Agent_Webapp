@@ -99,6 +99,42 @@ export default function TopicDetail() {
   const [showCollectionTitle, setShowCollectionTitle] = useState(false)
   const [sourceViewMode, setSourceViewMode] = useState<'translated' | 'original'>('translated')
   const postKitRef = useRef<HTMLDivElement>(null)
+  const howtoVideoRef = useRef<HTMLVideoElement>(null)
+  const howtoSrc = howtoVideoSrc(language)
+  const [showHowtoVideo, setShowHowtoVideo] = useState(false)
+
+  // 教學片為桌面錄屏：僅 lg+ 掛載（手機省版面／省流量；避免 iOS 大播放鈕）
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const apply = () => setShowHowtoVideo(mq.matches)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
+
+  // iOS／Safari：muted + playsInline 仍常擋 autoplay → 掛載後強制 play()
+  useEffect(() => {
+    if (!showHowtoVideo) return
+    const v = howtoVideoRef.current
+    if (!v) return
+    v.defaultMuted = true
+    v.muted = true
+    v.playsInline = true
+    v.setAttribute('muted', '')
+    v.setAttribute('playsinline', '')
+    v.setAttribute('webkit-playsinline', 'true')
+    const tryPlay = () => {
+      if (v.paused) void v.play().catch(() => {})
+    }
+    tryPlay()
+    v.addEventListener('loadeddata', tryPlay)
+    v.addEventListener('canplay', tryPlay)
+    return () => {
+      v.removeEventListener('loadeddata', tryPlay)
+      v.removeEventListener('canplay', tryPlay)
+    }
+  }, [howtoSrc, showHowtoVideo])
 
   const handleApplyOneTapAdvanced = (pack: OneTapApplyPack) => {
     setOneTapSeed({
@@ -502,7 +538,7 @@ export default function TopicDetail() {
 
   return (
     <div
-      className={`p-4 sm:p-6 lg:p-8 min-h-screen bg-[#FAF9F7] dark:bg-gray-900 max-w-7xl mx-auto space-y-6 ${
+      className={`p-4 sm:p-6 lg:p-8 min-h-screen bg-[#FAF9F7] dark:bg-gray-900 max-w-7xl mx-auto space-y-6 pb-28 lg:pb-8 ${
         tourOn ? 'pb-40' : ''
       }`}
     >
@@ -605,58 +641,59 @@ export default function TopicDetail() {
         </button>
       </header>
 
-      {/* P4／P5：教學片＋一鍵 — 手機／平板不 sticky（避免鎖死首屏）；僅 lg+ sticky */}
+      {/* P4／P5：一鍵為主；教學片僅桌面 lg+（手機錄屏難讀＋iOS 常擋 autoplay 出大播放鈕） */}
       <div
         className="relative lg:sticky lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 sm:py-3 bg-[#FAF9F7]/95 dark:bg-gray-900/95 lg:backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 space-y-2 sm:space-y-3"
         data-testid="sticky-topic-howto-onetap"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 sm:gap-3 items-start max-w-7xl">
-          <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 max-w-md lg:max-w-none mx-auto lg:mx-0 w-full">
-            <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
-            <video
-              key={howtoVideoSrc(language)}
-              className="w-full max-h-[112px] sm:max-h-[140px] lg:max-h-[180px] object-cover pointer-events-none"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              disableRemotePlayback
-              controlsList="nodownload nofullscreen noremoteplayback"
-              data-testid="video-topic-howto"
-              src={howtoVideoSrc(language)}
-              onCanPlay={(e) => {
-                const v = e.currentTarget
-                if (v.paused) void v.play().catch(() => {})
-              }}
-              onError={(e) => {
-                ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
+          {showHowtoVideo ? (
+            <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 w-full order-2 lg:order-1">
+              <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
+              <video
+                ref={howtoVideoRef}
+                key={howtoSrc}
+                className="w-full max-h-[180px] object-cover pointer-events-none"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                controlsList="nodownload nofullscreen noremoteplayback"
+                data-testid="video-topic-howto"
+                src={howtoSrc}
+                onError={(e) => {
+                  ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
+                }}
+              />
+            </div>
+          ) : null}
+          <div className="order-1 lg:order-2 min-w-0">
+            <OneTapPostPanel
+              topicId={topic.id}
+              topicTitle={
+                displayCopy?.localePending ? topic.title : displayCopy?.title || topic.title
+              }
+              contextSummary={
+                factSummaryText ||
+                topic.summaryFlash ||
+                topic.summary_flash ||
+                topic.description ||
+                ''
+              }
+              language={language}
+              photoUrl={heroImageUrl || ''}
+              domain={topic.category}
+              surface={oneTapSurface}
+              requireAuth={requireAuth}
+              onApplyToAdvanced={handleApplyOneTapAdvanced}
+              onChargedChange={(paid) => {
+                if (paid) setOneTapTitleImageWaived(true)
               }}
             />
           </div>
-          <OneTapPostPanel
-            topicId={topic.id}
-            topicTitle={
-              displayCopy?.localePending ? topic.title : displayCopy?.title || topic.title
-            }
-            contextSummary={
-              factSummaryText ||
-              topic.summaryFlash ||
-              topic.summary_flash ||
-              topic.description ||
-              ''
-            }
-            language={language}
-            photoUrl={heroImageUrl || ''}
-            domain={topic.category}
-            surface={oneTapSurface}
-            requireAuth={requireAuth}
-            onApplyToAdvanced={handleApplyOneTapAdvanced}
-            onChargedChange={(paid) => {
-              if (paid) setOneTapTitleImageWaived(true)
-            }}
-          />
         </div>
       </div>
 
