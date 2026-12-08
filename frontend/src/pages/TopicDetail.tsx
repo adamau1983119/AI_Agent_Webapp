@@ -101,21 +101,9 @@ export default function TopicDetail() {
   const postKitRef = useRef<HTMLDivElement>(null)
   const howtoVideoRef = useRef<HTMLVideoElement>(null)
   const howtoSrc = howtoVideoSrc(language)
-  const [showHowtoVideo, setShowHowtoVideo] = useState(false)
 
-  // 教學片為桌面錄屏：僅 lg+ 掛載（手機省版面／省流量；避免 iOS 大播放鈕）
+  // 全裝置顯示 howto；iOS 常擋 autoplay → muted＋強制 play()；失敗可點一下啟動（無 controls 遮罩）
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const apply = () => setShowHowtoVideo(mq.matches)
-    apply()
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
-  }, [])
-
-  // iOS／Safari：muted + playsInline 仍常擋 autoplay → 掛載後強制 play()
-  useEffect(() => {
-    if (!showHowtoVideo) return
     const v = howtoVideoRef.current
     if (!v) return
     v.defaultMuted = true
@@ -125,16 +113,22 @@ export default function TopicDetail() {
     v.setAttribute('playsinline', '')
     v.setAttribute('webkit-playsinline', 'true')
     const tryPlay = () => {
+      v.muted = true
       if (v.paused) void v.play().catch(() => {})
     }
     tryPlay()
     v.addEventListener('loadeddata', tryPlay)
     v.addEventListener('canplay', tryPlay)
+    const onVis = () => {
+      if (document.visibilityState === 'visible') tryPlay()
+    }
+    document.addEventListener('visibilitychange', onVis)
     return () => {
       v.removeEventListener('loadeddata', tryPlay)
       v.removeEventListener('canplay', tryPlay)
+      document.removeEventListener('visibilitychange', onVis)
     }
-  }, [howtoSrc, showHowtoVideo])
+  }, [howtoSrc])
 
   const handleApplyOneTapAdvanced = (pack: OneTapApplyPack) => {
     setOneTapSeed({
@@ -641,19 +635,20 @@ export default function TopicDetail() {
         </button>
       </header>
 
-      {/* P4／P5：一鍵為主；教學片僅桌面 lg+（手機錄屏難讀＋iOS 常擋 autoplay 出大播放鈕） */}
+      {/* P4／P5：手機也顯示 howto（矮條＋自動播）；一鍵在下；僅 lg+ sticky */}
       <div
         className="relative lg:sticky lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 sm:py-3 bg-[#FAF9F7]/95 dark:bg-gray-900/95 lg:backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 space-y-2 sm:space-y-3"
         data-testid="sticky-topic-howto-onetap"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 sm:gap-3 items-start max-w-7xl">
-          {showHowtoVideo ? (
-            <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 w-full order-2 lg:order-1">
-              <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
+          <div className="rounded-xl overflow-hidden bg-gray-900 border border-gray-100 dark:border-gray-700 w-full max-w-xl lg:max-w-none mx-auto lg:mx-0">
+            <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
+            {/* 固定 16:9，避免矮固定高度把畫面壓扁（phone／pad／desktop） */}
+            <div className="relative w-full aspect-video bg-gray-900">
               <video
                 ref={howtoVideoRef}
                 key={howtoSrc}
-                className="w-full max-h-[180px] object-cover pointer-events-none"
+                className="absolute inset-0 h-full w-full object-contain"
                 autoPlay
                 muted
                 loop
@@ -664,13 +659,19 @@ export default function TopicDetail() {
                 controlsList="nodownload nofullscreen noremoteplayback"
                 data-testid="video-topic-howto"
                 src={howtoSrc}
+                onClick={(e) => {
+                  const v = e.currentTarget
+                  v.muted = true
+                  void v.play().catch(() => {})
+                }}
                 onError={(e) => {
-                  ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
+                  const box = e.currentTarget.parentElement
+                  if (box) box.style.display = 'none'
                 }}
               />
             </div>
-          ) : null}
-          <div className="order-1 lg:order-2 min-w-0">
+          </div>
+          <div className="min-w-0">
             <OneTapPostPanel
               topicId={topic.id}
               topicTitle={
