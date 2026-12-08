@@ -40,6 +40,10 @@ export function convertTopic(apiTopic: any): Topic {
       apiTopic.title_script_mismatch ?? apiTopic.titleScriptMismatch,
     contentLocale: apiTopic.content_locale || apiTopic.contentLocale,
     localeResolved: apiTopic.locale_resolved ?? apiTopic.localeResolved,
+    trendEvidence: apiTopic.trend_evidence ?? apiTopic.trendEvidence ?? null,
+    trend_evidence: apiTopic.trend_evidence ?? apiTopic.trendEvidence ?? null,
+    trendCopyMode: apiTopic.trend_copy_mode ?? apiTopic.trendCopyMode ?? null,
+    trend_copy_mode: apiTopic.trend_copy_mode ?? apiTopic.trendCopyMode ?? null,
   }
 }
 

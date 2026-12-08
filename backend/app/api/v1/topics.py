@@ -441,6 +441,20 @@ async def generate_topic_editorial_analysis(
             status_code=404,
             detail=get_error_message("topic.not_found", language),
         )
+    # 舊卡（無 trend_evidence）不跑靈感分析：不呼叫 AI、不寫快取（前端亦不顯示靈感區）
+    from app.services.inspiration.trend_evidence import (
+        has_inspiration_pipeline_marker,
+    )
+
+    if not has_inspiration_pipeline_marker(topic):
+        return {
+            "topic_id": topic_id,
+            "language": language,
+            "status": "hold",
+            "reason": "legacy_topic_no_trend_evidence",
+        }
+    trend_ev = topic.get("trend_evidence")
+
     cache = topic.get("editorial_analysis_i18n") or {}
     if isinstance(cache, dict) and isinstance(cache.get(language), dict):
         cached = cache[language]
@@ -458,7 +472,7 @@ async def generate_topic_editorial_analysis(
             getattr(topic.get("category"), "value", None) or topic.get("category") or ""
         ),
         language=language,
-        trend_evidence=topic.get("trend_evidence"),
+        trend_evidence=trend_ev,
         topic_id=topic_id,
     )
     if result.get("status") == "ok":

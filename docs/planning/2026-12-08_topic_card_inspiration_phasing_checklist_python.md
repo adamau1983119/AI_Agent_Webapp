@@ -182,13 +182,14 @@ curl -sSI https://api.ai-alterego.com/robots.txt | tr -d '\r' | grep -i robots
 | **P1** | 選品權重 | **DONE** | us3／jp2／earnings1；藏 tw；時尚軟降權；MC 盤點 |
 | **P2** | Trend evidence | **DONE（stub）** | schema＋pending；真 Trends API＝**OPEN** |
 | **P3** | DeepSeek 多代理＋分數 | **DONE** | JSON＋Verifier＋API；Specialist 路由 |
-| **P4** | 詳情 UI | **DONE（碼）** | sticky＋4 塊＋i18n；RWD 手測＝**OPEN** |
+| **P4** | 詳情 UI | **DONE（碼）** | sticky video **全卡**；靈感 4 塊 **僅新管線**；RWD＝**OPEN** |
 | **P5** | 教學片 | **DONE** | mp4 已入 `frontend/public/howto/`＋planning assets |
 | **P6** | Trend Gate | **DONE** | 公眾＋MC；無 evidence 不宣稱上升 |
 
 **禁止**：一次爆改；只改公眾忘 MC；半段半點文案；假搜尋％；動 robots；未過門禁勾 PASS。  
 **改碼前必讀**：策略 [`2026-12-08_topic_card_gen_po_editorial_strategy.md`](./2026-12-08_topic_card_gen_po_editorial_strategy.md) **§0 全表**。  
-**仍 OPEN**：① Google Trends 真接線 ② CEO 瀏覽器 RWD 375／768／1024 截圖勾選。
+**仍 OPEN**：① Google Trends 真接線 ② CEO 瀏覽器 RWD 375／768／1024 截圖勾選。  
+**舊／新卡**：舊卡 **不顯示任何靈感 UI**（含 HOLD／失敗）；只保留 howto video。新卡＝有 `trend_evidence`。
 
 ---
 

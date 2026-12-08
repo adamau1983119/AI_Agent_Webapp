@@ -8,6 +8,7 @@ from app.services.inspiration.soft_selection import (
 from app.services.inspiration.trend_evidence import (
     TREND_STATUS_PENDING,
     empty_trend_evidence,
+    has_inspiration_pipeline_marker,
     has_usable_trend_evidence,
     normalize_trend_evidence,
 )
@@ -38,6 +39,15 @@ def test_trend_evidence_pending_not_usable():
     ev = empty_trend_evidence(status=TREND_STATUS_PENDING)
     assert not has_usable_trend_evidence(ev)
     assert not can_claim_search_rising(ev)
+
+
+def test_legacy_card_no_inspiration_pipeline_marker():
+    assert not has_inspiration_pipeline_marker({})
+    assert not has_inspiration_pipeline_marker({"title": "old"})
+    assert not has_inspiration_pipeline_marker({"trend_evidence": None})
+    assert has_inspiration_pipeline_marker(
+        {"trend_evidence": empty_trend_evidence(status=TREND_STATUS_PENDING)}
+    )
 
 
 def test_trend_gate_hold_without_evidence():

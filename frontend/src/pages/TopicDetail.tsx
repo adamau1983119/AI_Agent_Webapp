@@ -653,13 +653,15 @@ export default function TopicDetail() {
         </div>
       </div>
 
-      {/* P4：靈感 4 塊（下方推薦三卡不變） */}
-      <TopicInspirationPanel
-        topicId={topic.id}
-        language={language}
-        thumbUrl={heroImageUrl || undefined}
-        trendCopyMode={(topic as { trend_copy_mode?: string }).trend_copy_mode}
-      />
+      {/* P4：靈感 4 塊 — 僅新管線卡（有 trend_evidence）；舊卡零節點、無 HOLD／失敗提示 */}
+      {(topic.trend_evidence || topic.trendEvidence) && (
+        <TopicInspirationPanel
+          topicId={topic.id}
+          language={language}
+          thumbUrl={heroImageUrl || undefined}
+          trendCopyMode={topic.trend_copy_mode || topic.trendCopyMode}
+        />
+      )}
 
       {/* 2. 上半部：主視覺大圖 ＋ 源文章翻譯內容摘要 */}
       <section className="space-y-4">

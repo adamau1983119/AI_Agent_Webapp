@@ -19,8 +19,9 @@ def main() -> int:
         ("sticky-topic-howto-onetap", "sticky shell"),
         ("video-topic-howto", "howto video"),
         ("OneTapPostPanel", "one-tap panel"),
-        ("TopicInspirationPanel", "inspiration panel"),
+        ("TopicInspirationPanel", "inspiration panel import/use"),
         ("list-topic-detail-related", "related list unchanged"),
+        ("trend_evidence", "legacy gate: inspiration only if trend_evidence"),
     ]
     ok = True
     for needle, label in detail_checks:

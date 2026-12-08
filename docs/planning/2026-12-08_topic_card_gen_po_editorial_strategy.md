@@ -194,7 +194,7 @@ RSS 角色配額
 | **P1** | **DONE** | us3／jp2／earnings1；藏 tw；時尚軟降權 |
 | **P2** | **DONE（stub）** | schema＋HOLD；**OPEN**：真 Trends API |
 | **P3** | **DONE** | JSON＋Verifier＋API |
-| **P4** | **DONE（碼）** | sticky＋4 塊＋i18n；**OPEN**：CEO RWD 截圖 |
+| **P4** | **DONE（碼）** | sticky video＝全卡；靈感 4 塊＝**僅新管線**；**OPEN**：CEO RWD |
 | **P5** | **DONE** | `frontend/public/howto/*.mp4` |
 | **P6** | **DONE** | 公眾＋MC Gate |
 

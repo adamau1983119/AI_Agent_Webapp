@@ -450,9 +450,9 @@ data-testid="{類型}-{位置}-{功能}"
 | `btn-topic-detail-one-tap-apply-advanced` | 按鈕 | 套用到進階編輯（同包不另扣；BTN-ACT-TOPIC-020） |
 | `sticky-topic-howto-onetap` | 區塊 | P4 sticky：教學片＋一鍵出 po |
 | `video-topic-howto` | 影片 | P5 一鍵 how-to（zh-TW／en＝CN+ENG；ja＝JP） |
-| `section-topic-inspiration` | 區塊 | P4 靈感分析 4 部份 |
-| `btn-topic-inspiration-load` | 按鈕 | 按需載入靈感分析（P3 API） |
-| `block-inspiration-brand`／`search`／`audience`／`angle` | 區塊 | 靈感四塊圖文列點 |
+| `section-topic-inspiration` | 區塊 | P4 靈感分析 4 部份（**僅新管線卡**有 `trend_evidence` 才 mount；舊卡零節點） |
+| `btn-topic-inspiration-load` | 按鈕 | 按需載入靈感分析（P3 API；僅新管線卡可見） |
+| `block-inspiration-brand`／`search`／`audience`／`angle` | 區塊 | 靈感四塊圖文列點（僅新管線卡） |
 | `list-topic-detail-related` | 列表 | 相關／推薦三卡（**P4 凍結不變**） |
 | `text-topic-detail-one-tap-advanced` | 文字 | 進階組裝區標籤（與一鍵路徑分開扣點） |
 | `btn-topic-detail-view-translated` | 按鈕 | 源文章新聞報道：切換查看翻譯內容 |

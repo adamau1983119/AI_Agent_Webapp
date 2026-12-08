@@ -48,6 +48,15 @@ def has_usable_trend_evidence(ev: Optional[Dict[str, Any]]) -> bool:
     return n["status"] == TREND_STATUS_OK and n.get("interest") is not None
 
 
+def has_inspiration_pipeline_marker(topic: Optional[Dict[str, Any]]) -> bool:
+    """True iff topic was written by new collector (has trend_evidence object).
+    Legacy cards lack the field → no inspiration UI / no editorial AI.
+    """
+    if not topic or not isinstance(topic, dict):
+        return False
+    return isinstance(topic.get("trend_evidence"), dict)
+
+
 async def fetch_trend_evidence(
     title: str,
     category: str,
