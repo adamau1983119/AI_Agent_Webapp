@@ -18,6 +18,8 @@ def main() -> int:
     detail_checks = [
         ("sticky-topic-howto-onetap", "sticky shell"),
         ("video-topic-howto", "howto video"),
+        ("autoPlay", "howto autoplay"),
+        ("muted", "howto muted (autoplay policy)"),
         ("OneTapPostPanel", "one-tap panel"),
         ("TopicInspirationPanel", "inspiration panel import/use"),
         ("list-topic-detail-related", "related list unchanged"),

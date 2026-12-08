@@ -616,13 +616,18 @@ export default function TopicDetail() {
             <video
               key={howtoVideoSrc(language)}
               className="w-full max-h-[180px] md:max-h-[200px] object-cover"
-              controls
-              playsInline
+              autoPlay
               muted
               loop
-              preload="metadata"
+              playsInline
+              preload="auto"
+              controls
               data-testid="video-topic-howto"
               src={howtoVideoSrc(language)}
+              onCanPlay={(e) => {
+                const v = e.currentTarget
+                if (v.paused) void v.play().catch(() => {})
+              }}
               onError={(e) => {
                 ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
               }}
