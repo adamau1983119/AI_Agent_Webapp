@@ -18,7 +18,8 @@ def main() -> int:
     detail_checks = [
         ("sticky-topic-howto-onetap", "sticky shell"),
         ("lg:sticky", "sticky only lg+ (mobile/tablet scroll)"),
-        ("h-[88px]", "howto compact height on phone"),
+        ("aspect-video", "howto 16:9 aspect (not flat)"),
+        ("object-contain", "howto letterbox keep ratio"),
         ("video-topic-howto", "howto video (all viewports)"),
         ("autoPlay", "howto autoplay"),
         ("muted", "howto muted (autoplay policy)"),

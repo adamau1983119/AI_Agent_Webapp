@@ -641,31 +641,35 @@ export default function TopicDetail() {
         data-testid="sticky-topic-howto-onetap"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 sm:gap-3 items-start max-w-7xl">
-          <div className="rounded-xl overflow-hidden bg-gray-900 border border-gray-100 dark:border-gray-700 w-full">
+          <div className="rounded-xl overflow-hidden bg-gray-900 border border-gray-100 dark:border-gray-700 w-full max-w-xl lg:max-w-none mx-auto lg:mx-0">
             <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
-            <video
-              ref={howtoVideoRef}
-              key={howtoSrc}
-              className="w-full h-[88px] sm:h-[120px] lg:h-auto lg:max-h-[180px] object-contain lg:object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              disableRemotePlayback
-              controlsList="nodownload nofullscreen noremoteplayback"
-              data-testid="video-topic-howto"
-              src={howtoSrc}
-              onClick={(e) => {
-                const v = e.currentTarget
-                v.muted = true
-                void v.play().catch(() => {})
-              }}
-              onError={(e) => {
-                ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
-              }}
-            />
+            {/* 固定 16:9，避免矮固定高度把畫面壓扁（phone／pad／desktop） */}
+            <div className="relative w-full aspect-video bg-gray-900">
+              <video
+                ref={howtoVideoRef}
+                key={howtoSrc}
+                className="absolute inset-0 h-full w-full object-contain"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                controlsList="nodownload nofullscreen noremoteplayback"
+                data-testid="video-topic-howto"
+                src={howtoSrc}
+                onClick={(e) => {
+                  const v = e.currentTarget
+                  v.muted = true
+                  void v.play().catch(() => {})
+                }}
+                onError={(e) => {
+                  const box = e.currentTarget.parentElement
+                  if (box) box.style.display = 'none'
+                }}
+              />
+            </div>
           </div>
           <div className="min-w-0">
             <OneTapPostPanel
