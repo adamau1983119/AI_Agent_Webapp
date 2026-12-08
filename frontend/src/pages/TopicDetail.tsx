@@ -605,24 +605,31 @@ export default function TopicDetail() {
         </button>
       </header>
 
-      {/* P4／P5：sticky 教學片＋一鍵（相對 MainLayout main 捲動） */}
+      {/* P4／P5：教學片＋一鍵 — 手機／平板不 sticky（避免鎖死首屏）；僅 lg+ sticky */}
       <div
-        className="sticky top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-[#FAF9F7]/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 space-y-3"
+        className="relative lg:sticky lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 sm:py-3 bg-[#FAF9F7]/95 dark:bg-gray-900/95 lg:backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 space-y-2 sm:space-y-3"
         data-testid="sticky-topic-howto-onetap"
       >
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3 items-start max-w-7xl">
-          <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 sm:gap-3 items-start max-w-7xl">
+          <div className="rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 max-w-md lg:max-w-none mx-auto lg:mx-0 w-full">
             <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
             <video
               key={howtoVideoSrc(language)}
-              className="w-full max-h-[180px] md:max-h-[200px] object-cover"
-              controls
-              playsInline
+              className="w-full max-h-[112px] sm:max-h-[140px] lg:max-h-[180px] object-cover pointer-events-none"
+              autoPlay
               muted
               loop
-              preload="metadata"
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              disableRemotePlayback
+              controlsList="nodownload nofullscreen noremoteplayback"
               data-testid="video-topic-howto"
               src={howtoVideoSrc(language)}
+              onCanPlay={(e) => {
+                const v = e.currentTarget
+                if (v.paused) void v.play().catch(() => {})
+              }}
               onError={(e) => {
                 ;(e.currentTarget as HTMLVideoElement).style.display = 'none'
               }}

@@ -17,7 +17,10 @@ def main() -> int:
         panel = f.read()
     detail_checks = [
         ("sticky-topic-howto-onetap", "sticky shell"),
+        ("lg:sticky", "sticky only lg+ (mobile/tablet scroll)"),
         ("video-topic-howto", "howto video"),
+        ("autoPlay", "howto autoplay"),
+        ("muted", "howto muted (autoplay policy)"),
         ("OneTapPostPanel", "one-tap panel"),
         ("TopicInspirationPanel", "inspiration panel import/use"),
         ("list-topic-detail-related", "related list unchanged"),
