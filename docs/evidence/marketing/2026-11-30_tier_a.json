@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-06",
+  "status": "mongo_live",
+  "source": "mongo_interactions",
+  "topic_open": 80,
+  "topic_open_again": 5,
+  "return_visitor_7d": 2,
+  "topic_open_users": 75,
+  "excluded_staff_user_ids": 2,
+  "topic_open_note": "Mongo interactions comment=topic_open（排除員工；含訪客 guest_*）",
+  "topic_open_again_note": "同 browse id 再開不同卡＋topic_next；≠ GA4 直至對帳",
+  "return_visitor_7d_note": "本期有開卡且前 7 日也曾開卡的 browse／user 數（Mongo）",
+  "source_notes": "Tier A site SoT＝Mongo；GA4 事件可並列對帳，不進 Core"
+}

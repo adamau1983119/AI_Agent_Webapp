@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "period_type": "week",
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-06",
+  "env": "production",
+  "provisional": false,
+  "core": {
+    "external_new_users": 5,
+    "external_total_users": 46,
+    "valid_members": 0,
+    "active_users_30d": 0,
+    "successful_generations": 0,
+    "email_subscribers_total": 11,
+    "email_subscribers_new": 1,
+    "ga4_sign_up": 3,
+    "ga4_generate_post": 7,
+    "ga4_purchase": 0,
+    "ads_spend_hkd": 11.97,
+    "ads_clicks": 17,
+    "ads_impr": 496,
+    "revenue_usd": null,
+    "traffic_light": "yellow",
+    "provisional": false
+  },
+  "focus": {
+    "theme": "hygiene",
+    "metrics": {},
+    "notes": ""
+  },
+  "segments": {},
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script; Ads API metrics.cost_micros/1e6 as HKD; HKT week as segments.date",
+  "traffic_light": "yellow",
+  "decisions": [
+    "hold_budget_small",
+    "investigate_signup_to_first_compose",
+    "keep_value_first_topic_cards"
+  ],
+  "ceo_note": "draft auto yellow: compose/valid=0; await CEO confirm"
+}

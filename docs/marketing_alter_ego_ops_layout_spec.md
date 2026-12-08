@@ -2,7 +2,8 @@
 
 **用途**：WorkBuddy／Looker 交付「每週營運週報」時的**視覺與結構契約**。  
 **不**從頭重建報表；對齊已建 Looker **Alter Ego Weekly Ops**，版面以本檔＋sample 為準。  
-**Sample 圖**：[`evidence/marketing/alter_ego_ops_weekly_sample.jpg`](./evidence/marketing/alter_ego_ops_weekly_sample.jpg)（mock；非正式數）。
+**Sample 圖（mock）**：[`evidence/marketing/alter_ego_ops_weekly_sample.jpg`](./evidence/marketing/alter_ego_ops_weekly_sample.jpg)（非正式數）。  
+**鎖定實況 sample（CEO 2026-12-08 確認保留）**：[`evidence/marketing/alter_ego_ops_weekly_v1_2_locked_sample.png`](./evidence/marketing/alter_ego_ops_weekly_v1_2_locked_sample.png)＝標準週 [`ops_weekly_visual_2026-12-06.png`](./evidence/marketing/ops_weekly_visual_2026-12-06.png)（橙＝本週／灰＝上週；含 g_post／漏斗／Tier A／WoW 雙欄）。**後續週報須維持此格式**，勿縮回只顯示 `sign_up`。
 
 相關：[`marketing_weekly_ops_runbook.md`](./marketing_weekly_ops_runbook.md)、[`marketing_looker_sheet_setup.md`](./marketing_looker_sheet_setup.md)、[`marketing_analytics_ai_contract.md`](./marketing_analytics_ai_contract.md)。
 
@@ -15,7 +16,7 @@
 | 品牌主標 | **Alter Ego Ops**（最大、粗） |
 | 副標 | **Weekly Report** |
 | 區間 | **This Week vs Last Week** · HKT **Mon–Sun** |
-| 頁尾 | `Mongo denominator for customers · GA4 for traffic only`；並標 **Report Schema Version: v1.0**（顯示用，不升 `schema_version`） |
+| 頁尾 | `Mongo denominator for customers · GA4 for traffic only`；並標 **Report Schema Version: v1.2**（顯示用；JSON `schema_version` 仍為 1） |
 | 正式版 | **禁止**留「Sample mock, not live data」 |
 
 ---
@@ -98,6 +99,26 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 | 2 | Email subscribers | Sheet ← Mongo：`email_subscribers_total`；註 total／new。訂閱者 ≠ 客戶 |
 | 3 | Revenue (Stripe USD) | Stripe USD；無資料顯示 —。HK$ 僅顯示（×7.8），禁 ROI 混幣，不用 `ga4_purchase` |
 
+### 4.1c 第三列（轉換／漏斗 · 網頁調整後必看 · schema v1.1+）
+
+| 順序 | 卡名 | 資料來源 |
+|------|------|----------|
+| 1 | GA4 generate_post（g_post） | `fetch_ga4` · 發文套件成功事件；**必須顯示**；≠ Mongo compose |
+| 2 | Compose success（Mongo） | counts `successful_generations` |
+| 3 | Funnel breakpoint | `funnel_signup_compose` |
+| 4 | `/dashboard` vs `/language` | GA4 traffic landing sessions |
+
+### 4.1d 第四列（Tier A 主題卡注意力 · schema v1.2）
+
+| 順序 | 卡名 | 資料來源 |
+|------|------|----------|
+| 1 | topic_open | Mongo interactions（`fetch_tier_a`；排除員工；含 guest） |
+| 2 | open_again | 同 browse 再開不同卡＋`topic_next` |
+| 3 | open_users | 本期開卡 unique |
+| 4 | return_7d | 本期開卡且前 7 日也曾開卡 |
+
+**不**進 Core 人數卡；與 GA4 `topic_open` 可並列對帳。
+
 ### 4.2 中列圖
 
 - **Sessions by medium**：橫條；Last week 灰／This week 橘（organic／cpc／referral／(none) 等）。
@@ -108,9 +129,16 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 - **Sessions by country**：世界地圖熱力＋Top countries 橫條（常見 HK／US／JP／KR／TW）。註記必須含 **Learning Signal Only**（樣本過小，勿用單週值做市場結論）。
 - **Device category**：甜甜圈；Desktop＝橘、Mobile＝灰（有 tablet 時另用淺灰，勿搶主色）。
 
-### 4.4 禁改
+### 4.4 WoW 對照（必備 · v1.2）
+
+- 每張數值卡：主數字＋WoW％＋`Last week (grey) N`＋橙／灰迷你對照條。
+- 另開兩欄：**WoW · Conversion**（g_post／sign_up／compose／guest_cta／new users）與 **WoW · Tier A**（topic_open／again／users／return_7d／GA4 open）。
+- medium／landing／country 長條維持橙＝本週、灰＝上週。
+
+### 4.5 禁改
 
 - 不把人數卡改成只讀 GA4 users。
+- 不刪 **g_post**／漏斗／Tier A／WoW 灰橙對照（CEO 鎖定可見新數據）。
 - 不新增第一屏雜訊（多餘 KPI 條、促銷貼紙）。
 - 不另開第二套「從頭設定」的 Looker 報表取代本契約（沿用既有報表 ID 擴充）。
 
@@ -121,7 +149,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 - **人／客戶分母**＝Mongo 外部（Sheet 卡）。
 - **流量**＝GA4（sessions、medium、landing、geo、device）。
 - **花費**＝Ads HKD。
-- GA4 `sign_up` **不可**當成外部新客數。
+- GA4 `sign_up` **不可**當成外部新客數；**g_post**＝GA4 `generate_post`（≠ Mongo compose）。
 
 ---
 
@@ -129,8 +157,9 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 
 每週交付前對照：
 
-- [ ] 版面結構符合第 4 節（頂列 6 卡＋第二列 Valid／Email／Revenue＋四圖區＋頁尾 schema v1.0）
-- [ ] 色／圖例符合第 2 節（橘＝本週、灰＝上週）
+- [ ] 版面結構符合第 4 節（頂列 6＋第二列 Valid／Email／Revenue＋**4.1c／4.1d**＋**4.4 WoW**＋中下列圖＋頁尾 schema **v1.2**）
+- [ ] 色／圖例符合第 2 節（橘＝本週、灰＝上週）；對照鎖定 sample
+- [ ] **g_post** 有數且可見；Tier A 有 Mongo（可並列 GA4）
 - [ ] 人數／Ads／燈號來自當週 Sheet／快照（非手貼過期 CSV）
 - [ ] 頁尾無 mock 字樣；數為當週 production
 - [ ] 六段分析稿另交（合約）；本檔只管儀表版面
@@ -139,4 +168,4 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 
 ## 7. 變更
 
-改色票或增刪第一屏模組＝改本檔並知會 CEO；**禁**私改 KPI 定義（見合約）。
+改色票或增刪第一屏模組＝改本檔並知會 CEO；**禁**私改 KPI 定義（見合約）。**禁**在未徵得 CEO 同意下縮回 v1.0（只畫 sign_up）。
