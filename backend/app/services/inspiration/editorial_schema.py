@@ -21,7 +21,7 @@ def _clean_bullets(raw: Any) -> List[str]:
         s = str(b or "").strip()
         if s:
             out.append(s[:240])
-    return out[:5]
+    return out[:3]
 
 
 def parse_editorial_json(text: str) -> Tuple[Optional[Dict[str, Any]], str]:
