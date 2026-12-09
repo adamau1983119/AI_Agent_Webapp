@@ -2,7 +2,10 @@
 import json
 
 from app.services.inspiration.editorial_analysis_service import EDITORIAL_PROMPT_VERSION
-from app.services.inspiration.editorial_cache import cache_is_fresh
+from app.services.inspiration.editorial_cache import (
+    cache_is_fresh,
+    read_fresh_editorial,
+)
 from app.services.inspiration.editorial_schema import (
     adversarial_verify,
     parse_editorial_json,
@@ -20,6 +23,30 @@ def test_cache_fresh_requires_prompt_version():
         }
     )
     assert EDITORIAL_PROMPT_VERSION == "editorial_v3"
+
+
+def test_read_fresh_editorial_open_path_no_stale():
+    """Open path: only current prompt_version; stale/missing → None (hold)."""
+    fresh = {
+        "status": "ok",
+        "analysis": {"sections": {}},
+        "prompt_version": EDITORIAL_PROMPT_VERSION,
+    }
+    stale = {
+        "status": "ok",
+        "analysis": {"sections": {}},
+        "prompt_version": "editorial_v2",
+    }
+    topic = {
+        "editorial_analysis_i18n": {
+            "zh-TW": fresh,
+            "en": stale,
+        }
+    }
+    assert read_fresh_editorial(topic, "zh-TW") is fresh
+    assert read_fresh_editorial(topic, "en") is None
+    assert read_fresh_editorial(topic, "ja") is None
+    assert read_fresh_editorial({}, "zh-TW") is None
 
 
 def test_editorial_parse_ok():
