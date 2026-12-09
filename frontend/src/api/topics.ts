@@ -210,7 +210,7 @@ export const topicsAPI = {
     })
   },
 
-  /** P3：按需靈感分析 JSON（不進 Gen po） */
+  /** P3：靈感分析只讀預產快取（對齊系統 UI 語；不進 Gen po、開卡不跑 LLM） */
   editorialAnalysis: async (
     topicId: string,
     lang?: string
@@ -223,7 +223,7 @@ export const topicsAPI = {
     const qs = lang ? `?lang=${encodeURIComponent(lang)}` : ''
     return fetchAPI(`/topics/${topicId}/editorial-analysis${qs}`, {
       method: 'POST',
-      timeout: 120000,
+      timeout: 20000,
     })
   },
 

@@ -41,6 +41,7 @@ export default function TopicInspirationPanel({
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [hold, setHold] = useState(false)
+  const [holdReason, setHoldReason] = useState<string | null>(null)
   const [sections, setSections] = useState<Record<string, Section> | null>(null)
   const [loadedLang, setLoadedLang] = useState<string | null>(null)
 
@@ -50,11 +51,13 @@ export default function TopicInspirationPanel({
     // Clear previous language body immediately so UI never shows mixed languages.
     setSections(null)
     setHold(false)
+    setHoldReason(null)
     setLoadedLang(null)
     setLoading(true)
 
     const run = async () => {
       try {
+        // Cache-only read keyed by system UI language (no live LLM on open).
         const res = await topicsAPI.editorialAnalysis(topicId, language)
         if (cancelled) return
         if (res?.status === 'ok' && res.analysis?.sections) {
@@ -62,9 +65,13 @@ export default function TopicInspirationPanel({
           setLoadedLang(language)
         } else {
           setHold(true)
+          setHoldReason(res?.reason || 'hold')
         }
       } catch {
-        if (!cancelled) setHold(true)
+        if (!cancelled) {
+          setHold(true)
+          setHoldReason('hold')
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -89,7 +96,9 @@ export default function TopicInspirationPanel({
       )}
       {hold && !loading && (
         <p className="text-sm text-gray-500 font-sans" data-testid="text-topic-inspiration-hold">
-          {t('inspiration.hold')}
+          {holdReason === 'editorial_pregen_pending'
+            ? t('inspiration.pregenPending')
+            : t('inspiration.hold')}
         </p>
       )}
       {trendCopyMode === 'hold_no_evidence' && (

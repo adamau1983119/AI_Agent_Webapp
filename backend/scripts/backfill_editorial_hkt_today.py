@@ -1,7 +1,10 @@
-"""Backfill editorial_analysis_i18n (editorial_v2) for HKT-today public cards.
+"""Backfill editorial_analysis_i18n for HKT-today public cards.
 
-Usage (repo root, venv):
-  python backend/scripts/backfill_editorial_hkt_today.py
+Writes all supported_languages() at current EDITORIAL_PROMPT_VERSION
+(e.g. editorial_v3). Open path is cache-only — run this after deploy / version bump.
+
+Usage (from backend/, with production .env):
+  python scripts/backfill_editorial_hkt_today.py
 """
 from __future__ import annotations
 

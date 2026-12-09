@@ -429,8 +429,8 @@ async def generate_topic_editorial_analysis(
     current_user: Optional[dict] = Depends(get_current_user_optional),
 ):
     """
-    P3：按需靈感分析 JSON（DeepSeek）。不寫入 Gen po／article_prompt。
-    有快取則回傳；失敗 HOLD。
+    P3：靈感分析只讀預產快取（對齊系統 UI 語）。不寫入 Gen po。
+    預產僅 finalize／backfill；開卡路徑不呼叫 LLM。
     """
     language = normalize_language(
         lang or get_user_language(user=current_user, request=request)
@@ -453,29 +453,16 @@ async def generate_topic_editorial_analysis(
             "status": "hold",
             "reason": "legacy_topic_no_trend_evidence",
         }
-    from app.services.inspiration.editorial_cache import (
-        cache_is_fresh,
-        ensure_editorial_cached,
-    )
+    from app.services.inspiration.editorial_cache import read_fresh_editorial
 
-    cache = topic.get("editorial_analysis_i18n") or {}
-    if isinstance(cache, dict) and cache_is_fresh(cache.get(language)):
-        cached = cache[language]
+    cached = read_fresh_editorial(topic, language)
+    if cached is not None:
         return {"topic_id": topic_id, "language": language, **cached}
-
-    await ensure_editorial_cached(
-        topic_id, languages=(language,), topic_repo=topic_repo
-    )
-    topic = await topic_repo.get_topic_by_id(topic_id) or topic
-    cache = topic.get("editorial_analysis_i18n") or {}
-    entry = cache.get(language) if isinstance(cache, dict) else None
-    if isinstance(entry, dict):
-        return {"topic_id": topic_id, "language": language, **entry}
     return {
         "topic_id": topic_id,
         "language": language,
         "status": "hold",
-        "reason": "editorial_ensure_empty",
+        "reason": "editorial_pregen_pending",
     }
 
 

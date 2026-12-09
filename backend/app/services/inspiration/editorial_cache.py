@@ -1,4 +1,4 @@
-"""Ensure editorial_analysis_i18n cache (pregen + on-demand). MD-M2 ≤150."""
+"""editorial_analysis_i18n: pregen/backfill + open-path cache read. MD-M2 ≤150."""
 from __future__ import annotations
 
 import logging
@@ -39,6 +39,17 @@ def cache_is_fresh(entry: Any) -> bool:
     if entry.get("status") != "ok" or not entry.get("analysis"):
         return False
     return entry.get("prompt_version") == EDITORIAL_PROMPT_VERSION
+
+
+def read_fresh_editorial(topic: Dict[str, Any], language: str) -> Optional[Dict[str, Any]]:
+    """Open-path: return fresh cache for UI language, or None (no LLM)."""
+    cache = topic.get("editorial_analysis_i18n") or {}
+    if not isinstance(cache, dict):
+        return None
+    entry = cache.get(language)
+    if cache_is_fresh(entry):
+        return entry if isinstance(entry, dict) else None
+    return None
 
 
 async def ensure_editorial_cached(
