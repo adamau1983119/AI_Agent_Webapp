@@ -215,13 +215,19 @@ class ArticleExtractor:
         return out
 
     def _extract_content_soup(self, soup: Any) -> str:
-        from app.utils.article_boilerplate import clean_extracted_text, strip_boilerplate_nodes
+        from app.utils.article_boilerplate import (
+            clean_extracted_text,
+            commerce_line_hits,
+            strip_boilerplate_nodes,
+        )
 
-        best = ""
+        jsonld_raw = ""
         for raw in self._jsonld_bodies(soup):
-            cleaned = clean_extracted_text(raw)
-            if len(cleaned) > len(best):
-                best = cleaned
+            if len(raw) > len(jsonld_raw):
+                jsonld_raw = raw
+        jsonld_best = clean_extracted_text(jsonld_raw) if jsonld_raw else ""
+        dom_raw = ""
+        dom_best = ""
         candidates: List[Any] = list(soup.find_all("article"))
         for extra in (
             soup.find("div", attrs={"itemprop": "articleBody"}),
@@ -249,9 +255,19 @@ class ArticleExtractor:
             strip_boilerplate_nodes(container_copy)
             text = container_copy.get_text(separator="\n", strip=True)
             cleaned = clean_extracted_text(text)
-            if len(cleaned) > len(best):
-                best = cleaned
-        return best[:5000] if best else ""
+            if len(cleaned) > len(dom_best):
+                dom_best = cleaned
+                dom_raw = text
+        if not dom_best:
+            return jsonld_best[:5000] if jsonld_best else ""
+        if not jsonld_best:
+            return dom_best[:5000]
+        # Prefer DOM when raw JSON-LD carries denser inline commerce chrome.
+        if commerce_line_hits(jsonld_raw) > commerce_line_hits(dom_raw) + 1:
+            return dom_best[:5000]
+        if len(dom_best) >= len(jsonld_best):
+            return dom_best[:5000]
+        return jsonld_best[:5000]
 
     def _extract_content_regex(self, html_text: str) -> str:
         # 去除 script, style, nav 等標籤內容
