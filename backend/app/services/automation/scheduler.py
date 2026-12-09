@@ -415,9 +415,18 @@ class SchedulerService:
             logger.info(f"{category_name} 分類完成，共建立 {len(created_topics)} 個主題")
             if created_topics:
                 from app.services.automation.topic_card_finalize import finalize_produced_cards
+                from app.services.inspiration.editorial_cache import (
+                    ensure_editorial_for_topics,
+                )
                 ids = [t["id"] for t in created_topics if t.get("id")]
                 await finalize_produced_cards(ids)
-            
+                try:
+                    await ensure_editorial_for_topics(ids)
+                except Exception as ed_err:
+                    logger.warning(
+                        "editorial pregen after %s create: %s", category_name, ed_err
+                    )
+
         except Exception as e:
             logger.error(f"為 {category_name} 分類生成主題失敗: {e}")
     
@@ -566,10 +575,17 @@ class SchedulerService:
             logger.info(f"手動生成完成，共建立 {len(created_topics)} 個主題")
             if created_topics:
                 from app.services.automation.topic_card_finalize import finalize_produced_cards
+                from app.services.inspiration.editorial_cache import (
+                    ensure_editorial_for_topics,
+                )
                 ids = [t["id"] for t in created_topics if t.get("id")]
                 await finalize_produced_cards(ids)
+                try:
+                    await ensure_editorial_for_topics(ids)
+                except Exception as ed_err:
+                    logger.warning("editorial pregen after manual create: %s", ed_err)
             return created_topics
-            
+
         except Exception as e:
             logger.error(f"手動生成主題失敗: {e}")
             raise

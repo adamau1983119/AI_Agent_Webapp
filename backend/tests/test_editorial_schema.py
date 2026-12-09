@@ -1,11 +1,25 @@
 """P3 discover pattern: test_*editorial*"""
 import json
 
+from app.services.inspiration.editorial_analysis_service import EDITORIAL_PROMPT_VERSION
+from app.services.inspiration.editorial_cache import cache_is_fresh
 from app.services.inspiration.editorial_schema import (
     adversarial_verify,
     parse_editorial_json,
 )
 from app.services.inspiration.soft_selection import posting_potential_stub
+
+
+def test_cache_fresh_requires_prompt_version():
+    assert not cache_is_fresh({"status": "ok", "analysis": {"sections": {}}})
+    assert cache_is_fresh(
+        {
+            "status": "ok",
+            "analysis": {"sections": {}},
+            "prompt_version": EDITORIAL_PROMPT_VERSION,
+        }
+    )
+    assert EDITORIAL_PROMPT_VERSION == "editorial_v2"
 
 
 def test_editorial_parse_ok():

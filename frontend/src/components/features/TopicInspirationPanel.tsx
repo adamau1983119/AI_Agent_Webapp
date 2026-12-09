@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Tag, Search, Users, Sparkles } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { topicsAPI } from '@/api/topics'
 
@@ -13,7 +14,6 @@ type Section = {
 type Props = {
   topicId: string
   language: string
-  thumbUrl?: string
   trendCopyMode?: string | null
 }
 
@@ -26,49 +26,61 @@ const LABEL_KEY: Record<SectionKey, string> = {
   angle: 'inspiration.sectionAngle',
 }
 
+const ICONS = {
+  brand: Tag,
+  search: Search,
+  audience: Users,
+  angle: Sparkles,
+} as const
+
 export default function TopicInspirationPanel({
   topicId,
   language,
-  thumbUrl,
   trendCopyMode,
 }: Props) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [hold, setHold] = useState(false)
   const [sections, setSections] = useState<Record<string, Section> | null>(null)
+  const inflight = useRef(false)
+  const doneKey = useRef('')
 
-  const load = async () => {
-    setLoading(true)
-    setHold(false)
-    try {
-      const res = await topicsAPI.editorialAnalysis(topicId, language)
-      if (res?.status === 'ok' && res.analysis?.sections) {
-        setSections(res.analysis.sections)
-      } else {
-        setHold(true)
+  useEffect(() => {
+    const key = `${topicId}::${language}`
+    if (!topicId || doneKey.current === key || inflight.current) return
+    let cancelled = false
+    const run = async () => {
+      inflight.current = true
+      setLoading(true)
+      setHold(false)
+      setSections(null)
+      try {
+        const res = await topicsAPI.editorialAnalysis(topicId, language)
+        if (cancelled) return
+        if (res?.status === 'ok' && res.analysis?.sections) {
+          setSections(res.analysis.sections)
+          doneKey.current = key
+        } else {
+          setHold(true)
+        }
+      } catch {
+        if (!cancelled) setHold(true)
+      } finally {
+        inflight.current = false
+        if (!cancelled) setLoading(false)
       }
-    } catch {
-      setHold(true)
-    } finally {
-      setLoading(false)
     }
-  }
+    void run()
+    return () => {
+      cancelled = true
+    }
+  }, [topicId, language])
 
   return (
     <section
-      className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5 sm:p-6 space-y-4"
+      className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5 w-full min-w-0"
       data-testid="section-topic-inspiration"
     >
-      {!sections && !loading && (
-        <button
-          type="button"
-          onClick={load}
-          data-testid="btn-topic-inspiration-load"
-          className="min-h-[44px] px-4 py-2 rounded-lg bg-primary/10 text-primary font-sans text-sm font-medium hover:bg-primary/15"
-        >
-          {t('inspiration.loadAnalysis')}
-        </button>
-      )}
       {loading && (
         <p className="text-sm text-gray-500 font-sans" data-testid="text-topic-inspiration-loading">
           {t('inspiration.loading')}
@@ -88,27 +100,34 @@ export default function TopicInspirationPanel({
         ORDER.map((key) => {
           const sec = sections[key]
           if (!sec) return null
+          const Icon = ICONS[key]
           return (
             <div
               key={key}
-              className="grid grid-cols-1 sm:grid-cols-[72px_1fr] gap-3 items-start border-t border-gray-100 dark:border-gray-700/50 pt-4 first:border-0 first:pt-0"
+              className="w-full min-w-0 space-y-2.5 sm:space-y-3"
               data-testid={`block-inspiration-${key}`}
             >
-              <div className="w-[72px] h-[72px] rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900 shrink-0">
-                {thumbUrl ? (
-                  <img src={thumbUrl} alt="" className="w-full h-full object-cover object-top" />
-                ) : (
-                  <div className="w-full h-full bg-primary/5" />
-                )}
+              <div className="flex items-center justify-between gap-3 w-full min-w-0 rounded-full bg-primary px-4 sm:px-5 py-2.5 sm:py-3 shadow-sm">
+                <span className="min-w-0 flex-1 font-sans text-xs sm:text-sm font-semibold tracking-wide text-white break-words">
+                  {t(LABEL_KEY[key])}
+                </span>
+                <span
+                  className="shrink-0 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/80 text-white"
+                  aria-hidden
+                >
+                  <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2} />
+                </span>
               </div>
-              <div className="min-w-0 space-y-1.5">
-                <h3 className="font-display text-base font-semibold text-gray-900 dark:text-white">
-                  {sec.title || t(LABEL_KEY[key])}
-                </h3>
-                <p className="text-sm text-gray-700 dark:text-gray-300 font-sans leading-relaxed">
+              <div className="min-w-0 space-y-1.5 px-0.5 sm:px-1">
+                {sec.title ? (
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-gray-900 dark:text-white break-words">
+                    {sec.title}
+                  </h3>
+                ) : null}
+                <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 font-sans leading-relaxed break-words">
                   {sec.lead}
                 </p>
-                <ul className="list-disc pl-5 space-y-1 text-sm text-gray-700 dark:text-gray-300 font-sans">
+                <ul className="list-disc pl-5 space-y-1 text-sm sm:text-base text-gray-700 dark:text-gray-300 font-sans break-words">
                   {(sec.bullets || []).slice(0, 5).map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
