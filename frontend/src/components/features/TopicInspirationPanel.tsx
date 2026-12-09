@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Tag, Search, Users, Sparkles } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { topicsAPI } from '@/api/topics'
@@ -42,31 +42,30 @@ export default function TopicInspirationPanel({
   const [loading, setLoading] = useState(false)
   const [hold, setHold] = useState(false)
   const [sections, setSections] = useState<Record<string, Section> | null>(null)
-  const inflight = useRef(false)
-  const doneKey = useRef('')
+  const [loadedLang, setLoadedLang] = useState<string | null>(null)
 
   useEffect(() => {
-    const key = `${topicId}::${language}`
-    if (!topicId || doneKey.current === key || inflight.current) return
+    if (!topicId || !language) return
     let cancelled = false
+    // Clear previous language body immediately so UI never shows mixed languages.
+    setSections(null)
+    setHold(false)
+    setLoadedLang(null)
+    setLoading(true)
+
     const run = async () => {
-      inflight.current = true
-      setLoading(true)
-      setHold(false)
-      setSections(null)
       try {
         const res = await topicsAPI.editorialAnalysis(topicId, language)
         if (cancelled) return
         if (res?.status === 'ok' && res.analysis?.sections) {
           setSections(res.analysis.sections)
-          doneKey.current = key
+          setLoadedLang(language)
         } else {
           setHold(true)
         }
       } catch {
         if (!cancelled) setHold(true)
       } finally {
-        inflight.current = false
         if (!cancelled) setLoading(false)
       }
     }
@@ -75,6 +74,8 @@ export default function TopicInspirationPanel({
       cancelled = true
     }
   }, [topicId, language])
+
+  const showSections = sections && loadedLang === language
 
   return (
     <section
@@ -86,7 +87,7 @@ export default function TopicInspirationPanel({
           {t('inspiration.loading')}
         </p>
       )}
-      {hold && (
+      {hold && !loading && (
         <p className="text-sm text-gray-500 font-sans" data-testid="text-topic-inspiration-hold">
           {t('inspiration.hold')}
         </p>
@@ -96,7 +97,7 @@ export default function TopicInspirationPanel({
           {t('inspiration.pendingTrends')}
         </p>
       )}
-      {sections &&
+      {showSections &&
         ORDER.map((key) => {
           const sec = sections[key]
           if (!sec) return null
