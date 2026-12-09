@@ -15,11 +15,17 @@ from app.utils.logger import log_cost_event
 
 logger = logging.getLogger(__name__)
 
+# Bump when prompt/section semantics change (cache must miss old prose).
+EDITORIAL_PROMPT_VERSION = "editorial_v2"
+
 _SECTION_HINTS = {
-    "brand": "品牌定位／類比／不像誰／成熟度",
-    "search": "為何給卡／搜尋證據（無證據勿寫上升％）",
-    "audience": "適合哪類觀眾",
-    "angle": "可發觀點／取捨／風險（Tesla 級）",
+    "brand": (
+        "本卡出現的品牌／主體；搜尋／SEO 關注（定性、禁止捏造％）；"
+        "客人 Po 這篇如何幫媒體／帳號流量。美食等無品牌時用高搜尋料理名＋符號食材。"
+    ),
+    "search": "為何系統給這張卡／可驗證關注點（無 Trends 證據勿寫上升％）",
+    "audience": "誰該 Po、誰會點／轉；對該觀眾為何值得發這張卡",
+    "angle": "建議怎麼 Po（切入點／風險／可複製）；一句扣回「值得發」",
 }
 
 _SPECIALIST = {
@@ -38,7 +44,10 @@ def _prompt(title: str, summary_flash: str, category: str, language: str) -> str
     hints = "\n".join(f"- {k}: {_SECTION_HINTS[k]}" for k in SECTION_KEYS)
     return f"""你是網紅內容分析編輯（頻道 Specialist：{specialist}）。只輸出 JSON（不要 markdown）。
 語言={lang}；頻道={category}。
+核心任務：根據本卡事實，說明「為什麼值得客人去 Po 這張卡的內容」＋專業意見。
+禁止泛產業空談、禁止與本卡無關的評論。
 每 section 必須含 title、lead（一句導語）、bullets（3～5 條；主詞+結論+依據）。
+title／lead／bullets 全文必須是語言={lang}（專有名詞可保留原文）。
 禁止形容詞牆、禁止捏造搜尋％、禁止投資建議口吻。
 
 結構：
@@ -97,11 +106,18 @@ async def generate_editorial_analysis(
             topic_id=topic_id or "pending",
             language=language,
             category=category,
+            prompt_version=EDITORIAL_PROMPT_VERSION,
         )
         return {
             "status": "ok",
             "analysis": analysis,
             "language": language,
             "allow_search_pct": allow_pct,
+            "prompt_version": EDITORIAL_PROMPT_VERSION,
         }
-    return {"status": "hold", "reason": last_err, "language": language}
+    return {
+        "status": "hold",
+        "reason": last_err,
+        "language": language,
+        "prompt_version": EDITORIAL_PROMPT_VERSION,
+    }

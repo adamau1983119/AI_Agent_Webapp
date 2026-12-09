@@ -703,7 +703,6 @@ export default function TopicDetail() {
         <TopicInspirationPanel
           topicId={topic.id}
           language={language}
-          thumbUrl={heroImageUrl || undefined}
           trendCopyMode={topic.trend_copy_mode || topic.trendCopyMode}
         />
       )}

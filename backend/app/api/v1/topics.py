@@ -453,38 +453,30 @@ async def generate_topic_editorial_analysis(
             "status": "hold",
             "reason": "legacy_topic_no_trend_evidence",
         }
-    trend_ev = topic.get("trend_evidence")
+    from app.services.inspiration.editorial_cache import (
+        cache_is_fresh,
+        ensure_editorial_cached,
+    )
 
     cache = topic.get("editorial_analysis_i18n") or {}
-    if isinstance(cache, dict) and isinstance(cache.get(language), dict):
+    if isinstance(cache, dict) and cache_is_fresh(cache.get(language)):
         cached = cache[language]
-        if cached.get("status") == "ok" and cached.get("analysis"):
-            return {"topic_id": topic_id, "language": language, **cached}
+        return {"topic_id": topic_id, "language": language, **cached}
 
-    from app.services.inspiration.editorial_analysis_service import (
-        generate_editorial_analysis,
+    await ensure_editorial_cached(
+        topic_id, languages=(language,), topic_repo=topic_repo
     )
-
-    result = await generate_editorial_analysis(
-        title=str(topic.get("title") or ""),
-        summary_flash=str(topic.get("summary_flash") or topic.get("description") or ""),
-        category=str(
-            getattr(topic.get("category"), "value", None) or topic.get("category") or ""
-        ),
-        language=language,
-        trend_evidence=trend_ev,
-        topic_id=topic_id,
-    )
-    if result.get("status") == "ok":
-        new_cache = dict(cache) if isinstance(cache, dict) else {}
-        new_cache[language] = result
-        try:
-            await topic_repo.update_topic(
-                topic_id, {"editorial_analysis_i18n": new_cache}
-            )
-        except Exception as e:
-            logger.warning("editorial cache write fail %s: %s", topic_id, e)
-    return {"topic_id": topic_id, **result}
+    topic = await topic_repo.get_topic_by_id(topic_id) or topic
+    cache = topic.get("editorial_analysis_i18n") or {}
+    entry = cache.get(language) if isinstance(cache, dict) else None
+    if isinstance(entry, dict):
+        return {"topic_id": topic_id, "language": language, **entry}
+    return {
+        "topic_id": topic_id,
+        "language": language,
+        "status": "hold",
+        "reason": "editorial_ensure_empty",
+    }
 
 
 @router.post("/{topic_id}/translate-display", response_model=TopicTranslateDisplayResponse)
