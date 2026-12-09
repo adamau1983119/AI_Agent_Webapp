@@ -1,6 +1,6 @@
 /**
  * 互動按鈕組件
- * 提供 Like/Dislike/Edit/Replace 功能
+ * 提供 Like/Dislike/Edit/Replace 功能（全裝置頁內小鈕，無固定底欄）
  */
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -64,7 +64,6 @@ export default function InteractionButtons({
     return t('common.failed')
   }
 
-  // Like mutation
   const likeMutation = useMutation({
     mutationFn: (vars: InteractionSubmitVars) => submitInteraction('like', vars),
     onSuccess: () => {
@@ -82,7 +81,6 @@ export default function InteractionButtons({
     },
   })
 
-  // Dislike mutation
   const dislikeMutation = useMutation({
     mutationFn: (vars: InteractionSubmitVars) => submitInteraction('dislike', vars),
     onSuccess: () => {
@@ -102,7 +100,6 @@ export default function InteractionButtons({
 
   const handleLike = () => {
     if (isLiked) return
-    // 顯示原因選擇面板
     setSelectedAction('like')
     setShowReasonPanel(true)
     setSelectedReasons([])
@@ -111,7 +108,6 @@ export default function InteractionButtons({
 
   const handleDislike = () => {
     if (isDisliked) return
-    // 顯示原因選擇面板
     setSelectedAction('dislike')
     setShowReasonPanel(true)
     setSelectedReasons([])
@@ -148,10 +144,9 @@ export default function InteractionButtons({
   const reasons = selectedAction === 'like' ? positiveReasons : negativeReasons
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {/* 原因選擇面板 */}
+    <div className="flex flex-wrap gap-2 w-full">
       {showReasonPanel && selectedAction && (
-        <div className="w-full mb-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="w-full mb-2 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="mb-3">
             <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {selectedAction === 'like' ? t('interaction.selectLikeReasons') : t('interaction.selectDislikeReasons')}
@@ -160,8 +155,9 @@ export default function InteractionButtons({
               {reasons.map((reason) => (
                 <button
                   key={reason}
+                  type="button"
                   onClick={() => toggleReason(reason)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all min-h-[44px] touch-manipulation ${
                     selectedReasons.includes(reason)
                       ? selectedAction === 'like'
                         ? 'bg-green-500 text-white'
@@ -183,9 +179,10 @@ export default function InteractionButtons({
           </div>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={handleSubmitReason}
               disabled={likeMutation.isPending || dislikeMutation.isPending}
-              className={`px-4 py-2 text-sm font-medium text-white rounded-md transition-colors ${
+              className={`px-4 py-2 text-sm font-medium text-white rounded-md transition-colors min-h-[44px] touch-manipulation ${
                 selectedAction === 'like'
                   ? 'bg-green-600 hover:bg-green-700'
                   : 'bg-red-600 hover:bg-red-700'
@@ -194,9 +191,10 @@ export default function InteractionButtons({
               {t('common.submit')}
             </button>
             <button
+              type="button"
               onClick={handleCancelReason}
               disabled={likeMutation.isPending || dislikeMutation.isPending}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-md transition-colors min-h-[44px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t('common.cancel')}
             </button>
@@ -204,112 +202,70 @@ export default function InteractionButtons({
         </div>
       )}
 
-      {/* 桌面版：水平排列 */}
-      <div className="hidden lg:flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
+          type="button"
+          data-testid="btn-interact-like"
           onClick={handleLike}
           disabled={likeMutation.isPending || isLiked}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px] ${
+          className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px] ${
             isLiked
               ? 'bg-green-100 text-green-700 border-2 border-green-500'
               : 'bg-green-50 hover:bg-green-100 text-green-700'
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          <ThumbsUp className="w-5 h-5" />
+          <ThumbsUp className="w-5 h-5 shrink-0" />
           <span className="text-sm font-medium">{t('style.like')}</span>
         </button>
 
         <button
+          type="button"
+          data-testid="btn-interact-dislike"
           onClick={handleDislike}
           disabled={dislikeMutation.isPending || isDisliked}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px] ${
+          className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px] ${
             isDisliked
               ? 'bg-red-100 text-red-700 border-2 border-red-500'
               : 'bg-red-50 hover:bg-red-100 text-red-700'
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          <ThumbsDown className="w-5 h-5" />
+          <ThumbsDown className="w-5 h-5 shrink-0" />
           <span className="text-sm font-medium">{t('style.dislike')}</span>
         </button>
 
         {onEdit && (
           <button
+            type="button"
             onClick={onEdit}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
           >
-            <Pencil className="w-5 h-5" />
+            <Pencil className="w-5 h-5 shrink-0" />
             <span className="text-sm font-medium">{t('common.edit')}</span>
           </button>
         )}
 
         {onReplace && (
           <button
+            type="button"
             onClick={onReplace}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
           >
-            <ImageIcon className="w-5 h-5" />
+            <ImageIcon className="w-5 h-5 shrink-0" />
             <span className="text-sm font-medium">{t('images.replacePhoto')}</span>
           </button>
         )}
 
         {onViewHistory && (
           <button
+            type="button"
             onClick={onViewHistory}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-lg transition-colors touch-manipulation min-w-[44px] min-h-[44px]"
           >
-            <History className="w-5 h-5" />
+            <History className="w-5 h-5 shrink-0" />
             <span className="text-sm font-medium">{t('common.history')}</span>
           </button>
         )}
       </div>
-
-      {/* 手機版：固定底部欄 */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 safe-area-bottom">
-        <div className="flex items-center justify-around px-4 py-3">
-          <button
-            onClick={handleLike}
-            disabled={likeMutation.isPending || isLiked}
-            className={`flex flex-col items-center gap-1 min-w-[60px] min-h-[60px] p-2 rounded-lg touch-manipulation ${
-              isLiked ? 'bg-green-100' : 'active:bg-green-50'
-            } disabled:opacity-50`}
-          >
-            <ThumbsUp className={`w-6 h-6 ${isLiked ? 'text-green-600' : 'text-green-600'}`} />
-            <span className="text-xs text-gray-600 font-medium">{t('style.like')}</span>
-          </button>
-
-          <button
-            onClick={handleDislike}
-            disabled={dislikeMutation.isPending || isDisliked}
-            className={`flex flex-col items-center gap-1 min-w-[60px] min-h-[60px] p-2 rounded-lg touch-manipulation ${
-              isDisliked ? 'bg-red-100' : 'active:bg-red-50'
-            } disabled:opacity-50`}
-          >
-            <ThumbsDown className={`w-6 h-6 ${isDisliked ? 'text-red-600' : 'text-red-600'}`} />
-            <span className="text-xs text-gray-600 font-medium">{t('style.dislike')}</span>
-          </button>
-
-          {onEdit && (
-            <button
-              onClick={onEdit}
-              className="flex flex-col items-center gap-1 min-w-[60px] min-h-[60px] p-2 rounded-lg active:bg-blue-50 touch-manipulation"
-            >
-              <Pencil className="w-6 h-6 text-blue-600" />
-              <span className="text-xs text-gray-600 font-medium">{t('common.edit')}</span>
-            </button>
-          )}
-
-          {onReplace && (
-            <button
-              onClick={onReplace}
-              className="flex flex-col items-center gap-1 min-w-[60px] min-h-[60px] p-2 rounded-lg active:bg-purple-50 touch-manipulation"
-            >
-              <ImageIcon className="w-6 h-6 text-purple-600" />
-              <span className="text-xs text-gray-600 font-medium">{t('images.photo')}</span>
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   )
 }
-
