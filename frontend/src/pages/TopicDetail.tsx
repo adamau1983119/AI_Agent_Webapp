@@ -532,7 +532,7 @@ export default function TopicDetail() {
 
   return (
     <div
-      className={`p-4 sm:p-6 lg:p-8 min-h-screen bg-[#FAF9F7] dark:bg-gray-900 max-w-7xl mx-auto space-y-6 pb-28 lg:pb-8 ${
+      className={`p-4 sm:p-6 lg:p-8 min-h-screen bg-[#FAF9F7] dark:bg-gray-900 max-w-7xl mx-auto space-y-6 pb-24 lg:pb-8 ${
         tourOn ? 'pb-40' : ''
       }`}
     >
@@ -641,7 +641,7 @@ export default function TopicDetail() {
         data-testid="sticky-topic-howto-onetap"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 sm:gap-3 items-start max-w-7xl">
-          <div className="rounded-xl overflow-hidden bg-gray-900 border border-gray-100 dark:border-gray-700 w-full max-w-xl lg:max-w-none mx-auto lg:mx-0">
+          <div className="rounded-xl overflow-hidden bg-gray-900 border border-white w-full max-w-xl lg:max-w-none mx-auto lg:mx-0">
             <p className="sr-only">{t('inspiration.stickyHowTo')}</p>
             {/* 固定 16:9，避免矮固定高度把畫面壓扁（phone／pad／desktop） */}
             <div className="relative w-full aspect-video bg-gray-900">
