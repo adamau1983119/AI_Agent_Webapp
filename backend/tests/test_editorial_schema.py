@@ -19,7 +19,7 @@ def test_cache_fresh_requires_prompt_version():
             "prompt_version": EDITORIAL_PROMPT_VERSION,
         }
     )
-    assert EDITORIAL_PROMPT_VERSION == "editorial_v2"
+    assert EDITORIAL_PROMPT_VERSION == "editorial_v3"
 
 
 def test_editorial_parse_ok():
@@ -33,6 +33,19 @@ def test_editorial_parse_ok():
     assert reason == "ok" and parsed
     ok, _ = adversarial_verify(parsed, allow_search_pct=False)
     assert ok
+
+
+def test_editorial_trim_bullets_to_three():
+    sample = {
+        "brand": {"title": "a", "lead": "b", "bullets": ["1", "2", "3", "4", "5"]},
+        "search": {"title": "a", "lead": "b", "bullets": ["1", "2", "3", "4"]},
+        "audience": {"title": "a", "lead": "b", "bullets": ["1", "2", "3"]},
+        "angle": {"title": "a", "lead": "b", "bullets": ["1", "2", "3", "x"]},
+    }
+    parsed, reason = parse_editorial_json(json.dumps(sample))
+    assert reason == "ok" and parsed
+    for key in ("brand", "search", "audience", "angle"):
+        assert len(parsed["sections"][key]["bullets"]) == 3
 
 
 def test_editorial_reject_fake_pct():

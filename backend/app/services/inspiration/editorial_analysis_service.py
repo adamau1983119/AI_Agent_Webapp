@@ -16,7 +16,7 @@ from app.utils.logger import log_cost_event
 logger = logging.getLogger(__name__)
 
 # Bump when prompt/section semantics change (cache must miss old prose).
-EDITORIAL_PROMPT_VERSION = "editorial_v2"
+EDITORIAL_PROMPT_VERSION = "editorial_v3"
 
 _SECTION_HINTS = {
     "brand": (
@@ -46,7 +46,7 @@ def _prompt(title: str, summary_flash: str, category: str, language: str) -> str
 語言={lang}；頻道={category}。
 核心任務：根據本卡事實，說明「為什麼值得客人去 Po 這張卡的內容」＋專業意見。
 禁止泛產業空談、禁止與本卡無關的評論。
-每 section 必須含 title、lead（一句導語）、bullets（3～5 條；主詞+結論+依據）。
+每 section 必須含 title、lead（一句導語）、bullets（恰好 3 條；貴精不貴多；主詞+結論+依據）。
 title／lead／bullets 全文必須是語言={lang}（專有名詞可保留原文）。
 禁止形容詞牆、禁止捏造搜尋％、禁止投資建議口吻。
 

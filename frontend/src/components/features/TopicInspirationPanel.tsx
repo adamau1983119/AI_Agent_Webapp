@@ -129,7 +129,7 @@ export default function TopicInspirationPanel({
                   {sec.lead}
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-sm sm:text-base text-gray-700 dark:text-gray-300 font-sans break-words">
-                  {(sec.bullets || []).slice(0, 5).map((b, i) => (
+                  {(sec.bullets || []).slice(0, 3).map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
                 </ul>
