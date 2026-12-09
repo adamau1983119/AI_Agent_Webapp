@@ -12,16 +12,19 @@ _NOISE_LINE = re.compile(
     r"facebook|whatsapp|instagram|pinterest|twitter|linkedin|threads|"
     r"advertisement|sponsored|advertiser content|"
     r"跳至分類[:：]?.*|jump to categor(?:y|ies)[:：]?.*|"
+    r"jump to review|跳至評論|跳至評價|"
     r"your next read[:：]?.*|你的下一篇閱讀[:：]?.*|"
     r"last day to exhibit.*|book exhibit table.*|"
     r"disrupt doors open.*|register now\.?|"
     r"跳至主要內容|skip to(?:\s+the)?\s+main\s+content|"
     r"photo credit[:：]?.*|image credit[:：]?.*|圖片來源[:：]?.*|"
+    r"photo(?:\s*:)?\s*courtesy(?:\s+of)?\b.*|"
     r"share this(?:\s+article)?(?:\s+on\b.*)?|分享此文|分享本文|分享到|"
     r"在.{1,24}上分享(?:此文)?|"
     r"以電子郵件分享.*|列印此文|print this(?:\s+article)?|"
     r"加入討論|關注我們|追蹤我們|follow us|"
     r"複製連結|copy link|comments?|save|"
+    r"save to wishlist|add to (?:bag|cart|wishlist)|加入願望清單|"
     r"取得我們的\s*app|get our\s*app|"
     r"若你透過連結購買.*|vox media may earn|"
     r"點擊訂閱即表示.*|by submitting your email|"
@@ -30,6 +33,14 @@ _NOISE_LINE = re.compile(
     r"add us to your preferred sources on google|"
     r"popbee\s+popbee\s+circle.*|city\s+guide\s+popcast|"
     r"join the conversation"
+    r")$",
+    re.I,
+)
+# Mid-article product chrome (delete line; do NOT replace _CUTOFF appendix semantics).
+_INLINE_COMMERCE = re.compile(
+    r"^(?:"
+    r"shop|"
+    r"(?:US\s*)?\$\s?\d[\d,]*(?:\.\d+)?(?:\s+[A-Z][A-Z0-9 &'’\-]{1,28})?"
     r")$",
     re.I,
 )
@@ -100,12 +111,30 @@ def strip_boilerplate_nodes(soup: Any) -> None:
             tag.decompose()
 
 
+def _is_inline_commerce(line: str, key: str) -> bool:
+    if _INLINE_COMMERCE.match(line) or _INLINE_COMMERCE.match(key):
+        return True
+    if _NOISE_LINE.match(line) or _NOISE_LINE.match(key):
+        # Only wishlist / jump-to-review / photo courtesy count as stack anchors.
+        low = key.lower()
+        return (
+            "wishlist" in low
+            or "jump to review" in low
+            or "courtesy" in low
+            or "願望清單" in key
+            or "跳至評" in key
+        )
+    return False
+
+
 def _is_chrome_line(line: str, key: str) -> bool:
     if line.lower() in _NOISE_EXACT or key.lower() in _NOISE_EXACT:
         return True
     if _HANDLE.match(key) or _PHOTO_BY.match(key):
         return True
     if _NOISE_LINE.match(line) or _NOISE_LINE.match(key):
+        return True
+    if _INLINE_COMMERCE.match(line) or _INLINE_COMMERCE.match(key):
         return True
     if _CTA_PREFIX.match(key) or _CTA_PREFIX.match(line):
         return True
@@ -126,6 +155,14 @@ def _looks_like_body(line: str) -> bool:
     return len(line) >= 80
 
 
+def _is_short_productish(line: str) -> bool:
+    if _looks_like_body(line):
+        return False
+    if len(line) > 72 or _BODY_START.search(line):
+        return False
+    return True
+
+
 def _drop_leading_recirc(lines: List[str]) -> List[str]:
     for i, line in enumerate(lines):
         if _looks_like_body(line):
@@ -133,8 +170,55 @@ def _drop_leading_recirc(lines: List[str]) -> List[str]:
     return lines
 
 
+def _drop_inline_product_stacks(lines: List[str]) -> List[str]:
+    """Drop mid-article product-card runs (short lines anchored by price/wishlist)."""
+    n = len(lines)
+    drop = [False] * n
+    i = 0
+    while i < n:
+        key = _match_key(lines[i])
+        if _is_inline_commerce(lines[i], key) or _is_short_productish(lines[i]):
+            j = i
+            has_commerce = False
+            while j < n:
+                k = _match_key(lines[j])
+                if not (
+                    _is_inline_commerce(lines[j], k) or _is_short_productish(lines[j])
+                ):
+                    break
+                if _is_inline_commerce(lines[j], k):
+                    has_commerce = True
+                j += 1
+            if has_commerce and (j - i) >= 2:
+                for idx in range(i, j):
+                    drop[idx] = True
+            i = j
+            continue
+        i += 1
+    return [ln for ln, d in zip(lines, drop) if not d]
+
+
+def commerce_line_hits(text: str) -> int:
+    """Count inline commerce chrome lines (for JSON-LD vs DOM preference)."""
+    hits = 0
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        key = _match_key(line)
+        if _is_chrome_line(line, key) and (
+            _is_inline_commerce(line, key)
+            or "wishlist" in key.lower()
+            or "jump to review" in key.lower()
+            or "$" in line
+        ):
+            hits += 1
+    return hits
+
+
 def clean_extracted_text(text: str) -> str:
-    lines: List[str] = []
+    # Keep product-card chrome through stack drop, then strip remaining chrome.
+    provisional: List[str] = []
     for raw in (text or "").splitlines():
         line = raw.strip()
         if not line:
@@ -143,16 +227,22 @@ def clean_extracted_text(text: str) -> str:
         if not key or _ONLY_WRAP.match(line):
             continue
         if _CUTOFF.match(key):
-            if lines:
+            if provisional:
                 break
             continue
         if _CTA_PREFIX.match(key) or _CTA_PREFIX.match(line):
-            if lines:
+            if provisional:
                 break
             continue
-        if _is_chrome_line(line, key) or _TAG_RESIDUE.search(line):
+        if _TAG_RESIDUE.search(line):
             continue
-        lines.append(line)
+        provisional.append(line)
+    provisional = _drop_inline_product_stacks(provisional)
+    lines = [
+        ln
+        for ln in provisional
+        if not _is_chrome_line(ln, _match_key(ln))
+    ]
     lines = _drop_leading_recirc(lines)
     return drop_leading_staff_bios("\n\n".join(lines))[:5000]
 
