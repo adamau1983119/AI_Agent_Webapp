@@ -116,14 +116,14 @@ function stainSet(bscale: number): StainSpec[] {
 }
 
 const INK_EVENTS: InkEvent[] = [
-  { left: '16%', land: '56vh', dur: '5.6s', delay: '0s' },
-  { left: '30%', land: '64vh', dur: '6.3s', delay: '0.55s' },
-  { left: '46%', land: '50vh', dur: '5.2s', delay: '0.2s' },
-  { left: '58%', land: '68vh', dur: '6.6s', delay: '1.05s' },
-  { left: '72%', land: '54vh', dur: '5.7s', delay: '0.75s' },
-  { left: '24%', land: '72vh', dur: '6.1s', delay: '1.5s' },
-  { left: '64%', land: '46vh', dur: '5.4s', delay: '2.0s' },
-  { left: '40%', land: '60vh', dur: '5.9s', delay: '2.45s' },
+  { left: '12%', land: '186vh', dur: '5.6s', delay: '0s' },
+  { left: '22%', land: '198vh', dur: '6.3s', delay: '0.55s' },
+  { left: '78%', land: '182vh', dur: '5.2s', delay: '0.2s' },
+  { left: '88%', land: '194vh', dur: '6.6s', delay: '1.05s' },
+  { left: '84%', land: '178vh', dur: '5.7s', delay: '0.75s' },
+  { left: '16%', land: '206vh', dur: '6.1s', delay: '1.5s' },
+  { left: '90%', land: '190vh', dur: '5.4s', delay: '2.0s' },
+  { left: '8%', land: '202vh', dur: '5.9s', delay: '2.45s' },
 ];
 
 function parseDelaySeconds(delay: string): number {

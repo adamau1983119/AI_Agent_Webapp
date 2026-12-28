@@ -1,6 +1,6 @@
 /**
  * 登入前介紹頁（Landing / Welcome）
- * v8 · 變現敘事 + 黑白水點墨斑動效（LOCKED-v1）
+ * v8 · 精選主題敘事 + 黑白水點墨斑動效（LOCKED-v1）
  */
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -114,40 +114,58 @@ export default function Welcome() {
       </header>
 
       <main className="relative z-[1] flex-1 flex flex-col">
-        <section className="flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-6 sm:pt-10 pb-8 sm:pb-10">
-          <h1 className="font-display font-medium text-[clamp(2.1rem,5.2vw,3.5rem)] leading-[1.28] tracking-[0.02em] max-w-[16em]">
-            {t('landing.hero.titleLine1')}
-            <br />
-            {t('landing.hero.titleLine2')}
-          </h1>
+        <section className="relative flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-6 sm:pt-10 pb-8 sm:pb-10">
           <div
-            className="w-[7px] h-[7px] my-5 sm:my-6 bg-[#1a1a1a] rotate-45"
             aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-0 bottom-2 z-0 w-[min(94vw,44rem)] -translate-x-1/2 rounded-[2.75rem] blur-2xl"
+            style={{ backgroundColor: 'rgba(247, 245, 242, 0.88)' }}
           />
-          <p className="text-base tracking-[0.04em]">{t('landing.hero.mission')}</p>
-          <p className="mt-4 text-sm text-[#6b6b6b] max-w-xl leading-relaxed">
-            {t('landing.hero.subtitle')}
-          </p>
-          <div className="mt-8 sm:mt-9 flex w-full flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link
-              to="/dashboard"
-              data-testid="btn-landing-register"
-              onClick={() => trackWelcomeCta('hero_start')}
-              className="w-1/3 max-w-[11rem] min-h-[46px] px-2 py-3 rounded-full text-[11px] tracking-[0.12em] uppercase text-white flex items-center justify-center bg-gradient-to-b from-[#2a2a2a] to-[#0d0d0d] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_18px_rgba(0,0,0,0.12)] hover:from-[#333] hover:to-[#111] transition-colors"
-            >
-              {t('landing.cta.register')}
-            </Link>
-            <Link
-              to="/login"
-              data-testid="btn-landing-login-hero"
-              className="w-1/3 max-w-[11rem] min-h-[46px] px-2 py-3 rounded-full text-[11px] tracking-[0.12em] uppercase text-[#1a1a1a] border border-[#1a1a1a] flex items-center justify-center hover:bg-[#1a1a1a] hover:text-white transition-colors"
-            >
-              {t('landing.cta.login')}
-            </Link>
+          <div className="relative z-[1] flex w-full flex-col items-center">
+            <h1 className="font-display font-medium text-[clamp(2.1rem,5.2vw,3.5rem)] leading-[1.28] tracking-[0.02em] max-w-[16em]">
+              {t('landing.hero.titleLine1')}
+              <br />
+              {t('landing.hero.titleLine2')}
+            </h1>
+            <div
+              className="w-[7px] h-[7px] my-5 sm:my-6 bg-[#1a1a1a] rotate-45"
+              aria-hidden="true"
+            />
+            <p className="text-base tracking-[0.04em]">{t('landing.hero.mission')}</p>
+            <p className="mt-4 text-sm text-[#6b6b6b] max-w-xl leading-relaxed">
+              {t('landing.hero.subtitle')}
+            </p>
+            <ul className="mt-5 max-w-xl space-y-1.5 text-sm text-[#1a1a1a] leading-relaxed">
+              <li>{t('landing.hero.q1')}</li>
+              <li>{t('landing.hero.q2')}</li>
+              <li>{t('landing.hero.q3')}</li>
+              <li>{t('landing.hero.q4')}</li>
+            </ul>
+            <p className="mt-5 text-sm text-[#1a1a1a] max-w-xl leading-relaxed">
+              {t('landing.hero.close1')}
+              <br />
+              {t('landing.hero.close2')}
+            </p>
+            <div className="mt-8 sm:mt-9 flex w-full flex-row items-center justify-center gap-3 sm:gap-4">
+              <Link
+                to="/dashboard"
+                data-testid="btn-landing-register"
+                onClick={() => trackWelcomeCta('hero_start')}
+                className="w-[46%] max-w-[13.5rem] min-h-[46px] px-2 py-3 rounded-full text-[11px] tracking-[0.08em] text-white flex items-center justify-center text-center leading-tight bg-gradient-to-b from-[#2a2a2a] to-[#0d0d0d] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_18px_rgba(0,0,0,0.12)] hover:from-[#333] hover:to-[#111] transition-colors"
+              >
+                {t('landing.cta.seeToday')}
+              </Link>
+              <Link
+                to="/login"
+                data-testid="btn-landing-login-hero"
+                className="w-[46%] max-w-[13.5rem] min-h-[46px] px-2 py-3 rounded-full text-[11px] tracking-[0.12em] uppercase text-[#1a1a1a] border border-[#1a1a1a] flex items-center justify-center hover:bg-[#1a1a1a] hover:text-white transition-colors"
+              >
+                {t('landing.cta.login')}
+              </Link>
+            </div>
+            <p className="mt-5 text-[11px] text-[#a3a3a3] tracking-[0.1em]">
+              {t('landing.cta.loginPrompt')}
+            </p>
           </div>
-          <p className="mt-5 text-[11px] text-[#a3a3a3] tracking-[0.1em]">
-            {t('landing.cta.loginPrompt')}
-          </p>
         </section>
 
         <section className="relative z-[1] w-full max-w-md md:max-w-4xl mx-auto px-4 pb-8">

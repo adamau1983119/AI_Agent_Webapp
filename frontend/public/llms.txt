@@ -1,6 +1,6 @@
 # Alter Ego
 
-> AI creative companion for YouTubers and creators: discover topics, shape an Alter Ego voice, and publish channel-ready content.
+> Selected topic cards with a story: why this topic, who should post, which audience it can attract, and other angles worth exploring. One-tap post generation is optional. Alter Ego does not publish for you.
 
 ## Site
 
@@ -12,7 +12,7 @@
 
 ## Product
 
-Alter Ego (ai-alterego.com) helps creators find trending topics, build a personal content style (Alter Ego), manage My Channel, and generate publish kits. Primary markets: Traditional Chinese (zh-TW), English, Japanese.
+Alter Ego (ai-alterego.com) selects topics worth discussing from multiple sources and adds editorial analysis. Creators can then shape an Alter Ego voice, manage My Channel, and generate a post when they choose. Primary markets: Traditional Chinese (zh-TW), English, Japanese.
 
 ## Contact
 
