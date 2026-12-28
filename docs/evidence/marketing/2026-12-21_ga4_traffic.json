@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-12-21",
+  "period_end": "2026-12-27",
+  "provisional": false,
+  "source": "ga4_data_api",
+  "property_id": "557136140",
+  "totals": {
+    "sessions": 50.0,
+    "engaged_sessions": 6.0,
+    "total_users": 50.0,
+    "page_views": 52.0
+  },
+  "daily": [
+    {
+      "date": "2026-12-21",
+      "sessions": 16.0,
+      "engaged_sessions": 1.0
+    },
+    {
+      "date": "2026-12-22",
+      "sessions": 2.0,
+      "engaged_sessions": 1.0
+    },
+    {
+      "date": "2026-12-23",
+      "sessions": 15.0,
+      "engaged_sessions": 2.0
+    },
+    {
+      "date": "2026-12-24",
+      "sessions": 6.0,
+      "engaged_sessions": 1.0
+    },
+    {
+      "date": "2026-12-25",
+      "sessions": 4.0,
+      "engaged_sessions": 0.0
+    },
+    {
+      "date": "2026-12-26",
+      "sessions": 4.0,
+      "engaged_sessions": 1.0
+    },
+    {
+      "date": "2026-12-27",
+      "sessions": 3.0,
+      "engaged_sessions": 0.0
+    }
+  ],
+  "by_medium": [
+    {
+      "dims": [
+        "(none)"
+      ],
+      "metrics": [
+        38.0
+      ]
+    },
+    {
+      "dims": [
+        "referral"
+      ],
+      "metrics": [
+        9.0
+      ]
+    },
+    {
+      "dims": [
+        "organic"
+      ],
+      "metrics": [
+        3.0
+      ]
+    }
+  ],
+  "by_landing": [
+    {
+      "dims": [
+        "/dashboard"
+      ],
+      "metrics": [
+        19.0
+      ]
+    },
+    {
+      "dims": [
+        "/reset-password"
+      ],
+      "metrics": [
+        6.0
+      ]
+    },
+    {
+      "dims": [
+        "/forgot-password"
+      ],
+      "metrics": [
+        4.0
+      ]
+    },
+    {
+      "dims": [
+        "/login"
+      ],
+      "metrics": [
+        4.0
+      ]
+    },
+    {
+      "dims": [
+        "/privacy"
+      ],
+      "metrics": [
+        2.0
+      ]
+    },
+    {
+      "dims": [
+        "/register"
+      ],
+      "metrics": [
+        2.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_fashion_20261220171016_0"
+      ],
+      "metrics": [
+        2.0
+      ]
+    },
+    {
+      "dims": [
+        "/verify-email"
+      ],
+      "metrics": [
+        2.0
+      ]
+    }
+  ],
+  "by_country": [
+    {
+      "dims": [
+        "United States"
+      ],
+      "metrics": [
+        33.0
+      ]
+    },
+    {
+      "dims": [
+        "China"
+      ],
+      "metrics": [
+        8.0
+      ]
+    },
+    {
+      "dims": [
+        "Japan"
+      ],
+      "metrics": [
+        3.0
+      ]
+    },
+    {
+      "dims": [
+        "Taiwan"
+      ],
+      "metrics": [
+        3.0
+      ]
+    },
+    {
+      "dims": [
+        "(not set)"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "Germany"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "United Kingdom"
+      ],
+      "metrics": [
+        1.0
+      ]
+    }
+  ],
+  "by_device": [
+    {
+      "dims": [
+        "desktop"
+      ],
+      "metrics": [
+        33.0
+      ]
+    },
+    {
+      "dims": [
+        "mobile"
+      ],
+      "metrics": [
+        17.0
+      ]
+    }
+  ],
+  "source_notes": "traffic only; 人數／新客 SoT 仍是 Mongo counts；HKT week dates as GA4 date_range; landing query strings stripped (no tokens/emails)"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "period_type": "week",
+  "period_start": "2026-12-07",
+  "period_end": "2026-12-13",
+  "env": "production",
+  "provisional": false,
+  "core": {
+    "external_new_users": 0,
+    "external_total_users": 46,
+    "valid_members": 0,
+    "active_users_30d": 0,
+    "successful_generations": 0,
+    "email_subscribers_total": 11,
+    "email_subscribers_new": 0,
+    "ga4_sign_up": 0,
+    "ga4_generate_post": 3,
+    "ga4_purchase": 0,
+    "ads_spend_hkd": 39.44,
+    "ads_clicks": 17,
+    "ads_impr": 3288,
+    "revenue_usd": null,
+    "traffic_light": "yellow",
+    "decisions": [
+      "hold_budget_small",
+      "investigate_signup_to_first_compose",
+      "keep_value_first_topic_cards"
+    ],
+    "founder_noise": "medium",
+    "stop_review_flags": {
+      "review_30d": false,
+      "reassess_90d": false,
+      "note": "trailing30d_ads_hkd=89.95; trailing90d_ads_hkd=242.02; new=0"
+    }
+  },
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script; Ads API metrics.cost_micros/1e6 as HKD; HKT week as segments.date",
+  "focus": {
+    "theme": "hygiene",
+    "metrics": {},
+    "notes": "light yellow; Ads reauth OK google_ads_api; window 2026-12-07->2026-12-13"
+  },
+  "segments": {},
+  "traffic_light": "yellow",
+  "decisions": [
+    "hold_budget_small",
+    "investigate_signup_to_first_compose",
+    "keep_value_first_topic_cards"
+  ],
+  "ceo_note": "draft yellow; Ads filled after OAuth reauth; await CEO confirm upsert"
+}

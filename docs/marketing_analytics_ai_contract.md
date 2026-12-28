@@ -82,7 +82,7 @@ Measurement ID `G-F38Q4L6CPV` ≠ Property ID；後者為數字。
 
 1. 期間／env／provisional／schema_version  
 2. core 表（含來源）  
-3. 對帳（Mongo vs GA4）  
+3. 對帳（Mongo vs GA4）：報告產出後必須再對 Mongo 外部／全庫／Tester compose；g_post 含內部自測時須校正解讀，Mongo KPI 不改成 GA4 數  
 4. focus  
 5. 燈號＋≤3 決策（待拍板）＋停損旗標  
 6. 擬寫入 JSON  

@@ -27,6 +27,11 @@ from marketing_period_lib import (  # noqa: E402
 )
 
 
+def _ts_in(row: dict, start, end) -> bool:
+    x = as_utc_naive(row.get("timestamp"))
+    return x is not None and start <= x <= end
+
+
 async def _counts(start_s: str, end_s: str) -> dict:
     boot_backend()
     from app.database import close_mongo_connection, connect_to_mongo, get_database
@@ -38,27 +43,36 @@ async def _counts(start_s: str, end_s: str) -> dict:
     staff = staff_emails()
     users = await db.users.find({}, {"email": 1, "id": 1, "created_at": 1, "last_login_at": 1, "email_verified": 1, "weekly_mail_opt_out": 1}).to_list(50000)
     ext = filter_external_users(users, staff)
-    by_id = {u.get("id"): u for u in ext if u.get("id")}
 
     def in_period(dt) -> bool:
         x = as_utc_naive(dt)
         return x is not None and t0 <= x <= t1
 
     new_u = [u for u in ext if in_period(u.get("created_at"))]
-    total = len(ext)
+    ext_end = [
+        u
+        for u in ext
+        if as_utc_naive(u.get("created_at")) is not None and as_utc_naive(u.get("created_at")) <= t1
+    ]
+    by_id = {u.get("id"): u for u in ext_end if u.get("id")}
+    total = len(ext_end)
     since_30 = t1 - timedelta(days=30)
-    gen = await db.credit_ledger.find(
-        {"action": {"$in": list(GEN_ACTIONS)}, "timestamp": {"$gte": t0, "$lte": t1}, "amount": {"$lt": 0}}
-    ).to_list(20000)
-    debit = await db.credit_ledger.find(
-        {"timestamp": {"$gte": t0, "$lte": t1}, "amount": {"$lt": 0}}
-    ).to_list(50000)
+    # Full scan: Atlas $in/$lt/datetime filters on credit_ledger currently return 0.
+    ledger = await db.credit_ledger.find({}).to_list(20000)
+    gen = [
+        r
+        for r in ledger
+        if r.get("action") in GEN_ACTIONS and (r.get("amount") or 0) < 0 and _ts_in(r, t0, t1)
+    ]
+    debit = [r for r in ledger if (r.get("amount") or 0) < 0 and _ts_in(r, t0, t1)]
     gen_uids = {g["user_id"] for g in gen if g.get("user_id") in by_id}
     debit_uids = {d["user_id"] for d in debit if d.get("user_id") in by_id}
     valid = gen_uids & debit_uids
-    gen_all = await db.credit_ledger.find(
-        {"action": {"$in": list(GEN_ACTIONS)}, "timestamp": {"$gte": since_30, "$lte": t1}, "amount": {"$lt": 0}}
-    ).to_list(50000)
+    gen_all = [
+        r
+        for r in ledger
+        if r.get("action") in GEN_ACTIONS and (r.get("amount") or 0) < 0 and _ts_in(r, since_30, t1)
+    ]
     gen30 = {g["user_id"] for g in gen_all if g.get("user_id") in by_id}
     active30 = {
         uid
@@ -68,7 +82,7 @@ async def _counts(start_s: str, end_s: str) -> dict:
     }
     subs = [
         u
-        for u in ext
+        for u in ext_end
         if u.get("email_verified") and u.get("weekly_mail_opt_out") is not True
     ]
     subs_new = [u for u in subs if in_period(u.get("created_at"))]
@@ -88,7 +102,7 @@ async def _counts(start_s: str, end_s: str) -> dict:
             "email_subscribers_total": len(subs),
             "email_subscribers_new": len(subs_new),
         },
-        "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII",
+        "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; external_total_users=created_at<=period_end; ledger full scan; email=verified & not weekly_mail_opt_out; no PII",
         "handfill_hints": ["ads_spend_hkd", "ads_clicks", "ads_impr", "ga4_sign_up", "ga4_generate_post", "ga4_purchase", "revenue_usd", "founder_noise", "provisional", "traffic_light"],
     }
     await close_mongo_connection()
