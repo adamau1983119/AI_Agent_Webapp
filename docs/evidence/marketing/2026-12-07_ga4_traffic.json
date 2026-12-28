@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-12-07",
+  "period_end": "2026-12-13",
+  "provisional": false,
+  "source": "ga4_data_api",
+  "property_id": "557136140",
+  "totals": {
+    "sessions": 34.0,
+    "engaged_sessions": 10.0,
+    "total_users": 33.0,
+    "page_views": 45.0
+  },
+  "daily": [
+    {
+      "date": "2026-12-07",
+      "sessions": 2.0,
+      "engaged_sessions": 0.0
+    },
+    {
+      "date": "2026-12-08",
+      "sessions": 4.0,
+      "engaged_sessions": 2.0
+    },
+    {
+      "date": "2026-12-09",
+      "sessions": 7.0,
+      "engaged_sessions": 2.0
+    },
+    {
+      "date": "2026-12-10",
+      "sessions": 5.0,
+      "engaged_sessions": 1.0
+    },
+    {
+      "date": "2026-12-11",
+      "sessions": 9.0,
+      "engaged_sessions": 3.0
+    },
+    {
+      "date": "2026-12-12",
+      "sessions": 4.0,
+      "engaged_sessions": 2.0
+    },
+    {
+      "date": "2026-12-13",
+      "sessions": 3.0,
+      "engaged_sessions": 0.0
+    }
+  ],
+  "by_medium": [
+    {
+      "dims": [
+        "(none)"
+      ],
+      "metrics": [
+        18.0
+      ]
+    },
+    {
+      "dims": [
+        "referral"
+      ],
+      "metrics": [
+        11.0
+      ]
+    },
+    {
+      "dims": [
+        "organic"
+      ],
+      "metrics": [
+        3.0
+      ]
+    },
+    {
+      "dims": [
+        "cpc"
+      ],
+      "metrics": [
+        2.0
+      ]
+    }
+  ],
+  "by_landing": [
+    {
+      "dims": [
+        "/dashboard"
+      ],
+      "metrics": [
+        23.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_fashion_20261208165136_0"
+      ],
+      "metrics": [
+        3.0
+      ]
+    },
+    {
+      "dims": [
+        "/dashboard?tab=food"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/dashboard?tab=trend"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/en"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/login"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_entertainment_20261208164130_0"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_entertainment_20261209173419_0"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_fashion_20261207160444_2"
+      ],
+      "metrics": [
+        1.0
+      ]
+    },
+    {
+      "dims": [
+        "/topics/topic_fashion_20261209160350_3"
+      ],
+      "metrics": [
+        1.0
+      ]
+    }
+  ],
+  "by_country": [
+    {
+      "dims": [
+        "Japan"
+      ],
+      "metrics": [
+        10.0
+      ]
+    },
+    {
+      "dims": [
+        "United States"
+      ],
+      "metrics": [
+        10.0
+      ]
+    },
+    {
+      "dims": [
+        "China"
+      ],
+      "metrics": [
+        6.0
+      ]
+    },
+    {
+      "dims": [
+        "Taiwan"
+      ],
+      "metrics": [
+        5.0
+      ]
+    },
+    {
+      "dims": [
+        "Hong Kong"
+      ],
+      "metrics": [
+        3.0
+      ]
+    }
+  ],
+  "by_device": [
+    {
+      "dims": [
+        "mobile"
+      ],
+      "metrics": [
+        25.0
+      ]
+    },
+    {
+      "dims": [
+        "desktop"
+      ],
+      "metrics": [
+        8.0
+      ]
+    },
+    {
+      "dims": [
+        "tablet"
+      ],
+      "metrics": [
+        1.0
+      ]
+    }
+  ],
+  "source_notes": "traffic only; 人數／新客 SoT 仍是 Mongo counts；HKT week dates as GA4 date_range"
+}

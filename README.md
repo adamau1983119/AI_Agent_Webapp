@@ -241,6 +241,7 @@ f522e10 - feat: Phase1 RSS health monitoring + Phase2 security enhancements
 | 14 | **🔴 嚴禁因測試或替代方案修改原有程式（CRITICAL）** | **完全禁止**為了測試或使用其他形式（例如 ngrok、本機 HTTPS、其他隧道或環境）而**修改原有程式碼或既有設定**。<br><br>**核心原則**：<br>- 測試或替代連線方式**不得**要求改動既有後端/前端程式、.env 預設值、或架構。<br>- 若某項測試必須改程式才能跑，**不得**改程式；僅可提供**獨立說明或選用腳本**（例如另份文件、另個腳本），且還原後程式須與未測試時一致。<br>- **禁止**為單一測試需求加入條件分支、環境判斷、或常駐性的「測試用」程式碼。<br><br>**正確做法**：<br>- 測試說明寫在獨立文件（如 NGROK_SETUP.md、LOCAL_HTTPS_META_TEST.md），步驟中若有「暫時改 .env」等，必須明確註明「僅測試時手動改、測完還原」。<br>- 不把測試用設定寫成預設、不為測試改動主程式邏輯。<br><br>**違反後果**：導致整個後台或功能崩潰，視為嚴重錯誤。 |
 | 15 | **🔴 測試分工：使用者僅截圖 UI（CRITICAL - 2026-05-29）** | **測試週收口**時分工固定：<br><br>**使用者**僅執行 **必須用截圖** 才能確認的項目（UI 版面、375px RWD、Header 切語言、toast 文案、點外部連結、表單是否可見等）。<br><br>**AI 助手**必須完成其餘可自動化項：**API status**（curl／腳本）、`npm run build`、靜態 **data-testid**／**i18n** 核對、矩陣 **A～K**／**gap #1～#12** 收口文字、**T-14** 匯總草稿。<br><br>**禁止**要求使用者重跑助手已 **PASS（API）** 的 Network 項；使用者僅補同代號之 **UI 截圖**（若 checklist 要求 UI+Network）。<br><br>**狀態總表** → [工作記錄.md](./工作記錄.md) **「收口衝刺 S 代號狀態」**。 |
 | 16 | **🔴 測試代號不得改寫（CRITICAL - 2026-05-29）** | **測試代號唯一 SoT** → [docs/test_week_daily_checklist.md](./docs/test_week_daily_checklist.md)：<br>- **批次**：**S1～S11**（對照「批次 ↔ 截圖」表）<br>- **Sidebar 逐項**：**S4-1～S4-9**、**S4+**（矩陣 A3／A4）<br>- **矩陣**：**A～K**（見 [architecture_test_matrix.md](./docs/architecture_test_matrix.md)）<br><br>**禁止**：自創 **U1、X-3** 等副編號；將 **S4-8** 改稱其他名稱；在 `工作記錄.md`／對話中使用與 checklist **不一致**的代號。<br><br>**允許**：同一代號拆兩行記錄—例 **`S4-8 API PASS`（助手）** + **`S4-8 UI ☐`（使用者待截圖）**—代號仍為 **S4-8**。<br><br>**違反後果**：無法對照 checklist 勾選、重複測試或漏項，視為測試記錄無效。 |
+| 18 | **🔴 週報交付前必須用 Python 跨庫對帳（CRITICAL - 2026-12-21；2026-12-28 加嚴）** | 行銷週報（MD／HTML／視覺）**不得**只抄 `counts.py`／GA4 JSON 就交付。交付前必須用 Python **重查正式庫＋重取 GA4**，並做跨週對帳。使用者不必每次再下令。<br><br>**必對**（HKT 週一～週日；本週＋上週）：<br>1. Mongo **外部** compose、**全庫** compose、**Tester／staff** compose<br>2. Mongo 外部**新帳**、已驗證／未驗證、last_login、截至 **period_end** 存量；跨週必須滿足「上週日存量＋本週新帳＝本週日存量」<br>3. GA4 `sign_up`、`generate_post`、sessions、`first_visit`、`/register` 瀏覽<br>4. Internal：Mongo 內部帳 ≠ GA4 Internal Traffic（IP）<br>5. Tier A `return_7d`＝開卡回訪，≠ 新帳回訪、≠ 再來網站<br><br>**校正規則**：<br>- Mongo 外部人數、compose、漏斗 KPI **維持原數**，不得改成跟 GA4 一樣<br>- `counts.py` 的 `external_total_users` 必須是截至 **period_end** 存量；仍須用 Python 重算跨週加總，不得只抄 JSON<br>- 若 GA4 `generate_post` 等於全庫 compose，且外部 compose 為 0，報告必須標成 **Tester／內部自測**<br>- GA4 `sign_up` **不可**當成外部新客；若 Mongo 新帳與 GA4 `sign_up`／`/register` 對不上，必須寫明，禁止把新帳數寫成有效成長<br>- 運算子查詢若回 0，改全庫掃描，不得把 0 當真值<br>- 未完成 Python 對帳校正的週報 **不得**當正式交付<br><br>流程：[`docs/marketing_weekly_ops_runbook.md`](./docs/marketing_weekly_ops_runbook.md)。校正例：[`docs/evidence/marketing/2026-12-21_week_report.md`](./docs/evidence/marketing/2026-12-21_week_report.md) |
 
 ---
 
@@ -307,6 +308,7 @@ f522e10 - feat: Phase1 RSS health monitoring + Phase2 security enhancements
 □ 了解今日任務（工作記錄.md）
 □ 了解專案架構（專案完整架構表.md）
 □ 記住：不自動建立報告文件，只在對話中說明
+□ 🔴 記住：週報交付前必須用 Python 跨庫對帳（規則 #18）
 □ 🔴 記住：更新測試結果前必須先檢查實際代碼（規則 #11）
 □ 🔴 記住：我是測試的主導者和守門員，必須認真檢查每一個細節（規則 #12）
 □ 🔴 記住：不能胡亂自行說工作已完成、沒有問題

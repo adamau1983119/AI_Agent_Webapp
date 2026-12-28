@@ -445,7 +445,7 @@ def render(cur: dict, prev: dict) -> str:
                 g_post,
                 p["ga4"].get("ga4_generate_post", 0),
                 "",
-                "發文套件生成成功事件（網頁主轉換之一；≠ Mongo compose）",
+                "GA4 全站事件；產出後須對 Mongo 外部／全庫／Tester compose 再校正",
             ),
             card(
                 "Compose success (Mongo)",
@@ -753,7 +753,7 @@ def render(cur: dict, prev: dict) -> str:
       <span><b>Email</b>＝訂閱者（≠ 客戶）</span>
       <span><b>Revenue</b>＝Stripe USD（非 ga4_purchase；無則 —；HK$ 僅顯示，禁 ROI 混幣）</span>
       <span><b>Valid members</b>＝外部 ∧ 本期成功生成 ∧ 本期扣點</span>
-      <span><b>g_post</b>＝GA4 generate_post（≠ Mongo compose）</span>
+      <span><b>g_post</b>＝GA4 generate_post（全站事件；產出後須對 Mongo 全庫／Tester compose 再校正）</span>
       <span><b>Tier A</b>＝Mongo topic_open（不進 Core）</span>
       <span><b>Report Schema Version</b>＝v1.2</span>
       <span>generated {datetime.now().strftime('%Y-%m-%d %H:%M')} HKT</span>

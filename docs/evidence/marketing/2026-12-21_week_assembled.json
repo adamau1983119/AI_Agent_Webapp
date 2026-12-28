@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "period_type": "week",
+  "period_start": "2026-12-21",
+  "period_end": "2026-12-27",
+  "env": "production",
+  "provisional": false,
+  "core": {
+    "external_new_users": 29,
+    "external_total_users": 75,
+    "valid_members": 0,
+    "active_users_30d": 0,
+    "successful_generations": 0,
+    "email_subscribers_total": 12,
+    "email_subscribers_new": 1,
+    "ga4_sign_up": 0,
+    "ga4_generate_post": 0,
+    "ga4_purchase": 0,
+    "ads_spend_hkd": 33.45,
+    "ads_clicks": 11,
+    "ads_impr": 1712,
+    "revenue_usd": null
+  },
+  "focus": {
+    "theme": "hygiene",
+    "metrics": {},
+    "notes": ""
+  },
+  "segments": {},
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script; Ads API metrics.cost_micros/1e6 as HKD; HKT week as segments.date"
+}

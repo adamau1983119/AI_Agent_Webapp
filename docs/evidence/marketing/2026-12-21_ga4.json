@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "period_start": "2026-12-21",
+  "period_end": "2026-12-27",
+  "provisional": false,
+  "source": "ga4_data_api",
+  "property_id": "557136140",
+  "ga4_sign_up": 0,
+  "ga4_generate_post": 0,
+  "ga4_purchase": 0,
+  "ga4_topic_open": 10,
+  "source_notes": "eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script",
+  "ga4_topic_open_again": 0,
+  "ga4_welcome_cta_click": 0,
+  "ga4_guest_charge_cta_click": 0,
+  "ga4_one_tap_pack_open": 0,
+  "ga4_generate_intent": 0,
+  "ga4_share_intent": 0
+}

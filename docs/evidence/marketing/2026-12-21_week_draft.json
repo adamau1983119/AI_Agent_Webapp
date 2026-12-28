@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "period_type": "week",
+  "period_start": "2026-12-21",
+  "period_end": "2026-12-27",
+  "env": "production",
+  "provisional": false,
+  "core": {
+    "external_new_users": 29,
+    "external_total_users": 75,
+    "valid_members": 0,
+    "active_users_30d": 0,
+    "successful_generations": 0,
+    "email_subscribers_total": 12,
+    "email_subscribers_new": 1,
+    "ga4_sign_up": 0,
+    "ga4_generate_post": 0,
+    "ga4_purchase": 0,
+    "ads_spend_hkd": 33.45,
+    "ads_clicks": 11,
+    "ads_impr": 1712,
+    "revenue_usd": null,
+    "traffic_light": "yellow",
+    "decisions": [
+      "hold_budget_small",
+      "investigate_signup_to_first_compose",
+      "watch_compose_after_pr128"
+    ],
+    "founder_noise": "medium",
+    "stop_review_flags": {
+      "review_30d": false,
+      "reassess_90d": false,
+      "note": "trailing30d_ads_hkd=159.98; trailing90d_ads_hkd=318.97; new=29; dec_mtd_through_2026-12-27=154.39"
+    }
+  },
+  "focus": {
+    "theme": "hygiene",
+    "metrics": {},
+    "notes": "light carried over from 2026-12-14 = yellow; window 2026-12-21->2026-12-27 (HKT Mon-Sun); NOT upserted"
+  },
+  "segments": {},
+  "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; email=verified & not weekly_mail_opt_out; no PII; eventCount by eventName; ≠ external customers; HKT week dates as GA4 date_range; Ads API not in this script; Ads API metrics.cost_micros/1e6 as HKD; HKT week as segments.date"
+}

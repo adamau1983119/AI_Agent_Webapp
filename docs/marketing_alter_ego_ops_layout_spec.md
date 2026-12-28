@@ -149,7 +149,8 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 - **人／客戶分母**＝Mongo 外部（Sheet 卡）。
 - **流量**＝GA4（sessions、medium、landing、geo、device）。
 - **花費**＝Ads HKD。
-- GA4 `sign_up` **不可**當成外部新客數；**g_post**＝GA4 `generate_post`（≠ Mongo compose）。
+- GA4 `sign_up` **不可**當成外部新客數；**g_post**＝GA4 `generate_post`（全站事件，含 Tester 可能）。
+- **交付前必做 Python 跨庫對帳**（README 規則 18）：本週＋上週重查外部／全庫／Tester compose、新帳、截至週日存量與跨週加總，並重取 GA4 sign_up／g_post。Mongo KPI 維持外部口徑。g_post 若等於全庫且外部 compose＝0，視覺／報告須標內部自測，禁止當外部轉換。使用者不必再下令。
 
 ---
 
@@ -160,6 +161,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 - [ ] 版面結構符合第 4 節（頂列 6＋第二列 Valid／Email／Revenue＋**4.1c／4.1d**＋**4.4 WoW**＋中下列圖＋頁尾 schema **v1.2**）
 - [ ] 色／圖例符合第 2 節（橘＝本週、灰＝上週）；對照鎖定 sample
 - [ ] **g_post** 有數且可見；Tier A 有 Mongo（可並列 GA4）
+- [ ] 已用 Python 跨庫對帳本週＋上週（compose、存量加總、GA4 sign_up／g_post），並校正解讀（README 規則 18）
 - [ ] 人數／Ads／燈號來自當週 Sheet／快照（非手貼過期 CSV）
 - [ ] 頁尾無 mock 字樣；數為當週 production
 - [ ] 六段分析稿另交（合約）；本檔只管儀表版面
