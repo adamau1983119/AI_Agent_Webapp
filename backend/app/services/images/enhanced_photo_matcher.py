@@ -15,7 +15,6 @@ class EnhancedPhotoMatcher:
     """增強版照片匹配器（改進版）"""
     
     def __init__(self):
-        # 改用 ImageServiceManager，支援 Google Custom Search
         self.image_service = ImageServiceManager()
     
     async def match_photos_with_layers(

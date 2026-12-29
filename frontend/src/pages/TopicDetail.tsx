@@ -17,7 +17,7 @@ import OneTapPostPanel from '@/components/features/OneTapPostPanel'
 import TopicInspirationPanel from '@/components/features/TopicInspirationPanel'
 import { howtoVideoSrc } from '@/lib/howtoVideo'
 import type { OneTapApplyPack, OneTapSurface } from '@/api/alterEgo'
-import { FEATURED_PHOTO_CAP } from '@/lib/featuredPhotos'
+import { FEATURED_PHOTO_CAP, PHOTO_POOL_CAP, uniquePoolPhotos } from '@/lib/featuredPhotos'
 import type { GenerationSettings } from '@/components/features/ContentGenerationPanel'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuthStore } from '@/stores/authStore'
@@ -405,7 +405,7 @@ export default function TopicDetail() {
   })
 
   const {
-    data: images = [],
+    data: imagesRaw = [],
     isLoading: imagesLoading,
     error: imagesError,
   } = useQuery({
@@ -413,6 +413,7 @@ export default function TopicDetail() {
     queryFn: () => imagesAPI.getImages(id!),
     enabled: !!id,
   })
+  const images = useMemo(() => uniquePoolPhotos(imagesRaw), [imagesRaw])
 
   const matchPhotosMutation = useMutation({
     mutationFn: (minCount: number) => imagesAPI.matchPhotos(id!, minCount),
@@ -846,7 +847,7 @@ export default function TopicDetail() {
         )}
       </div>
 
-      {/* 3. 中段雙欄：左欄精選照片（最多 4・2×2） vs 右欄組裝器 */}
+      {/* 3. 中段雙欄：左欄精選照片（4）＋更多照片（最多 4） vs 右欄組裝器 */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* 左欄 (5 欄)：圖片庫與管理 */}
         <div className="col-span-12 lg:col-span-5 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-5 sm:p-6 space-y-4">
@@ -858,7 +859,7 @@ export default function TopicDetail() {
             <button
               onClick={() => requireAuth(() => setShowImageSearch(true))}
               data-testid="btn-topic-detail-add-image"
-              className="px-3 py-1.5 text-xs font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors touch-manipulation min-h-[38px]"
+              className="hidden px-3 py-1.5 text-xs font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors touch-manipulation min-h-[38px]"
             >
               {t('images.upload')}
             </button>
@@ -875,7 +876,7 @@ export default function TopicDetail() {
               <EmptyState message={t('images.noImages')} size="sm" />
               <div className="flex flex-col sm:flex-row gap-2">
                 <button
-                  onClick={() => requireAuth(() => matchPhotosMutation.mutate(FEATURED_PHOTO_CAP))}
+                  onClick={() => requireAuth(() => matchPhotosMutation.mutate(PHOTO_POOL_CAP))}
                   disabled={matchPhotosMutation.isPending}
                   data-testid="btn-topic-detail-match-photos"
                   className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-white bg-primary rounded-xl hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation shadow-sm"
@@ -887,7 +888,7 @@ export default function TopicDetail() {
                 <button
                   onClick={() => requireAuth(() => setShowImageSearch(true))}
                   data-testid="btn-topic-detail-search-images"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 min-h-[44px] touch-manipulation"
+                  className="hidden flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 min-h-[44px] touch-manipulation"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>{t('images.search')}</span>
@@ -905,13 +906,13 @@ export default function TopicDetail() {
               />
               <div className="flex gap-2 pt-2 border-t border-gray-100 dark:border-gray-700/60">
                 <button
-                  onClick={() => requireAuth(() => matchPhotosMutation.mutate(FEATURED_PHOTO_CAP))}
-                  disabled={matchPhotosMutation.isPending || images.length >= FEATURED_PHOTO_CAP}
+                  onClick={() => requireAuth(() => matchPhotosMutation.mutate(PHOTO_POOL_CAP))}
+                  disabled={matchPhotosMutation.isPending || images.length >= PHOTO_POOL_CAP}
                   data-testid="btn-topic-detail-match-photos"
                   className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg min-h-[40px] touch-manipulation"
                   title={
-                    images.length >= FEATURED_PHOTO_CAP
-                      ? t('images.featuredFull')
+                    images.length >= PHOTO_POOL_CAP
+                      ? t('images.poolFull')
                       : t('images.matchPhotosTitle')
                   }
                 >
@@ -921,7 +922,7 @@ export default function TopicDetail() {
                 <button
                   onClick={() => requireAuth(() => setShowImageSearch(true))}
                   data-testid="btn-topic-detail-search-images"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 rounded-lg min-h-[40px] touch-manipulation"
+                  className="hidden flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 rounded-lg min-h-[40px] touch-manipulation"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>{t('images.search')}</span>

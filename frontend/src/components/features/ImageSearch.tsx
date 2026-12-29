@@ -12,7 +12,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorDisplay from '@/components/ui/ErrorDisplay'
 import EmptyState from '@/components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
-import { FEATURED_PHOTO_CAP } from '@/lib/featuredPhotos'
+import { PHOTO_POOL_CAP } from '@/lib/featuredPhotos'
 
 /**
  * 生成圖片代理 URL
@@ -235,14 +235,17 @@ function extractKeywords(
   // 收集所有可用的標題（優先當前 UI 語言快取，回退原生標題）
   const titleCandidates: string[] = []
   if (topic) {
-    if (currentLang && topic.titles_i18n && topic.titles_i18n[currentLang]) {
-      titleCandidates.push(topic.titles_i18n[currentLang]!)
+    if (topic.original_title) {
+      titleCandidates.push(topic.original_title)
     }
     if (topic.title && !titleCandidates.includes(topic.title)) {
       titleCandidates.push(topic.title)
     }
-    if (topic.original_title && !titleCandidates.includes(topic.original_title)) {
-      titleCandidates.push(topic.original_title)
+    if (currentLang && topic.titles_i18n && topic.titles_i18n[currentLang]) {
+      const localized = topic.titles_i18n[currentLang]!
+      if (localized && !titleCandidates.includes(localized)) {
+        titleCandidates.push(localized)
+      }
     }
   }
 
@@ -544,8 +547,8 @@ export default function ImageSearch({
   }
 
   const handleSelectImage = (image: any) => {
-    if (existingCount >= FEATURED_PHOTO_CAP) {
-      showError(t('images.featuredFull'))
+    if (existingCount >= PHOTO_POOL_CAP) {
+      showError(t('images.poolFull'))
       return
     }
     createMutation.mutate({

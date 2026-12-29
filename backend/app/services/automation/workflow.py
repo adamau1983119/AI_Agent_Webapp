@@ -271,14 +271,32 @@ class AutomationWorkflow:
             if "images" in source and source["images"]:
                 source_images.extend(source["images"])
         
+        from app.services.images.source_photo_clean import (
+            JPEG_FEATURED_CAP,
+            PHOTO_POOL_CAP,
+            SOURCE_URL_CAP,
+            unique_photo_urls,
+        )
+
+        source_images = unique_photo_urls(source_images, cap=SOURCE_URL_CAP)[:PHOTO_POOL_CAP]
         if source_images:
             existing_images = await self.image_repo.get_images_by_topic_id(topic_id)
             max_order = max([img.get("order", 0) for img in existing_images]) if existing_images else -1
+            from app.services.images.source_photo_clean import photo_identity
+
+            existing_keys = {
+                photo_identity(str(row.get("url") or ""))
+                for row in existing_images
+                if photo_identity(str(row.get("url") or ""))
+            }
             
-            for idx, img_url in enumerate(source_images[:5]):  # 最多保存5張原文圖片
+            for idx, img_url in enumerate(source_images):
                 from app.services.images.jpeg_store import http_image_url, persist_source_jpeg
 
                 url = http_image_url(img_url)
+                key = photo_identity(url or str(img_url or ""))
+                if key and key in existing_keys:
+                    continue
                 try:
                     image_data = {
                         "id": f"{topic_id}_source_{idx}",
@@ -296,10 +314,12 @@ class AutomationWorkflow:
                     }
                     await self.image_repo.create_image(image_data)
                     added_count += 1
+                    if key:
+                        existing_keys.add(key)
                     logger.info(f"保存原文圖片: {img_url}")
                 except Exception as e:
                     logger.warning(f"保存原文圖片失敗 {img_url}: {e}")
-                if url:
+                if url and idx < JPEG_FEATURED_CAP:
                     await persist_source_jpeg(f"{topic_id}_source_{idx}", url)
         
         # 2. 基於原文內容搜尋匹配圖片（image_type=matched）
@@ -333,18 +353,29 @@ class AutomationWorkflow:
                 if "keywords" in source:
                     keywords_list.extend(source["keywords"])
         
-        # 2.4 如果還是沒有關鍵字，使用標題
+        # 2.4 如果還是沒有關鍵字，使用原文標題
         if not keywords_list:
-            keywords_list = [topic_title]
+            keywords_list = [topic.get("original_title") or topic_title]
         
         # 3. 組合關鍵字用於搜尋（使用前3個關鍵字）
-        search_keywords = " ".join(keywords_list[:3]) if keywords_list else topic_title
+        search_keywords = " ".join(keywords_list[:3]) if keywords_list else (
+            topic.get("original_title") or topic_title
+        )
         
+        from app.services.images.match_facts import PHOTO_POOL_CAP as POOL_CAP
+        from app.services.images.source_photo_clean import unique_image_docs
+
+        existing_now = await self.image_repo.get_images_by_topic_id(topic_id)
+        unique_now = unique_image_docs(existing_now, cap=POOL_CAP)
+        if len(unique_now) >= POOL_CAP:
+            logger.info(f"主題 {topic_id} 圖池已滿，跳過補搜")
+            return added_count
+
         try:
-            # 搜尋圖片（帶重試機制）
+            need = max(1, POOL_CAP - len(unique_now))
             images = await self._search_images_with_retry(
                 search_keywords,
-                count
+                need
             )
             
             # 添加圖片到主題（標記為 matched）
@@ -352,15 +383,32 @@ class AutomationWorkflow:
             existing_images = await self.image_repo.get_images_by_topic_id(topic_id)
             max_order = max([img.get("order", 0) for img in existing_images]) if existing_images else -1
             
+            from app.services.images.source_photo_clean import photo_identity
+
+            existing_keys = {
+                photo_identity(str(row.get("url") or ""))
+                for row in existing_now
+                if photo_identity(str(row.get("url") or ""))
+            }
             for idx, img in enumerate(images):
+                if len(unique_now) >= POOL_CAP:
+                    break
+                key = photo_identity(str(img.get("url") or ""))
+                if key and key in existing_keys:
+                    continue
                 try:
-                    # 確保圖片類型為 matched
                     img["image_type"] = ImageType.MATCHED.value
                     img["order"] = max_order + idx + 1
                     await self.image_repo.create_image(img)
                     from app.services.images.jpeg_store import persist_source_jpeg
+                    from app.services.images.match_facts import FEATURED_CAP
 
-                    await persist_source_jpeg(img.get("id") or "", img.get("url") or "")
+                    if len(unique_image_docs(existing_now, cap=FEATURED_CAP)) < FEATURED_CAP:
+                        await persist_source_jpeg(img.get("id") or "", img.get("url") or "")
+                    existing_now = existing_now + [img]
+                    unique_now = unique_image_docs(existing_now, cap=POOL_CAP)
+                    if key:
+                        existing_keys.add(key)
                     added_count += 1
                 except Exception as e:
                     logger.warning(f"添加匹配圖片失敗: {e}")
@@ -373,7 +421,12 @@ class AutomationWorkflow:
                 try:
                     # 獲取所有已添加的圖片 URL
                     added_images = await self.image_repo.get_images_by_topic_id(topic_id)
-                    image_urls = [img.get("url") for img in added_images if img.get("url")]
+                    from app.services.images.source_photo_clean import unique_photo_urls
+
+                    image_urls = unique_photo_urls(
+                        [img.get("url") for img in added_images if img.get("url")],
+                        cap=4,
+                    )
                     
                     if image_urls:
                         # 更新主題文檔的 preview_images 字段

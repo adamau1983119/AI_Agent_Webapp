@@ -117,9 +117,10 @@ async def _update_topic_preview_images(topic_id: str):
         images = await image_repo.get_images_by_topic_id(topic_id)
         
         if images:
-            # 按 order 排序，取前 FEATURED_CAP 張圖片的 URL
-            sorted_images = sorted(images, key=lambda x: x.get("order", 0))
-            image_urls = [img.get("url") for img in sorted_images[:FEATURED_CAP] if img.get("url")]
+            from app.services.images.source_photo_clean import unique_image_docs
+
+            featured = unique_image_docs(images, cap=FEATURED_CAP)
+            image_urls = [img.get("url") for img in featured if img.get("url")]
             
             # 更新主題的 preview_images 字段（即使為空數組也要更新）
             await topic_repo.update_topic(
@@ -539,6 +540,10 @@ async def get_topic_images(topic_id: str = Path(..., description="主題 ID")):
             )
         
         images = await image_repo.get_images_by_topic_id(topic_id)
+        from app.services.images.match_facts import PHOTO_POOL_CAP
+        from app.services.images.source_photo_clean import unique_image_docs
+
+        images = unique_image_docs(images, cap=PHOTO_POOL_CAP)
         
         image_responses = []
         for image in images:
@@ -724,14 +729,19 @@ async def reorder_images(
 async def match_photos_for_topic(
     request: Request,
     topic_id: str = Path(..., description="主題 ID"),
-    min_count: int = Query(default=4, ge=1, le=4, description="精選張數上限內再搜"),
+    min_count: int = Query(default=8, ge=1, le=8, description="精選加候補圖池上限內再補"),
 ):
     """
     根據摘要／原文／標題匹配照片（分層閾值；合計最多 FEATURED_CAP）
     """
     try:
         from app.services.images.enhanced_photo_matcher import EnhancedPhotoMatcher
-        from app.services.images.match_facts import featured_slots, match_fact_text
+        from app.services.images.match_facts import PHOTO_POOL_CAP, match_fact_text, pool_slots
+        from app.services.images.source_photo_clean import (
+            JPEG_FEATURED_CAP,
+            unique_image_docs,
+            unique_photo_urls,
+        )
         
         photo_matcher = EnhancedPhotoMatcher()
         
@@ -755,24 +765,45 @@ async def match_photos_for_topic(
         
         existing_images = await image_repo.get_images_by_topic_id(topic_id)
         max_order = max([img.get("order", 0) for img in existing_images]) if existing_images else -1
-        slots = featured_slots(len(existing_images))
+        unique_existing = unique_image_docs(existing_images, cap=PHOTO_POOL_CAP)
+        slots = pool_slots(len(unique_existing))
         if slots <= 0:
+            await _update_topic_preview_images(topic_id)
             return ImageListResponse(
-                data=[_convert_to_response(dict(img)) for img in existing_images]
+                data=[_convert_to_response(dict(img)) for img in unique_existing]
             )
+
+        source_url = ""
+        sources = topic.get("sources") or []
+        if sources and isinstance(sources[0], dict):
+            source_url = str(sources[0].get("url") or "")
+        if source_url and len(unique_photo_urls(source_images)) < PHOTO_POOL_CAP:
+            try:
+                from app.utils.article_extractor import ArticleExtractor
+
+                extracted = await ArticleExtractor().extract_article_info(source_url)
+                source_images.extend(extracted.get("images") or [])
+            except Exception as exc:
+                logger.warning(f"重抽原文圖失敗 {topic_id}: {exc}")
+        source_images = unique_photo_urls(source_images)
+        from app.services.images.source_photo_clean import photo_identity
+
+        existing_keys = {
+            photo_identity(str(img.get("url") or ""))
+            for img in existing_images
+            if photo_identity(str(img.get("url") or ""))
+        }
         
-        # 保存原文圖片（不超過剩餘精選格）
+        # 保存原文圖片（不超過圖池上限；JPEG 只存精選）
         for idx, img_url in enumerate(source_images):
-            if featured_slots(len(existing_images) + len(saved_images)) <= 0:
+            if pool_slots(len(unique_existing) + len(saved_images)) <= 0:
                 break
             try:
                 from app.services.images.jpeg_store import http_image_url, persist_source_jpeg
 
                 url = http_image_url(img_url)
-                # 檢查是否已存在
-                existing = [img for img in existing_images if url and img.get("url") == url]
-                if existing and url:
-                    await persist_source_jpeg(existing[0].get("id") or "", url)
+                key = photo_identity(url or str(img_url or ""))
+                if key and key in existing_keys:
                     continue
                 
                 image_data = {
@@ -790,9 +821,11 @@ async def match_photos_for_topic(
                     "height": None,
                 }
                 created = await image_repo.create_image(image_data)
-                if url:
+                if url and (len(unique_existing) + len(saved_images)) < JPEG_FEATURED_CAP:
                     await persist_source_jpeg(image_data["id"], url)
                 saved_images.append(created)
+                if key:
+                    existing_keys.add(key)
                 max_order += 1
             except Exception as e:
                 logger.warning(f"保存原文圖片失敗 {img_url}: {e}")
@@ -807,12 +840,19 @@ async def match_photos_for_topic(
                 detail=get_error_message("image.content_empty", language)
             )
 
-        remaining = featured_slots(len(existing_images) + len(saved_images))
+        remaining = pool_slots(len(unique_image_docs(
+            existing_images + [s for s in saved_images if isinstance(s, dict)],
+            cap=PHOTO_POOL_CAP,
+        )))
         if remaining <= 0:
             await _update_topic_preview_images(topic_id)
-            return ImageListResponse(data=[_convert_to_response(s) if isinstance(s, dict) else s for s in saved_images])
+            pool = unique_image_docs(
+                await image_repo.get_images_by_topic_id(topic_id),
+                cap=PHOTO_POOL_CAP,
+            )
+            return ImageListResponse(data=[_convert_to_response(dict(img)) for img in pool])
         
-        need = min(min_count, remaining)
+        need = min(max(min_count, remaining), remaining)
         match_result = await photo_matcher.match_photos_with_layers(
             article_text=article_text,
             topic_id=topic_id,
@@ -824,6 +864,9 @@ async def match_photos_for_topic(
         
         for idx, photo in enumerate(matched_photos):
             try:
+                photo_url = str(photo.get("url") or "")
+                if photo_identity(photo_url) and photo_identity(photo_url) in existing_keys:
+                    continue
                 image_data = {
                     "id": photo.get("id", f"img_{topic_id}_{idx}"),
                     "topic_id": topic_id,
@@ -845,17 +888,25 @@ async def match_photos_for_topic(
                 created = await image_repo.create_image(image_data)
                 from app.services.images.jpeg_store import persist_source_jpeg
 
-                await persist_source_jpeg(image_data["id"], image_data.get("url") or "")
-                saved_images.append(_convert_to_response(created))
+                featured_now = unique_image_docs(
+                    existing_images + [s for s in saved_images if isinstance(s, dict)],
+                    cap=JPEG_FEATURED_CAP,
+                )
+                if len(featured_now) < JPEG_FEATURED_CAP:
+                    await persist_source_jpeg(image_data["id"], image_data.get("url") or "")
+                saved_images.append(created if isinstance(created, dict) else image_data)
+                if photo_identity(photo_url):
+                    existing_keys.add(photo_identity(photo_url))
             except Exception as e:
                 logger.warning(f"保存照片失敗: {e}")
                 continue
         
-        # ✅ 更新主題的 preview_images 字段
-        if saved_images:
-            await _update_topic_preview_images(topic_id)
-        
-        return ImageListResponse(data=saved_images)
+        await _update_topic_preview_images(topic_id)
+        pool = unique_image_docs(
+            await image_repo.get_images_by_topic_id(topic_id),
+            cap=PHOTO_POOL_CAP,
+        )
+        return ImageListResponse(data=[_convert_to_response(dict(img)) for img in pool])
     except HTTPException:
         raise
     except Exception as e:

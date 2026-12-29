@@ -114,8 +114,10 @@ class ArticleExtractor:
             content = ""
         language = self._detect_language(content)
         style = self._analyze_style(content)
+        from app.services.images.source_photo_clean import unique_photo_urls
+
         return {
-            "images": images[:6],
+            "images": unique_photo_urls(images, cap=12),
             "original_content": content if content else None,
             "language": language,
             "style": style,
