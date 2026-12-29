@@ -3,6 +3,7 @@
  */
 
 import { handleHTTPError, showErrorToUser, APIError } from './errors'
+import { guestBrowseId } from '@/lib/browseId'
 
 /**
  * 請求配置類型
@@ -43,6 +44,9 @@ export function requestInterceptor(config: RequestConfig): RequestConfig {
 
   // 3. 添加其他通用請求頭
   headers.set('Accept', 'application/json')
+  if (!headers.has('X-Browse-Id')) {
+    headers.set('X-Browse-Id', guestBrowseId())
+  }
 
   // 4. 添加用戶選擇的語言（從 i18n store 讀取）
   try {

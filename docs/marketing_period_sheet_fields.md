@@ -18,7 +18,8 @@ WorkBuddy 每週：`export_sheet.py` → Sheet 分頁 `ops_weekly` → Looker。
 | successful_generations | Mongo | ae_compose* |
 | email_subscribers_total / _new | Mongo | ≠ customer |
 | ads_spend_hkd / ads_clicks / ads_impr | `fetch_ads` API 或 `--handfill` | HKD |
-| ga4_sign_up / generate_post / purchase | `fetch_ga4` | 事件≠客戶 |
+| ga4_sign_up / generate_post / purchase | `fetch_ga4` | 事件≠客戶。`login` 另取，不進 Core |
+| signed_in / VIP / customer_return_7d | `signed_in.py` | 不進 Sheet Core；週報視覺第四列與分析稿必讀 |
 | revenue_usd / revenue_hkd_equiv | Stripe／×7.8 | |
 | founder_noise | 手填 | low／medium／high |
 

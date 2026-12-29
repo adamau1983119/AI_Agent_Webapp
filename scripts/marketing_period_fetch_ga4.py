@@ -31,6 +31,7 @@ EXTRA_EVENTS = (
     "one_tap_pack_open",
     "generate_intent",
     "share_intent",
+    "login",
 )
 
 
@@ -48,6 +49,7 @@ def _run_report(property_id: str, start: str, end: str) -> dict[str, int]:
     resp = client.run_report(req)
     wanted = set(EVENTS) | set(EXTRA_EVENTS)
     out = {f"ga4_{n}": 0 for n in EVENTS}
+    out["ga4_login"] = 0
     for row in resp.rows:
         name = row.dimension_values[0].value
         if name in wanted:
@@ -81,6 +83,7 @@ def main() -> int:
         **metrics,
         "source_notes": (
             "eventCount by eventName; ≠ external customers; "
+            "sign_up ≠ login; login is extra not Core; "
             "HKT week dates as GA4 date_range; Ads API not in this script"
         ),
     }

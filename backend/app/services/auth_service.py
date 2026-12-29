@@ -106,8 +106,8 @@ class AuthService:
         # 雜湊密碼
         password_hash = self.get_password_hash(user_data.password)
         
-        # 建立用戶
-        user_dict = user_data.model_dump(exclude={"password"})
+        # 建立用戶（browse_id 只進登入流水，不寫入 users）
+        user_dict = user_data.model_dump(exclude={"password", "browse_id"})
         user_dict["email"] = user_dict["email"].lower()  # 轉為小寫
         
         user = await self.user_repo.create_user(user_dict, password_hash)

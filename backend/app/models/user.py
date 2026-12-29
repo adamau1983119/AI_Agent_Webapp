@@ -60,6 +60,7 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     """建立 User 的請求模型"""
     password: str = Field(..., min_length=8, description="密碼（至少 8 位）")
+    browse_id: Optional[str] = Field(None, max_length=80, description="訪客 browse id，可選")
     
     @field_validator('password')
     @classmethod
@@ -85,6 +86,7 @@ class UserLogin(BaseModel):
     """登入請求模型"""
     email: EmailStr
     password: str
+    browse_id: Optional[str] = Field(None, max_length=80, description="訪客 browse id，可選")
 
 
 class UserResponse(UserBase):

@@ -12,6 +12,7 @@ from app.models.user import (
     GoogleOAuthRequest
 )
 from app.services.auth_service import auth_service
+from app.services.auth_event_log import browse_id_from_request, record_auth_event, stitch_browse
 from app.middleware.jwt_auth import get_current_user, jwt_auth
 from app.config_module import settings
 from app.utils.i18n import get_error_message, get_user_language
@@ -81,6 +82,12 @@ async def register(user_data: UserCreate, request: Request):
     """
     try:
         user, verification_token = await auth_service.register_user(user_data)
+        await record_auth_event(
+            user.get("id") or "",
+            "register",
+            "password",
+            browse_id_from_request(request, getattr(user_data, "browse_id", None)),
+        )
         
         # Phase 2: 發送驗證郵件
         from app.services.email_service import email_service
@@ -174,6 +181,13 @@ async def login(login_data: UserLogin, request: Request):
             headers={"WWW-Authenticate": "Bearer"},
         )
     
+    await record_auth_event(
+        user["id"],
+        "login",
+        "password",
+        browse_id_from_request(request, getattr(login_data, "browse_id", None)),
+    )
+
     # 建立 Access Token
     access_token = await auth_service.create_access_token_for_user(user)
     try:
@@ -195,6 +209,7 @@ async def login(login_data: UserLogin, request: Request):
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_info(
+    request: Request,
     current_user: dict = Depends(get_current_user)
 ):
     """
@@ -202,6 +217,7 @@ async def get_current_user_info(
     
     需要 JWT Token 認證
     """
+    await stitch_browse(current_user.get("id") or "", browse_id_from_request(request))
     return UserResponse(**current_user)
 
 
@@ -214,6 +230,14 @@ async def verify_email(token: str, request: Request):
     """
     success = await auth_service.verify_email(token)
     
+    if success:
+        from app.utils.jwt import verify_verification_token
+        email = verify_verification_token(token)
+        verified = await auth_service.user_repo.get_user_by_email(email) if email else None
+        if verified and verified.get("id"):
+            method = "google" if verified.get("google_id") else "password"
+            await record_auth_event(verified["id"], "verify_email", method)
+
     if not success:
         language = get_user_language(request=request)
         raise HTTPException(
@@ -457,6 +481,7 @@ async def google_callback(
         
         # 3. 建立或更新用戶
         # 先檢查是否已有 Google ID 關聯的帳號
+        created_now = False
         user = await auth_service.user_repo.get_user_by_google_id(google_id)
         
         if not user:
@@ -507,6 +532,7 @@ async def google_callback(
                 # 使用 auth_service 的 user_repo（已有資料庫連接）
                 await auth_service.user_repo.create(new_user)
                 user = new_user
+                created_now = True
                 
                 # 歡迎郵件失敗不應阻斷登入（SMTP 未設定或暫時錯誤）
                 try:
@@ -527,6 +553,10 @@ async def google_callback(
         
         # 更新最後登入時間
         await auth_service.user_repo.update_last_login(user["id"])
+        if created_now:
+            await record_auth_event(user["id"], "register", "google")
+            await record_auth_event(user["id"], "verify_email", "google")
+        await record_auth_event(user["id"], "oauth_login", "google")
         
         # 3.1 確保 avatar_url 已保存（如果 Google 提供了頭像但資料庫中沒有）
         if avatar_url and not user.get("avatar_url"):
@@ -547,7 +577,7 @@ async def google_callback(
         
         # 5. 重定向到前端並帶上 Token（須 URL 編碼，避免 JWT 在 query 中損壞）
         from urllib.parse import urlencode
-        callback_qs = urlencode({"token": jwt_token})
+        callback_qs = urlencode({"token": jwt_token, "new": "1" if created_now else "0"})
         return RedirectResponse(
             url=f"{settings.FRONTEND_URL}/oauth-callback?{callback_qs}"
         )

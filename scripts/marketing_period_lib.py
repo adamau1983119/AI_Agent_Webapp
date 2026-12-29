@@ -67,3 +67,21 @@ def as_utc_naive(value: Any) -> datetime | None:
 
 def filter_external_users(users: Iterable[dict], staff: set[str]) -> list[dict]:
     return [u for u in users if is_external(u.get("email"), staff)]
+
+
+def stitch_identity(uid: str | None, browse_map: dict[str, str]) -> str | None:
+    if not uid:
+        return None
+    if uid.startswith("guest_") and uid in browse_map:
+        return browse_map[uid]
+    return uid
+
+
+async def load_browse_map(db) -> dict[str, str]:
+    rows = await db.browse_links.find({}).to_list(100000)
+    out: dict[str, str] = {}
+    for row in rows:
+        gid, uid = row.get("guest_id"), row.get("user_id")
+        if gid and uid:
+            out[str(gid)] = str(uid)
+    return out

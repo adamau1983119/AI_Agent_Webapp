@@ -105,7 +105,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 |------|------|----------|
 | 1 | GA4 generate_post（g_post） | `fetch_ga4` · 發文套件成功事件；**必須顯示**；≠ Mongo compose |
 | 2 | Compose success（Mongo） | counts `successful_generations` |
-| 3 | Funnel breakpoint | `funnel_signup_compose` |
+| 3 | Funnel breakpoint | `funnel_signup_compose` 六關：新帳→驗證→登入→已登入開卡→compose→VIP。未驗證新帳不當成長 |
 | 4 | `/dashboard` vs `/language` | GA4 traffic landing sessions |
 
 ### 4.1d 第四列（Tier A 主題卡注意力 · schema v1.2）
@@ -115,7 +115,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 | 1 | topic_open | Mongo interactions（`fetch_tier_a`；排除員工；含 guest） |
 | 2 | open_again | 同 browse 再開不同卡＋`topic_next` |
 | 3 | open_users | 本期開卡 unique |
-| 4 | return_7d | 本期開卡且前 7 日也曾開卡 |
+| 4 | Customer return_7d | `signed_in`：外部帳本週有登入或已登入開卡，且前 7 日也有。Tier A 開卡回訪只作旁註 |
 
 **不**進 Core 人數卡；與 GA4 `topic_open` 可並列對帳。
 
@@ -132,7 +132,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 ### 4.4 WoW 對照（必備 · v1.2）
 
 - 每張數值卡：主數字＋WoW％＋`Last week (grey) N`＋橙／灰迷你對照條。
-- 另開兩欄：**WoW · Conversion**（g_post／sign_up／compose／guest_cta／new users）與 **WoW · Tier A**（topic_open／again／users／return_7d／GA4 open）。
+- 另開兩欄：**WoW · Conversion**（g_post／sign_up／compose／guest_cta／new users）與 **WoW · Tier A**（topic_open／again／users／cust_ret7d／GA4 open）。
 - medium／landing／country 長條維持橙＝本週、灰＝上週。
 
 ### 4.5 禁改
@@ -150,7 +150,7 @@ Traffic light 卡：主顯示 **YELLOW／GREEN／RED**（或中英對照），�
 - **流量**＝GA4（sessions、medium、landing、geo、device）。
 - **花費**＝Ads HKD。
 - GA4 `sign_up` **不可**當成外部新客數；**g_post**＝GA4 `generate_post`（全站事件，含 Tester 可能）。
-- **交付前必做 Python 跨庫對帳**（README 規則 18）：本週＋上週重查外部／全庫／Tester compose、新帳、截至週日存量與跨週加總，並重取 GA4 sign_up／g_post。Mongo KPI 維持外部口徑。g_post 若等於全庫且外部 compose＝0，視覺／報告須標內部自測，禁止當外部轉換。使用者不必再下令。
+- **交付前必做 Python 跨庫對帳**（README 規則 18）：本週＋上週重查外部／全庫／Tester compose、新帳驗證／登入、截至週日存量與跨週加總，並重取 GA4 sign_up／login／g_post／newVsReturning。Mongo KPI 維持外部口徑。g_post 若等於全庫且外部 compose＝0，視覺／報告須標內部自測，禁止當外部轉換。回訪三層不得混成一個數。使用者不必再下令。
 
 ---
 

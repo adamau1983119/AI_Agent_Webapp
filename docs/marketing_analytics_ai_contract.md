@@ -18,6 +18,8 @@
 
 - **人**＝Mongo 外部（排除 `staff_identity`）  
 - **事件**＝GA4（≠ 客戶數）  
+- **登入流水**＝Mongo `auth_events`（上線後；不回填假登入）  
+- **北星**＝已登入客戶回訪＋VIP 留存；來站回訪與開卡回訪只作分層，不當同一數
 - **花費**＝Ads **HKD**  
 - **營收**＝Stripe **USD**；可選 `revenue_hkd_equiv = USD × 7.8`（僅顯示；**禁混幣 ROI**）
 
@@ -41,7 +43,7 @@ HKT **週一 00:00～週日 23:59**。上週＝上一完整週。首週無上週
 | `schema_version` | **1** |
 
 手填／後台：`revenue_usd`、燈號、決策。  
-`ga4_*`：`marketing_period_fetch_ga4.py`（Core 僅 `sign_up`／`generate_post`／`purchase`）。  
+`ga4_*`：`marketing_period_fetch_ga4.py`（Core 僅 `sign_up`／`generate_post`／`purchase`）。`login` 另取，不進 Core。`sign_up` 只代表新建帳事件；登入打 `login`，不得再觸發 Ads 轉換。  
 Welcome 雙漏斗 CTA 事件（`welcome_cta_click`／`guest_charge_cta_click`）見 [`marketing_welcome_ga4_measurement.md`](./marketing_welcome_ga4_measurement.md)；**不**進 Core 人數卡。  
 一鍵 `one_tap_*`、Tier A `topic_open`／`topic_open_again`、以及 **P2** `topic_category_view`／`generate_intent`／`share_intent`：**一律不進 Core**／不改 `schema_version`；後台與 Explore 見 [`marketing_ga4_p0_p1_p2_checklist.md`](./marketing_ga4_p0_p1_p2_checklist.md)（2026-12-01）。  
 `ads_*`：`marketing_period_fetch_ads.py`（API 或 `--handfill`）。週報節奏見 [`marketing_weekly_ops_runbook.md`](./marketing_weekly_ops_runbook.md)。
@@ -72,6 +74,7 @@ python scripts/marketing_period_upsert.py --env production --file draft.json
 python scripts/marketing_period_export_sheet.py --period-start YYYY-MM-DD --out docs/evidence/marketing/ops_weekly.csv
 python scripts/marketing_period_push_sheet.py --all
 python scripts/marketing_period_funnel_signup_compose.py --period-start YYYY-MM-DD --period-end YYYY-MM-DD
+python scripts/marketing_period_signed_in.py --period-start YYYY-MM-DD --period-end YYYY-MM-DD
 python scripts/marketing_period_rollup.py --period-start YYYY-MM-DD --period-end YYYY-MM-DD
 ```
 
@@ -82,7 +85,7 @@ Measurement ID `G-F38Q4L6CPV` ≠ Property ID；後者為數字。
 
 1. 期間／env／provisional／schema_version  
 2. core 表（含來源）  
-3. 對帳（Mongo vs GA4）：報告產出後必須再對 Mongo 外部／全庫／Tester compose；g_post 含內部自測時須校正解讀，Mongo KPI 不改成 GA4 數  
+3. 對帳（Mongo vs GA4）：報告產出後必須再對 Mongo 外部／全庫／Tester compose、新帳驗證／登入、客戶回訪／VIP；g_post 含內部自測時須校正解讀，Mongo KPI 不改成 GA4 數。禁止用 Mongo 開卡對 GA4 topic_open，禁止用 GA4 sign_up 對 Mongo 新帳。
 4. focus  
 5. 燈號＋≤3 決策（待拍板）＋停損旗標  
 6. 擬寫入 JSON  

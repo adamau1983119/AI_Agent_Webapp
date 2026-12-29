@@ -27,9 +27,9 @@
 6. **寫入 Sheet（Agent；禁 CEO 手貼）** — **主路徑**：WorkBuddy 以 **info@** Google（Sheets Skill／Drive）**自建或覆寫原生**試算表 `AlterEgo_ops_weekly`／分頁 `ops_weekly`（欄位＝`export_sheet`／CSV；**禁 xlsx 上傳殼**）。  
    **備援**：`marketing_period_push_sheet.py --all`（需 `MARKETING_OPS_SHEET_ID`＋SA Editor）。可選先 `export_sheet.py --all` 留本機 CSV。  
    版面：[`marketing_alter_ego_ops_layout_spec.md`](./marketing_alter_ego_ops_layout_spec.md)；交棒 Prompt：[`workbuddy_marketing_weekly_handoff_prompt.md`](./workbuddy_marketing_weekly_handoff_prompt.md)；連線：[`marketing_looker_sheet_setup.md`](./marketing_looker_sheet_setup.md)
-7. 黃燈可跑：`funnel_signup_compose.py`（無 PII）→ 結果一句寫工作記錄
+7. 每週必跑：`funnel_signup_compose.py`、`fetch_tier_a.py`、`signed_in.py`（無 PII）→ 結果一句寫工作記錄
 8. 可選：`rollup.py`
-9. **Python 跨庫對帳（必做 · README 規則 18 · 交付前）**：使用者不必再下令。必須用 Python 重查 Mongo＋重取 GA4，本週與上週一起對。至少核：外部／全庫／Tester compose；新帳、驗證、last_login、截至週日存量與跨週加總；GA4 `sign_up`／g_post／sessions／`first_visit`／`/register`；Internal 兩套排除法；`return_7d` 定義。`counts.py` 總池須為截至 period_end 存量；仍須用 Python 重算跨週加總。Mongo KPI 維持外部口徑。若 g_post＝全庫 compose 且外部 compose＝0，報告與視覺註記改為 Tester／內部自測。`sign_up` 不可當外部新客。新帳與 GA4 對不上必須寫明。未校正不得交付。
+9. **Python 跨庫對帳（必做 · README 規則 18 · 交付前）**：使用者不必再下令。必須用 Python 重查 Mongo＋重取 GA4，本週與上週一起對。至少核：外部／全庫／Tester compose；新帳、驗證、`auth_events` 登入、截至週日存量與跨週加總；GA4 `sign_up`／`login`／g_post／sessions／`first_visit`／`newVsReturning`／`/register`；Internal 兩套排除法；回訪三層與 VIP。`counts.py` 總池須為截至 period_end 存量；仍須用 Python 重算跨週加總。Mongo KPI 維持外部口徑。若 g_post＝全庫 compose 且外部 compose＝0，報告與視覺註記改為 Tester／內部自測。`sign_up` 不可當外部新客。新帳與 GA4 對不上必須寫明。未驗證新帳不當成長。`auth_events` 上線前週次不得回填假登入。未校正不得交付。
 
 ## 停損提醒
 

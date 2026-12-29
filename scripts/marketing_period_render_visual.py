@@ -64,6 +64,7 @@ def week(start: str) -> dict:
     draft = load(f"{start}_week_draft.json")
     funnel = load(f"{start}_funnel.json")
     tier_a = load(f"{start}_tier_a.json")
+    signed = load(f"{start}_signed_in.json")
     core = dict(upsert.get("core") or draft.get("core") or {})
     core.update(counts.get("core") or {})
     landing = traffic.get("by_landing") or []
@@ -76,6 +77,7 @@ def week(start: str) -> dict:
         "traffic": traffic,
         "funnel": funnel,
         "tier_a": tier_a,
+        "signed_in": signed,
         "totals": traffic.get("totals") or {},
         "daily": traffic.get("daily") or [],
         "medium": traffic.get("by_medium") or [],
@@ -372,7 +374,8 @@ def render(cur: dict, prev: dict) -> str:
 
     cards = "".join(
         [
-            card("Sessions", num(sess), "", sess, p["totals"].get("sessions", 0), spark_s, "GA4 工作階段"),
+            card("Sessions", num(sess), "", sess, p["totals"].get("sessions", 0), spark_s,
+                 f"GA4 工作階段 · returning users {num((c.get('traffic') or {}).get('new_vs_returning', {}).get('returning_users'))}"),
             card("Engaged sessions", num(eng), "", eng, p["totals"].get("engaged_sessions", 0), spark_e, "互動工作階段"),
             card("External new users", num(ct.get("external_new_users")), "",
                  ct.get("external_new_users"), pt.get("external_new_users"), "", "Mongo 外部新客（人數 SoT）"),
@@ -463,7 +466,7 @@ def render(cur: dict, prev: dict) -> str:
                 new_no_compose,
                 p_new_no_compose,
                 "",
-                f"breakpoint {str(breakpoint)} · last {str(p_breakpoint)} · purchase {num(g_purchase)}",
+                f"breakpoint {str(breakpoint)} · last {str(p_breakpoint)} · verified {num((funnel.get('funnel') or {}).get('new_verified'))} · logged_in {num((funnel.get('funnel') or {}).get('new_logged_in'))} · 未驗證不當成長",
             ),
             card(
                 "/dashboard vs /language",
@@ -512,13 +515,13 @@ def render(cur: dict, prev: dict) -> str:
                 "本期開卡 unique browse／user",
             ),
             card(
-                "Tier A return_7d",
-                num(ta.get("return_visitor_7d")),
+                "Customer return_7d",
+                num((c.get("signed_in") or {}).get("returning", {}).get("customer_return_7d")),
                 "",
-                ta.get("return_visitor_7d"),
-                tprev.get("return_visitor_7d"),
+                (c.get("signed_in") or {}).get("returning", {}).get("customer_return_7d"),
+                (p.get("signed_in") or {}).get("returning", {}).get("customer_return_7d"),
                 "",
-                f"回訪7d · guest_charge_cta={num(ga4_guest)} · welcome_cta={num(ga4_welcome)}",
+                f"已登入客戶回訪 · VIP return {num((c.get('signed_in') or {}).get('vip', {}).get('vip_return_7d'))} · 開卡回訪 {num(ta.get('return_visitor_7d'))} · guest_cta={num(ga4_guest)}",
             ),
         ]
     )
@@ -713,7 +716,8 @@ def render(cur: dict, prev: dict) -> str:
             ("topic_open", float(ta.get("topic_open") or 0), float(tprev.get("topic_open") or 0)),
             ("open_again", float(ta.get("topic_open_again") or 0), float(tprev.get("topic_open_again") or 0)),
             ("open_users", float(ta.get("topic_open_users") or 0), float(tprev.get("topic_open_users") or 0)),
-            ("return_7d", float(ta.get("return_visitor_7d") or 0), float(tprev.get("return_visitor_7d") or 0)),
+            ("cust_ret7d", float(((c.get("signed_in") or {}).get("returning") or {}).get("customer_return_7d") or 0),
+             float(((p.get("signed_in") or {}).get("returning") or {}).get("customer_return_7d") or 0)),
             ("GA4 open", float(ga4_open or 0), float(p["ga4"].get("ga4_topic_open") or 0)),
         ])}
       </div>
