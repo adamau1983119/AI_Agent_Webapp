@@ -9,7 +9,8 @@ import argparse
 import asyncio
 import json
 import sys
-from datetime import timedelta
+from datetime import timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +87,24 @@ async def _counts(start_s: str, end_s: str) -> dict:
         if u.get("email_verified") and u.get("weekly_mail_opt_out") is not True
     ]
     subs_new = [u for u in subs if in_period(u.get("created_at"))]
+    auth_rows = await db.auth_events.find({}).to_list(200000)
+    login_ids = {
+        r.get("user_id")
+        for r in auth_rows
+        if r.get("event") in {"login", "oauth_login"}
+        and r.get("user_id") in by_id
+        and (ts := as_utc_naive(r.get("created_at")))
+        and t0 <= ts <= t1
+    }
+    verified_new = [u for u in new_u if u.get("email_verified")]
+    topics = await db.topics.find({}, {"generated_at": 1, "created_at": 1}).to_list(50000)
+    daily_cards: dict[str, int] = {}
+    for topic in topics:
+        ts = as_utc_naive(topic.get("generated_at") or topic.get("created_at"))
+        if ts is None or not (t0 <= ts <= t1):
+            continue
+        day = ts.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Asia/Hong_Kong")).date().isoformat()
+        daily_cards[day] = daily_cards.get(day, 0) + 1
     ps, pe = prev_week(start_d, end_d)
     out = {
         "schema_version": SCHEMA_VERSION,
@@ -102,7 +121,18 @@ async def _counts(start_s: str, end_s: str) -> dict:
             "email_subscribers_total": len(subs),
             "email_subscribers_new": len(subs_new),
         },
-        "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; external_total_users=created_at<=period_end; ledger full scan; email=verified & not weekly_mail_opt_out; no PII",
+        "quality": {
+            "external_new_verified": len(verified_new),
+            "external_new_unverified": len(new_u) - len(verified_new),
+            "external_new_logged_in": len(
+                {u["id"] for u in new_u if u.get("id") in login_ids}
+            ),
+            "external_logged_in_period": len(login_ids),
+            "auth_events_available": bool(auth_rows),
+            "topics_created_period": sum(daily_cards.values()),
+            "topics_daily": dict(sorted(daily_cards.items())),
+        },
+        "source_notes": "Mongo read-only; GEN=ae_compose|ae_compose_part; external_total_users=created_at<=period_end; ledger full scan; email=verified & not weekly_mail_opt_out; login SoT=auth_events after deploy; no PII",
         "handfill_hints": ["ads_spend_hkd", "ads_clicks", "ads_impr", "ga4_sign_up", "ga4_generate_post", "ga4_purchase", "revenue_usd", "founder_noise", "provisional", "traffic_light"],
     }
     await close_mongo_connection()

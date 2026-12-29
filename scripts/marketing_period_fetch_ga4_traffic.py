@@ -112,6 +112,20 @@ def _daily(client, pid: str, start: str, end: str) -> list[dict]:
     return out
 
 
+def _new_vs_returning(client, pid: str, start: str, end: str) -> dict:
+    rows = _report(client, pid, start, end, ["newVsReturning"], ["totalUsers", "sessions"])
+    out = {"new_users": 0.0, "returning_users": 0.0, "new_sessions": 0.0, "returning_sessions": 0.0}
+    for row in rows:
+        label = ((row.get("dims") or [""])[0] or "").lower()
+        users = float((row.get("metrics") or [0, 0])[0] or 0)
+        sess = float((row.get("metrics") or [0, 0])[1] or 0)
+        if label == "new":
+            out["new_users"], out["new_sessions"] = users, sess
+        elif label == "returning":
+            out["returning_users"], out["returning_sessions"] = users, sess
+    return out
+
+
 def fetch(pid: str, start: str, end: str) -> dict:
     client = _client()
     return {
@@ -130,8 +144,10 @@ def fetch(pid: str, start: str, end: str) -> dict:
         ),
         "by_country": _report(client, pid, start, end, ["country"], ["sessions"]),
         "by_device": _report(client, pid, start, end, ["deviceCategory"], ["sessions"]),
+        "new_vs_returning": _new_vs_returning(client, pid, start, end),
         "source_notes": (
             "traffic only; 人數／新客 SoT 仍是 Mongo counts；"
+            "newVsReturning＝來站回訪，≠ 客戶登入回訪；"
             "HKT week dates as GA4 date_range"
         ),
     }

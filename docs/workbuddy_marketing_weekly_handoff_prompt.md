@@ -26,7 +26,7 @@ SoT：[`marketing_weekly_ops_runbook.md`](./marketing_weekly_ops_runbook.md)、[
 
 【鐵律】
 - 客戶／新客分母＝Mongo 外部（scripts counts）；GA4 事件≠客戶數。
-- 週報交付前必須用 Python 重查 Mongo＋重取 GA4，本週與上週一起對：外部／全庫／Tester compose；新帳與截至週日存量且上週日存量＋本週新帳＝本週日存量；GA4 sign_up／g_post／sessions／first_visit／register。Mongo KPI 不改成 GA4 數。若 g_post＝全庫 compose 且外部 compose＝0，報告須標 Tester／內部自測。sign_up 不可當外部新客。未校正不得交付（README 規則 18）。使用者不必再下令。
+- 週報交付前必須用 Python 重查 Mongo＋重取 GA4，本週與上週一起對：外部／全庫／Tester compose；新帳、驗證、auth_events 登入與截至週日存量且上週日存量＋本週新帳＝本週日存量；GA4 sign_up／login／g_post／sessions／first_visit／newVsReturning／register；客戶回訪與 VIP。Mongo KPI 不改成 GA4 數。若 g_post＝全庫 compose 且外部 compose＝0，報告須標 Tester／內部自測。sign_up 不可當外部新客。未驗證新帳不當成長。禁止 IP 回頭客。未校正不得交付（README 規則 18）。使用者不必再下令。
 - 花費＝Ads HKD；失敗才 --handfill。
 - Sheet 必須是「原生 Google 試算表」，檔名 AlterEgo_ops_weekly，分頁名恰好 ops_weekly。
 - 禁止用 .xlsx 上傳檔當主表；若只有 xlsx：另存為 Google 試算表再用。

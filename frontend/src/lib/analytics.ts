@@ -16,6 +16,9 @@ const DEFAULT_AW_ID = 'AW-18489161677'
 const SIGN_UP_CONVERSION_SEND_TO = 'AW-18489161677/QrRhCJ2z-6IdEM3vqPBE'
 
 export type ProductEventName = 'sign_up' | 'generate_post' | 'purchase'
+export type AuthMethod = 'password' | 'google'
+
+let gaMeasurementId = ''
 
 /** Welcome dual-funnel CTAs (not Key events until 7-day review). */
 export type WelcomeCtaId = 'hero_start' | 'offer_register'
@@ -35,6 +38,7 @@ export function initAnalytics(): void {
 
   const gaId = resolveId('VITE_GA_MEASUREMENT_ID', DEFAULT_GA_ID)
   if (!gaId) return
+  gaMeasurementId = gaId
 
   const awId = resolveId('VITE_AW_CONVERSION_ID', DEFAULT_AW_ID)
 
@@ -57,13 +61,30 @@ export function initAnalytics(): void {
 }
 
 /** Product funnel events. No email or other personal fields. No-op outside production. */
-export function trackProductEvent(name: ProductEventName): void {
+export function trackProductEvent(name: ProductEventName, method?: AuthMethod): void {
   if (!import.meta.env.PROD) return
   if (typeof window.gtag !== 'function') return
-  window.gtag('event', name)
+  if (method) window.gtag('event', name, { method })
+  else window.gtag('event', name)
   if (name === 'sign_up') {
     window.gtag('event', 'conversion', { send_to: SIGN_UP_CONVERSION_SEND_TO })
   }
+}
+
+/** Returning sign-in. Never fires Ads conversion. */
+export function trackLogin(method: AuthMethod): void {
+  if (!import.meta.env.PROD) return
+  if (typeof window.gtag !== 'function') return
+  window.gtag('event', 'login', { method })
+}
+
+/** Internal Mongo user id only. No email or name. */
+export function setAnalyticsUserId(userId: string | null): void {
+  if (!import.meta.env.PROD) return
+  if (typeof window.gtag !== 'function' || !gaMeasurementId) return
+  const id = (userId || '').trim()
+  if (id) window.gtag('config', gaMeasurementId, { user_id: id })
+  else window.gtag('config', gaMeasurementId, { user_id: undefined })
 }
 
 /**

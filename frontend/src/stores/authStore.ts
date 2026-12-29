@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { authApi, tokenManager, User, LoginRequest, RegisterRequest, FeatureFlags } from '../api/auth';
-import { trackProductEvent } from '@/lib/analytics';
+import { setAnalyticsUserId, trackLogin, trackProductEvent } from '@/lib/analytics';
 
 interface AuthState {
   // 狀態
@@ -59,7 +59,8 @@ export const useAuthStore = create<AuthState>()(
           
           // 取得功能列表
           await get().fetchFeatures();
-          trackProductEvent('sign_up');
+          trackLogin('password');
+          setAnalyticsUserId(response.user?.id || null);
           
           return true;
         } catch (error: any) {
@@ -83,7 +84,7 @@ export const useAuthStore = create<AuthState>()(
             // 前端頁面會處理這個警告
             set({ error: user.warning }); // 使用 error 字段顯示警告（前端會以警告樣式顯示）
           }
-          trackProductEvent('sign_up');
+          trackProductEvent('sign_up', 'password');
           
           return true;
         } catch (error: any) {
@@ -96,6 +97,7 @@ export const useAuthStore = create<AuthState>()(
       // 登出
       logout: () => {
         tokenManager.removeToken();
+        setAnalyticsUserId(null);
         set({
           user: null,
           isAuthenticated: false,
@@ -124,9 +126,11 @@ export const useAuthStore = create<AuthState>()(
           
           // 取得功能列表
           await get().fetchFeatures();
+          setAnalyticsUserId(user.id);
         } catch (error) {
           // Token 無效，清除登入狀態
           tokenManager.removeToken();
+          setAnalyticsUserId(null);
           set({
             user: null,
             isAuthenticated: false,
@@ -195,6 +199,7 @@ export const useAuthStore = create<AuthState>()(
           
           // 取得功能列表
           await get().fetchFeatures();
+          setAnalyticsUserId(user.id);
         } catch (error: any) {
           console.error('OAuth callback error:', error);
           tokenManager.removeToken();

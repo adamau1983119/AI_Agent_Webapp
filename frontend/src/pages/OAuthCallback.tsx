@@ -8,7 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useTranslation } from '../i18n';
 import { resolvePostLoginPath } from '@/lib/alterEgoRouting';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackLogin, trackProductEvent } from '@/lib/analytics';
 
 export default function OAuthCallback() {
   const { t } = useTranslation();
@@ -30,7 +30,11 @@ export default function OAuthCallback() {
       try {
         // 等待 OAuth 回調處理完成，確保狀態已更新
         await handleOAuthCallback(token);
-        trackProductEvent('sign_up');
+        const flag = searchParams.get('new');
+        const createdAt = useAuthStore.getState().user?.created_at;
+        const recent = createdAt ? Date.now() - Date.parse(createdAt) < 10 * 60 * 1000 : false;
+        if (flag === '1' || (flag !== '0' && recent)) trackProductEvent('sign_up', 'google');
+        else trackLogin('google');
         
         // 短暫延遲確保狀態已同步到 localStorage
         await new Promise(resolve => setTimeout(resolve, 100));

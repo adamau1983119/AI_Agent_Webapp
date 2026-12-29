@@ -3,6 +3,7 @@
  * Phase 2: 會員系統
  */
 import { fetchAPI, API_BASE_URL } from './client';
+import { guestBrowseId } from '@/lib/browseId';
 
 // 類型定義
 export interface User {
@@ -25,11 +26,13 @@ export interface RegisterRequest {
   password: string;
   name?: string;
   language?: 'zh-TW' | 'en' | 'ja';
+  browse_id?: string;
 }
 
 export interface LoginRequest {
   email: string;
   password: string;
+  browse_id?: string;
 }
 
 export interface LoginResponse {
@@ -69,7 +72,7 @@ export const authApi = {
   register: async (data: RegisterRequest): Promise<User> => {
     return fetchAPI<User>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, browse_id: data.browse_id || guestBrowseId() }),
     });
   },
 
@@ -79,7 +82,7 @@ export const authApi = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
     return fetchAPI<LoginResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, browse_id: data.browse_id || guestBrowseId() }),
     });
   },
 
@@ -87,7 +90,9 @@ export const authApi = {
    * 取得當前用戶資訊
    */
   getCurrentUser: async (): Promise<User> => {
-    return fetchAPI<User>('/auth/me');
+    return fetchAPI<User>('/auth/me', {
+      headers: { 'X-Browse-Id': guestBrowseId() },
+    });
   },
 
   /**

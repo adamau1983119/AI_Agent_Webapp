@@ -253,6 +253,15 @@ def main() -> int:
           "--out", str(EV / f"{start}_ga4_traffic.json")], None),
         ("marketing_period_fetch_ads.py", ["--period-start", start, "--period-end", end],
          EV / f"{start}_ads.json"),
+        ("marketing_period_funnel_signup_compose.py",
+         ["--period-start", start, "--period-end", end],
+         EV / f"{start}_funnel.json"),
+        ("marketing_period_fetch_tier_a.py",
+         ["--period-start", start, "--period-end", end,
+          "--out", str(EV / f"{start}_tier_a.json")], None),
+        ("marketing_period_signed_in.py",
+         ["--period-start", start, "--period-end", end,
+          "--out", str(EV / f"{start}_signed_in.json")], None),
     ]
     for script, sargs, dest in fetch:
         rc = (capture_to(script, sargs, dest, args.dry_run) if dest
@@ -278,9 +287,6 @@ def main() -> int:
         saved = {**draft, "updated_at": datetime.datetime.now().isoformat(timespec="seconds")}
         up.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    if (draft["core"].get("traffic_light") or "").lower() == "yellow":
-        run("marketing_period_funnel_signup_compose.py",
-            ["--period-start", start, "--period-end", end])
     run("marketing_period_rollup.py", ["--period-start", start, "--period-end", end])
 
     rc, _ = run("marketing_period_export_sheet.py",
