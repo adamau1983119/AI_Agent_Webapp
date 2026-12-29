@@ -372,8 +372,10 @@ class SchedulerService:
                     preview_images = []
                     for source in topic_data.get("sources", []):
                         source_imgs = source.get("images", [])
-                        preview_images.extend(source_imgs[:3])  # 每個來源最多取 3 張
-                    topic_data["preview_images"] = preview_images[:5] if preview_images else []  # 最多 5 張
+                        preview_images.extend(source_imgs)
+                    from app.services.images.source_photo_clean import unique_photo_urls
+
+                    topic_data["preview_images"] = unique_photo_urls(preview_images, cap=4)
                     
                     topic_data["is_expanded"] = False
                     topic_data["generation_config"] = {
@@ -532,8 +534,10 @@ class SchedulerService:
                     preview_images = []
                     for source in topic_data.get("sources", []):
                         source_imgs = source.get("images", [])
-                        preview_images.extend(source_imgs[:3])  # 每個來源最多取 3 張
-                    topic_data["preview_images"] = preview_images[:5] if preview_images else []  # 最多 5 張
+                        preview_images.extend(source_imgs)
+                    from app.services.images.source_photo_clean import unique_photo_urls
+
+                    topic_data["preview_images"] = unique_photo_urls(preview_images, cap=4)
                     
                     topic_data["is_expanded"] = False
                     topic_data["generation_config"] = {

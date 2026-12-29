@@ -10,7 +10,7 @@ import type { Image } from '@/types'
 import type { ImageReorderItem } from '@/api/images'
 import ImagePreview from './ImagePreview'
 import { useTranslation } from '@/i18n'
-import { FEATURED_PHOTO_CAP } from '@/lib/featuredPhotos'
+import { FEATURED_PHOTO_CAP, PHOTO_POOL_CAP, uniquePoolPhotos } from '@/lib/featuredPhotos'
 import { downloadShownPhotoAsJpeg } from '@/lib/downloadJpeg'
 
 /**
@@ -401,7 +401,9 @@ export default function ImageGallery({
   // 按 order 排序
   const sortedImages = isReordering
     ? reorderedImages
-    : [...images].sort((a, b) => a.order - b.order)
+    : uniquePoolPhotos(images)
+  const featuredImages = sortedImages.slice(0, FEATURED_PHOTO_CAP)
+  const extraImages = isReordering ? [] : sortedImages.slice(FEATURED_PHOTO_CAP, PHOTO_POOL_CAP)
 
   return (
     <>
@@ -415,9 +417,9 @@ export default function ImageGallery({
           >
             {validateMutation.isPending ? t('common.loading') : `✓ ${t('images.validateMatch')}`}
           </button>
-          {images.length < FEATURED_PHOTO_CAP && (
+          {images.length < PHOTO_POOL_CAP && (
             <button
-              onClick={() => matchMutation.mutate(FEATURED_PHOTO_CAP)}
+              onClick={() => matchMutation.mutate(PHOTO_POOL_CAP)}
               disabled={isMatching}
               className="px-3 py-1 text-sm font-medium text-primary bg-primary/10 rounded-md hover:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -452,7 +454,7 @@ export default function ImageGallery({
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        {sortedImages.slice(0, FEATURED_PHOTO_CAP).map((image, index) => (
+        {(isReordering ? sortedImages : featuredImages).map((image, index) => (
           <ImageGalleryItem
             key={image.id}
             image={image}
@@ -467,6 +469,27 @@ export default function ImageGallery({
           />
         ))}
       </div>
+      {extraImages.length > 0 && (
+        <div className="mt-4 space-y-3">
+          <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{t('images.morePhotos')}</p>
+          <div className="grid grid-cols-2 gap-4">
+            {extraImages.map((image, index) => (
+              <ImageGalleryItem
+                key={image.id}
+                image={image}
+                index={FEATURED_PHOTO_CAP + index}
+                isReordering={false}
+                deletingId={deletingId}
+                onPreview={() => setPreviewImage(image)}
+                onDelete={handleDelete}
+                onMoveUp={handleMoveUp}
+                onMoveDown={handleMoveDown}
+                isLast={FEATURED_PHOTO_CAP + index === sortedImages.length - 1}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 圖片預覽 */}
       {previewImage && (

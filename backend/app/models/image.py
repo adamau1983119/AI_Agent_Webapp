@@ -14,6 +14,7 @@ class ImageSource(str, Enum):
     PIXABAY = "Pixabay"
     DUCKDUCKGO = "DuckDuckGo"  # 無需 API Key 的圖片搜尋
     GOOGLE_CUSTOM_SEARCH = "Google Custom Search"  # Google Custom Search API（需要 API Key）
+    DEEPSEEK_SEARCH = "DeepSeek Search"  # DeepSeek 圖搜（文字或原圖）
     SOURCE_ARTICLE = "Source Article"  # 原文圖片
 
 

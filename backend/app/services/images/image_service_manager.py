@@ -8,6 +8,7 @@ from app.services.images.unsplash import UnsplashService
 from app.services.images.pexels import PexelsService
 from app.services.images.pixabay import PixabayService
 from app.services.images.google_custom_search import GoogleCustomSearchService
+from app.services.images.deepseek_image_search import DeepSeekImageSearchService
 from app.services.images.exceptions import ImageSearchError, ErrorCode
 from app.models.image import ImageSource
 
@@ -18,13 +19,15 @@ class ImageServiceManager:
     """圖片服務管理器"""
 
     def __init__(self):
+        self.deepseek_search = DeepSeekImageSearchService()
         self.google_custom_search = GoogleCustomSearchService()
         self.unsplash = UnsplashService()
         self.pexels = PexelsService()
         self.pixabay = PixabayService()
 
-        # Google 為相片搜尋首選；圖庫 API 僅作備援
+        # DeepSeek 圖搜優先；Google 與圖庫僅作備援
         self.services = [
+            ("DeepSeek Search", self.deepseek_search, ImageSource.DEEPSEEK_SEARCH),
             ("Google Custom Search", self.google_custom_search, ImageSource.GOOGLE_CUSTOM_SEARCH),
             ("Unsplash", self.unsplash, ImageSource.UNSPLASH),
             ("Pexels", self.pexels, ImageSource.PEXELS),
@@ -43,6 +46,7 @@ class ImageServiceManager:
 
         if source:
             service_map = {
+                ImageSource.DEEPSEEK_SEARCH: ("DeepSeek Search", self.deepseek_search),
                 ImageSource.GOOGLE_CUSTOM_SEARCH: ("Google Custom Search", self.google_custom_search),
                 ImageSource.UNSPLASH: ("Unsplash", self.unsplash),
                 ImageSource.PEXELS: ("Pexels", self.pexels),

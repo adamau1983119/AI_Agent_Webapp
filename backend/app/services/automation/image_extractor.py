@@ -99,6 +99,10 @@ class OriginalImageExtractor:
         
         # 5. 去重和過濾
         filtered_images = self._filter_images(images)
+        from app.services.images.source_photo_clean import unique_photo_urls
+
+        unique_urls = set(unique_photo_urls([img.get("url") for img in filtered_images]))
+        filtered_images = [img for img in filtered_images if img.get("url") in unique_urls]
         
         # 6. 生成 photo_id
         for img in filtered_images:
@@ -295,8 +299,9 @@ class OriginalImageExtractor:
         
         for img in images:
             url = img.get("url", "")
-            # 正規化 URL（移除查詢參數）
-            normalized = url.split("?")[0]
+            from app.services.images.source_photo_clean import photo_identity
+
+            normalized = photo_identity(url) or url.split("?")[0]
             
             if normalized not in seen:
                 seen.add(normalized)

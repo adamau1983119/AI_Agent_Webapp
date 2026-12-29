@@ -473,6 +473,9 @@ class TopicCollector:
                         for img_url in article_info["images"]:
                             if img_url not in all_images:
                                 all_images.append(img_url)
+                    from app.services.images.source_photo_clean import unique_photo_urls
+
+                    all_images = unique_photo_urls(all_images)
                     if article_info.get("original_content"):
                         from app.utils.article_extract_quality import body_is_storable
 
