@@ -49,6 +49,19 @@ def evaluate_health(
     db_ok = db == "connected" or (
         isinstance(db, dict) and db.get("status") == "connected"
     )
+    cap = body.get("mongo_capacity") if isinstance(body, dict) else None
+    if isinstance(cap, dict) and (cap.get("writes_blocked") or cap.get("red")):
+        return Signal(
+            TrafficLight.RED,
+            "資料庫寫入封鎖或容量將滿",
+            (
+                f"writes_blocked={cap.get('writes_blocked')} "
+                f"used_pct={cap.get('used_pct')} limit_gb={cap.get('limit_gb')} "
+                f"reason={cap.get('warn_reason')}"
+            ),
+            "crash",
+        )
+
     if status not in ("healthy", "ok") or not db_ok:
         return Signal(
             TrafficLight.RED,
@@ -93,6 +106,18 @@ def evaluate_health(
                 ),
                 "cost",
             )
+
+    if isinstance(cap, dict) and cap.get("warn"):
+        return Signal(
+            TrafficLight.YELLOW,
+            f"Mongo 容量偏高（{cap.get('used_pct')}%）",
+            (
+                f"used_pct={cap.get('used_pct')} limit_gb={cap.get('limit_gb')} "
+                f"headroom_days={cap.get('headroom_days')} "
+                f"reason={cap.get('warn_reason')}"
+            ),
+            "cost",
+        )
 
     return Signal(
         TrafficLight.GREEN,

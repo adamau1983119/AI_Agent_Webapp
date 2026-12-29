@@ -1,9 +1,10 @@
 # 興趣資料選品路線：定位討論與競品掃描
 
-> **日期**：2026-12-21（星期一）  
-> **性質**：策略討論紀錄。本檔不改產品碼、Ads、Welcome、SEO。  
+> **日期**：2026-12-21（星期一）；**2026-12-28（星期一）補記 #176**  
+> **性質**：策略討論紀錄。2026-12-21 當時不改產品碼、Ads、Welcome、SEO。  
+> **2026-12-28**：CEO 選定全面切換。**PR #176** 已改 Welcome／首頁 SEO／`llms.txt`／功能卡；正式站已上線。同日 CEO 已改 Ads RSA，final URL＝`/welcome`；預算未動。關鍵字仍舊。產卡／Trends 未改。  
 > **為何先寫檔**：網路不穩、程式常自動關閉；先把已討論內容落地，避免遺失。  
-> **分支**：`feature/docs-pr174-worklog-arch`（未改 `main`）  
+> **分支**：討論稿原在 `feature/docs-pr174-worklog-arch`；施工在 `feature/v8-welcome-interest-story`；本補記在 `feature/docs-pr176-worklog-arch`  
 > **後台規格表**：無獨立檔（**N/A**）
 
 ---
@@ -184,8 +185,31 @@ Google Search 與現行 `/welcome` 維持。Ads 用新定位文案 A/B。若測�
 
 ---
 
-## 8. 下一步（仍待 CEO 選定）
+## 8. 下一步（2026-12-21 當時）
 
 1. 確認第 1 節是否就是唯一對外句。
 2. 若同意建議：只讀抄現行 Ads RSA；抽正式卡檢查分析是否配得上新定位。
 3. 未選定前，不改 Ads、Welcome、SEO。
+
+---
+
+## 9. 2026-12-28 施工結果（PR #176）
+
+CEO 改採全面切換，不再走 12-21 建議的 Ads A/B。已合 `main`（merge `1a7750c`；程式 `8084e68`）。
+
+已改：
+- Welcome Hero：資訊很多，值得發的題材不多。我們替你精選。四問＋看看今天選了什麼。
+- 六張功能卡改對新敘事；Post Kit 仍即將推出。
+- `/`、`/welcome`、`/en`、`/ja` SEO 與 `llms.txt`。
+- 正式站 `https://www.ai-alterego.com/welcome` 已見新句。
+
+未改：
+- 產卡、`generate_content=false`、每日 30、Trends（仍 `pending_trends`）。
+- Ads 預算 HKD 3.50、出價、關鍵字。
+- 不承諾自動發文；「一鍵生成貼文」＝站內組稿。
+
+同日其後（Ads／GSC，未改產品碼）：
+- CEO 已改 RSA 為精選主題三語；final URL＝`https://www.ai-alterego.com/welcome`。
+- GSC 已檢查 `/welcome` `/en` `/ja` `/`。自然搜尋尚未換成新句，待重抓。
+
+仍要注意：時尚美妝正式站仍可能抽到舊卡；其餘頻道日額不足時 Welcome 會空。對外不寫搜尋熱度已證實。

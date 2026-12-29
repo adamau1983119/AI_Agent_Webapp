@@ -449,6 +449,7 @@ async def health_check():
     from app.services.alter_ego_health import alter_ego_health_payload
     from app.services.observability.daily_digest import digest_health_blob
     from app.services.observability.digest_topics import topics_hkt_summary
+    from app.services.observability.mongo_capacity import probe_mongo_capacity
 
     db_status, reason = await check_connection()
     digest_blob: dict = {}
@@ -468,17 +469,30 @@ async def health_check():
     except Exception as exc:  # noqa: BLE001
         topics_blob = {"error": str(exc)}
 
+    capacity_blob: dict = {}
+    try:
+        capacity_blob = await probe_mongo_capacity()
+    except Exception as exc:  # noqa: BLE001
+        capacity_blob = {"ok": False, "warn": False, "red": False, "error": str(exc)[:200]}
+
+    writes_blocked = bool(capacity_blob.get("writes_blocked"))
+    healthy = bool(db_status) and not writes_blocked
     return {
-        "status": "healthy" if db_status else "unhealthy",
+        "status": "healthy" if healthy else "unhealthy",
         "environment": settings.ENVIRONMENT,
         "database": {
             "status": "connected" if db_status else "disconnected",
-            "reason": reason if not db_status else None
+            "reason": (
+                "writes_blocked"
+                if writes_blocked
+                else (reason if not db_status else None)
+            ),
         },
         "cost_controls": cost_controls_summary(),
         "alter_ego": alter_ego_health_payload(),
         "daily_digest": digest_blob,
         "topics_today": topics_blob,
+        "mongo_capacity": capacity_blob,
     }
 
 
