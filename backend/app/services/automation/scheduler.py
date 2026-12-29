@@ -282,30 +282,21 @@ class SchedulerService:
         
         try:
             cleanup_config = self.config.get_data_cleanup_config()
-            retention_days = cleanup_config.get("retention_days", 15)
-            batch_size = cleanup_config.get("batch_size", 100)
-            
-            # 計算過期日期
-            cutoff_date = datetime.utcnow() - timedelta(days=retention_days)
-            
-            logger.info(f"清理 {retention_days} 天前的資料（截止日期: {cutoff_date}）")
-            
-            # 批次刪除過期主題
-            total_deleted = 0
-            while True:
-                deleted_count = await self.topic_repo.delete_topics_before_date(
-                    cutoff_date=cutoff_date,
-                    batch_size=batch_size
-                )
-                
-                if deleted_count == 0:
-                    break
-                
-                total_deleted += deleted_count
-                logger.info(f"已刪除 {deleted_count} 個過期主題（累計: {total_deleted}）")
-            
-            logger.info(f"資料清理完成，共刪除 {total_deleted} 個過期主題")
-            
+            retention_days = int(
+                cleanup_config.get("retention_days")
+                or cleanup_config.get("default_retention_days")
+                or 15
+            )
+            batch_size = int(cleanup_config.get("batch_size", 100))
+            from app.services.automation.topic_retention_cleanup import (
+                run_retention_cleanup,
+            )
+
+            report = await run_retention_cleanup(
+                retention_days=retention_days,
+                batch_size=batch_size,
+            )
+            logger.info(f"資料清理完成: {report}")
         except Exception as e:
             logger.error(f"資料清理任務失敗: {e}")
     

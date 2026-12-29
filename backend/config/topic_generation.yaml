@@ -139,8 +139,10 @@ data_cleanup:
   cleanup_minute: 0
   # 批次刪除數量（避免一次刪除太多造成效能問題）
   batch_size: 100
-  
-  # 分層保留策略（新增）
+  # 硬刪保留窗：刪過期主題時同步刪 image_jpegs／topic_translations，並清 orphan jpeg
+  retention_days: 15
+
+  # 分層保留策略（新增；執行層尚未接線，勿當 SoT）
   retention_tiers:
     # 熱門內容（高互動）
     hot:

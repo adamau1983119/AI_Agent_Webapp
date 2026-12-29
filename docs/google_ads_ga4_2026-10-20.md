@@ -5,8 +5,8 @@
 ## 現在有效
 
 - 五個市場這個月繼續投放，用來了解。美國、英國不暫停。日本、台灣不拆開。預算維持小額。
-- 到達網址只用 `https://www.ai-alterego.com/language`（**2026-10-28 後台已確認**）。
-- 不要改成日本 `/ja`、繁中 `/welcome` 當主到達網址。網站連結可連 `/welcome` `/en` `/ja`。
+- 到達網址改為 `https://www.ai-alterego.com/welcome`（**2026-12-28** CEO 已改；顯示路徑 `welcome`）。舊值 `/language` 停用。
+- 網站連結可連 `/welcome` `/en` `/ja`。RSA 已改精選主題三語；關鍵字仍待換。預算維持小額。
 - `adammidlife.com` 之後才買。這個月不要寫進廣告。
 - `sign_up` 是唯一主要轉換。網頁瀏覽已改次要。不要再匯入第二個 `sign_up`。
 - **2026-10-28**：正式 Mongo 排除內部後 **外部客戶≈3**。**客戶數 SoT＝Mongo 外部**；GA4 `sign_up`×7 不可當 7 個外部客戶。預設不改程式。
@@ -28,7 +28,7 @@
 - 帳戶：`970-864-5947`（港幣）。登入 `info@ai-alterego.com`。
 - 活動：`AI AlterEgo - Search - Global`。2026-10-16 開始，17 日開始曝光。
 - 近窗約 22 點擊／~2083 曝光／CPC ~HK$1.19／費用 ~HK$26（以 Ads 總覽為準）。
-- 到達網址：**已確認** `https://www.ai-alterego.com/language`（2026-10-28）。
+- 到達網址：**已確認** `https://www.ai-alterego.com/welcome`（2026-12-28）。舊 `/language` 停用。
 - 網站連結：Welcome／English／日本語／繁體中文（2026-10-28）。
 - 搜尋字詞：首批 5 個泛用 AI 字詞已排除（2026-10-28）。
 - **2026-10-20 決定**：這五個市場先跑一個月，用來了解。美國、英國不暫停，也不拆日本、台灣。每日預算維持小額。

@@ -265,7 +265,10 @@ class TopicGenerationConfig:
             "cleanup_minute": 0,
             "batch_size": 100
         }
-        return self._config.get("data_cleanup", default)
+        cfg = dict(self._config.get("data_cleanup", default) or default)
+        if "retention_days" not in cfg:
+            cfg["retention_days"] = cfg.get("default_retention_days", 15)
+        return cfg
     
     def get_retention_days(self) -> int:
         """取得資料保留天數"""
